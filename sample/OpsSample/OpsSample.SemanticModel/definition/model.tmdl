@@ -8,3 +8,7 @@ annotation __PBI_TimeIntelligenceEnabled = 0
 ref table Operations
 ref table Route
 ref table Calendar
+ref table Departures
+ref table Connections
+ref table Hold
+ref table Seats

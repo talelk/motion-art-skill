@@ -1,0 +1,169 @@
+/// Internal. Escape text before placing it inside SVG text nodes.
+function 'KR.Svg.Text' =
+		( pText : STRING ) =>
+			SUBSTITUTE ( SUBSTITUTE ( SUBSTITUTE ( SUBSTITUTE ( pText, "&", "&amp;" ), "<", "&lt;" ), ">", "&gt;" ), "'", "&#39;" )
+
+/// Internal. Invariant SVG coordinate with two decimals.
+function 'KR.Svg.Num' =
+		( pNumber : DOUBLE ) =>
+			FORMAT ( pNumber, "0.00", "en-US" )
+
+/// Internal. One-shot animation, or nothing when the theme duration is 0. The final value stays on the parent element.
+function 'KR.Svg.Animate' =
+		( pAttribute : STRING, pFrom : STRING, pTo : STRING, pTheme : STRING ) =>
+			VAR __ms = PATHITEM ( pTheme, 10 )
+			RETURN
+				IF (
+					__ms = "0",
+					"",
+					"<animate attributeName='" & pAttribute & "' from='" & pFrom & "' to='" & pTo & "' dur='" & __ms & "ms' fill='freeze'/>"
+				)
+
+/// Internal. Position attributes for text. Right-to-left themes (item 13 = "rtl") anchor at the right edge. Numbers keep left-to-right order.
+function 'KR.Svg.Place' =
+		( pX : INT64, pIsNumber : BOOLEAN, pTheme : STRING ) =>
+			IF (
+				PATHITEM ( pTheme, 13 ) = "rtl",
+				"x='" & ( 264 - pX ) & "' " & IF ( pIsNumber, "text-anchor='end'", "direction='rtl'" ),
+				"x='" & pX & "'"
+			)
+
+/// Internal. Mirror marks, never text, for right-to-left themes.
+function 'KR.Svg.Mirror' =
+		( pMarks : STRING, pTheme : STRING ) =>
+			IF ( PATHITEM ( pTheme, 13 ) = "rtl", "<g transform='translate(264 0) scale(-1 1)'>" & pMarks & "</g>", pMarks )
+
+/// Internal. Colored line of text below the value.
+function 'KR.Svg.Tag' =
+		( pX : INT64, pIsNumber : BOOLEAN, pColor : STRING, pText : STRING, pTheme : STRING ) =>
+			"<text " & KR.Svg.Place ( pX, pIsNumber, pTheme ) & " y='96' font-size='15' font-weight='700' fill='" & pColor & "'>" & KR.Svg.Text ( pText ) & "</text>"
+
+/// Internal. Shared 264 x 136 card: background, label, value, footnote and extra marks, returned as an image data URI.
+function 'KR.Svg.Card' =
+		( pLabel : STRING, pValueText : STRING, pNote : STRING, pMarks : STRING, pTheme : STRING ) =>
+			VAR __svg =
+				"<svg xmlns='http://www.w3.org/2000/svg' width='264' height='136' viewBox='0 0 264 136' font-family='" & PATHITEM ( pTheme, 11 ) & ",Arial,sans-serif'>"
+					& "<rect width='264' height='136' rx='" & PATHITEM ( pTheme, 9 ) & "' fill='" & PATHITEM ( pTheme, 1 ) & "'/>"
+					& "<text " & KR.Svg.Place ( 16, FALSE (), pTheme ) & " y='28' font-size='13' font-weight='600' fill='" & PATHITEM ( pTheme, 3 ) & "'>" & KR.Svg.Text ( pLabel ) & "</text>"
+					& "<text " & KR.Svg.Place ( 16, TRUE (), pTheme ) & " y='68' font-size='30' font-weight='700' fill='" & PATHITEM ( pTheme, 2 ) & "'>" & KR.Svg.Text ( pValueText ) & "</text>"
+					& pMarks
+					& "<text " & KR.Svg.Place ( 16, FALSE (), pTheme ) & " y='122' font-size='12' fill='" & PATHITEM ( pTheme, 3 ) & "'>" & KR.Svg.Text ( pNote ) & "</text>"
+					& "</svg>"
+			RETURN
+				"data:image/svg+xml;utf8," & SUBSTITUTE ( SUBSTITUTE ( __svg, "%", "%25" ), "#", "%23" )
+
+/// Progress toward 100%. pShape is "ring" or "bar". The mark clamps to 0-100%, the number does not.
+function 'KR.Progress' =
+		( pLabel : STRING, pFraction : SCALAR VARIANT, pShape : STRING, pNote : STRING, pTheme : STRING ) =>
+			VAR __empty = ISBLANK ( pFraction )
+			VAR __share = MAX ( 0, MIN ( 1, COALESCE ( pFraction, 0 ) ) )
+			VAR __color = PATHITEM ( pTheme, IF ( __empty, 4, 5 ) )
+			VAR __track = PATHITEM ( pTheme, 4 )
+			VAR __offset = KR.Svg.Num ( 100 * ( 1 - __share ) )
+			VAR __width = KR.Svg.Num ( 232 * __share )
+			VAR __marks =
+				IF (
+					pShape = "ring",
+					"<g transform='rotate(-90 212 62)' fill='none' stroke-width='8'>"
+						& "<circle cx='212' cy='62' r='32' stroke='" & __track & "'/>"
+						& IF (
+							__share > 0,
+							"<circle cx='212' cy='62' r='32' stroke='" & __color & "' pathLength='100' stroke-dasharray='100' stroke-dashoffset='" & __offset & "'>"
+								& KR.Svg.Animate ( "stroke-dashoffset", "100", __offset, pTheme )
+								& "</circle>",
+							""
+						)
+						& "</g>",
+					"<rect x='16' y='88' width='232' height='8' rx='4' fill='" & __track & "'/>"
+						& "<rect x='16' y='88' width='" & __width & "' height='8' rx='4' fill='" & __color & "'>"
+						& KR.Svg.Animate ( "width", "0", __width, pTheme )
+						& "</rect>"
+				)
+			RETURN
+				KR.Svg.Card ( pLabel, IF ( __empty, "—", FORMAT ( pFraction, "0.0%", PATHITEM ( pTheme, 12 ) ) ), pNote, KR.Svg.Mirror ( __marks, pTheme ), pTheme )
+
+/// Value with signed relative variance against a reference. pHigherIsBetter decides the color, the arrow shows the direction.
+function 'KR.KpiVariance' =
+		( pLabel : STRING, pActual : SCALAR VARIANT, pReference : SCALAR VARIANT, pFormat : STRING, pHigherIsBetter : BOOLEAN, pNote : STRING, pTheme : STRING ) =>
+			VAR __locale = PATHITEM ( pTheme, 12 )
+			VAR __missing = ISBLANK ( pActual ) || ISBLANK ( pReference ) || pReference = 0
+			VAR __delta = IF ( __missing, BLANK (), DIVIDE ( pActual - pReference, ABS ( pReference ) ) )
+			VAR __flat = ABS ( COALESCE ( __delta, 0 ) ) < 0.0005
+			VAR __good = IF ( pHigherIsBetter, __delta > 0, __delta < 0 )
+			VAR __color = PATHITEM ( pTheme, IF ( __missing || __flat, 3, IF ( __good, 6, 8 ) ) )
+			VAR __arrow = IF ( __flat, "●", IF ( __delta > 0, "▲", "▼" ) )
+			VAR __text = IF ( __missing, "—", __arrow & " " & FORMAT ( __delta, "+0.0%;-0.0%;0.0%", __locale ) )
+			VAR __marks = KR.Svg.Tag ( 16, TRUE (), __color, __text, pTheme )
+			RETURN
+				KR.Svg.Card ( pLabel, IF ( ISBLANK ( pActual ), "—", FORMAT ( pActual, pFormat, __locale ) ), pNote, __marks, pTheme )
+
+/// Three-state status. Thresholds may ascend or descend: pWarnAt < pBadAt means high is bad. pWords is "good|warning|bad|no data".
+function 'KR.Status' =
+		( pLabel : STRING, pActual : SCALAR VARIANT, pWarnAt : SCALAR VARIANT, pBadAt : SCALAR VARIANT, pFormat : STRING, pWords : STRING, pNote : STRING, pTheme : STRING ) =>
+			VAR __highIsBad = pWarnAt < pBadAt
+			VAR __state =
+				SWITCH (
+					TRUE (),
+					ISBLANK ( pActual ), 4,
+					IF ( __highIsBad, pActual >= pBadAt, pActual <= pBadAt ), 3,
+					IF ( __highIsBad, pActual >= pWarnAt, pActual <= pWarnAt ), 2,
+					1
+				)
+			VAR __color = PATHITEM ( pTheme, SWITCH ( __state, 1, 6, 2, 7, 3, 8, 3 ) )
+			VAR __shape =
+				SWITCH (
+					__state,
+					1, "<circle cx='23' cy='91' r='7' fill='" & __color & "'/>",
+					2, "<path d='M23 83 L31 98 L15 98 Z' fill='" & __color & "'/>",
+					3, "<rect x='16' y='84' width='14' height='14' fill='" & __color & "'/>",
+					"<circle cx='23' cy='91' r='6' fill='none' stroke-width='2' stroke='" & __color & "'/>"
+				)
+			VAR __marks = KR.Svg.Mirror ( __shape, pTheme ) & KR.Svg.Tag ( 38, FALSE (), __color, PATHITEM ( pWords, __state ), pTheme )
+			RETURN
+				KR.Svg.Card ( pLabel, IF ( ISBLANK ( pActual ), "—", FORMAT ( pActual, pFormat, PATHITEM ( pTheme, 12 ) ) ), pNote, __marks, pTheme )
+
+/// Headline value with a trend line. Time runs left to right in every theme. pAxis must be a numeric or date column. pPoint is evaluated once per axis value. The vertical scale spans the visible minimum to maximum.
+function 'KR.Sparkline' =
+		( pLabel : STRING, pHeadline : SCALAR VARIANT, pAxis : COLUMNREF, pPoint : SCALAR EXPR, pFormat : STRING, pNote : STRING, pTheme : STRING ) =>
+			VAR __points = FILTER ( ADDCOLUMNS ( VALUES ( pAxis ), "@v", CALCULATE ( pPoint ) ), NOT ISBLANK ( [@v] ) )
+			VAR __count = COUNTROWS ( __points )
+			VAR __x0 = MINX ( __points, 1.0 * pAxis )
+			VAR __x1 = MAXX ( __points, 1.0 * pAxis )
+			VAR __y0 = MINX ( __points, [@v] )
+			VAR __y1 = MAXX ( __points, [@v] )
+			VAR __placed =
+				ADDCOLUMNS (
+					__points,
+					"@x", 16 + 228 * DIVIDE ( 1.0 * pAxis - __x0, __x1 - __x0, 1 ),
+					"@y", 102 - 22 * DIVIDE ( [@v] - __y0, __y1 - __y0, 0.5 )
+				)
+			VAR __path = CONCATENATEX ( __placed, KR.Svg.Num ( [@x] ) & "," & KR.Svg.Num ( [@y] ), " ", [@x], ASC )
+			VAR __lastY = MAXX ( TOPN ( 1, __placed, [@x], DESC ), [@y] )
+			VAR __color = PATHITEM ( pTheme, 5 )
+			VAR __marks =
+				IF (
+					__count > 0,
+					"<polyline points='" & __path & "' fill='none' stroke='" & __color & "' stroke-width='2.5' stroke-linejoin='round' stroke-linecap='round' pathLength='100' stroke-dasharray='100' stroke-dashoffset='0'>"
+						& KR.Svg.Animate ( "stroke-dashoffset", "100", "0", pTheme )
+						& "</polyline><circle cx='244' cy='" & KR.Svg.Num ( __lastY ) & "' r='4' fill='" & __color & "'/>",
+					""
+				)
+			RETURN
+				KR.Svg.Card ( pLabel, IF ( ISBLANK ( pHeadline ), "—", FORMAT ( pHeadline, pFormat, PATHITEM ( pTheme, 12 ) ) ), pNote, __marks, pTheme )
+
+/// Bar against a target tick, from a zero baseline. Expects nonnegative values. The tick is drawn only when a target exists.
+function 'KR.TargetBar' =
+		( pLabel : STRING, pActual : SCALAR VARIANT, pTarget : SCALAR VARIANT, pFormat : STRING, pHigherIsBetter : BOOLEAN, pNote : STRING, pTheme : STRING ) =>
+			VAR __scale = 1.15 * MAX ( COALESCE ( pActual, 0 ), COALESCE ( pTarget, 0 ) )
+			VAR __width = KR.Svg.Num ( 232 * MAX ( 0, DIVIDE ( pActual, __scale, 0 ) ) )
+			VAR __tick = KR.Svg.Num ( 14.5 + 232 * MAX ( 0, DIVIDE ( pTarget, __scale, 0 ) ) )
+			VAR __met = IF ( pHigherIsBetter, pActual >= pTarget, pActual <= pTarget )
+			VAR __color = PATHITEM ( pTheme, IF ( ISBLANK ( pTarget ), 5, IF ( __met, 6, 8 ) ) )
+			VAR __marks =
+				"<rect x='16' y='88' width='232' height='10' rx='3' fill='" & PATHITEM ( pTheme, 4 ) & "'/>"
+					& "<rect x='16' y='88' width='" & __width & "' height='10' rx='3' fill='" & __color & "'>"
+					& KR.Svg.Animate ( "width", "0", __width, pTheme )
+					& "</rect>"
+					& IF ( ISBLANK ( pTarget ), "", "<rect x='" & __tick & "' y='82' width='3' height='22' fill='" & PATHITEM ( pTheme, 2 ) & "'/>" )
+			RETURN
+				KR.Svg.Card ( pLabel, IF ( ISBLANK ( pActual ), "—", FORMAT ( pActual, pFormat, PATHITEM ( pTheme, 12 ) ) ), pNote, KR.Svg.Mirror ( __marks, pTheme ), pTheme )

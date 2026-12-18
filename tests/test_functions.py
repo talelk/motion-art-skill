@@ -27,11 +27,18 @@ NS = "{http://www.w3.org/2000/svg}"
 SHEET = []
 
 
-def facts():
-    region = {r[0]: r[1] for r in build.ROUTES}
-    for r in build.facts():
-        row = {("Operations", c): v for (c, _), v in zip(build.COLUMNS, r)}
-        yield {**row, ("Calendar", "Date"): r[0], ("Route", "Route"): r[1], ("Route", "Region"): region[r[1]]}
+ARABIC = LIGHT.replace("en-US", "ar-MA") + "|rtl"
+CARDS = [(t, n) for t in build.MEASURES for n in build.card_names(t)]
+
+
+def tables():
+    """Expand each fact row with its related dimension rows, as the model relationships would."""
+    out = {t: [{(t, c): v for (c, _), v in zip(cols, r)} for r in rows] for t, (cols, rows) in build.TABLES.items()}
+    for many, one, key in build.RELATIONSHIPS:
+        index = {r[(one, key)]: r for r in out[one]}
+        assert len(index) == len(out[one]), f"{one}[{key}] must be unique"
+        out[many] = [{**r, **index[r[(many, key)]]} for r in out[many]]
+    return out
 
 
 def svg(uri):
@@ -58,6 +65,8 @@ class Cards(unittest.TestCase):
         self.assertEqual(ring.findall(f".//{NS}circle")[1].get("stroke-dashoffset"), "0.00")
         self.assertFalse(list(ring.iter(NS + "animate")), "duration 0 must be static")
         self.assertEqual(texts(self.card('KR.Progress("Empty", BLANK(), "ring", "", THEME)'))[1], "—")
+        zero = self.card('KR.Progress("Zero", 0, "ring", "", THEME)')
+        self.assertEqual(len(zero.findall(f".//{NS}circle")), 1, "no stray dot at 0%")
         self.assertEqual(texts(self.card('KR.Progress("Zero", 0, "bar", "", THEME)'))[1], "0.0%")
 
     def test_variance(self):
@@ -83,6 +92,13 @@ class Cards(unittest.TestCase):
                 self.assertEqual(16 + float(r[2].get("width")) > float(r[3].get("x")) + 1.5, a > b)
         self.card('KR.TargetBar("Empty", BLANK(), BLANK(), "#,0", TRUE(), "", THEME)')
 
+    def test_arabic(self):
+        self.card('KR.Progress("نسبة الإشغال", 0.812, "ring", "المسافرون / المقاعد", THEME)', ARABIC)
+        self.card('KR.Progress("التقدم", 0.4, "bar", "التحديد الحالي", THEME)', ARABIC)
+        self.card('KR.KpiVariance("المسافرون", 90, 100, "#,0", TRUE(), "مقارنة بالعام الماضي", THEME)', ARABIC)
+        self.card('KR.Status("الالتزام بالمواعيد", 0.82, 0.85, 0.8, "0.0%", "جيد|مراقبة|إجراء مطلوب|لا بيانات", "", THEME)', ARABIC)
+        self.card('KR.TargetBar("كلفة التأخير", 80, 100, "#,0", FALSE(), "العلامة هي الميزانية", THEME)', ARABIC)
+
     def test_escaping(self):
         self.assertEqual(texts(self.card('KR.Progress("R&D <b> \'x\' 50%", 0.5, "bar", "#1 & more", THEME)')),
                          ["R&D <b> 'x' 50%", "50.0%", "#1 & more"])
@@ -91,8 +107,10 @@ class Cards(unittest.TestCase):
 class Sample(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.facts = list(facts())
-        cls.engine = Engine(FUNCTIONS, {**{k: v[0] for k, v in build.MEASURES.items()}, "UI Theme": f'"{LIGHT}"'}, cls.facts)
+        cls.tables = tables()
+        cls.facts = cls.tables["Operations"]
+        cls.measures = {k: v[0] for ms in build.MEASURES.values() for k, v in ms.items()}
+        cls.engine = Engine(FUNCTIONS, {**cls.measures, "UI Theme": f'"{LIGHT}"'}, cls.tables)
 
     def test_cards_follow_filters(self):
         seen = set()
@@ -127,9 +145,67 @@ class Sample(unittest.TestCase):
             self.assertIs(self.engine.run(dax), True, dax)
 
     def test_empty_selection(self):
-        for name in build.MEASURES:
-            if name.startswith("Card "):
-                self.assertEqual(texts(svg(self.engine.run(f"[{name}]", {("Route", "Route"): {"none"}})))[1], "—", name)
+        key = {"Operations": ("Route", "Route"), "Departures": ("Departures", "Departure"), "Seats": ("Seats", "Seat")}
+        for table, name in CARDS:
+            self.assertEqual(texts(svg(self.engine.run(f"[{name}]", {key[table]: {"none"}})))[1], "—", name)
+
+    def test_hold_scenario(self):
+        """Recompute every departure and hold without the measures, then compare."""
+        links = [dict(zip([c for c, _ in build.CONNECTION_COLUMNS], r)) for r in build.CONNECTIONS]
+        for dep, onboard, later, buffer, rebook, per_min, per_pax in build.DEPARTURES:
+            mine = [c for c in links if c["Departure"] == dep]
+            cost = {}
+            for (h,) in build.HOLDS:
+                flt = {("Departures", "Departure"): {dep}, ("Hold", "Minutes"): {h}}
+                run = lambda m: self.engine.run(f"[{m}]", flt)
+                missed = sum(c["Connecting passengers"] for c in mine if c["Minutes short"] > h)
+                cost[h] = missed * rebook + h * (per_min + onboard * per_pax) + max(0, h - buffer) * later * per_pax
+                self.assertEqual(run("Missed at hold"), missed)
+                self.assertEqual(run("Disruption cost"), cost[h])
+                self.assertEqual(run("Passengers delayed"), 0 if h == 0 else onboard + (later if h > buffer else 0))
+                self.assertEqual(run("Cost without hold"), cost[0])
+            best = min(cost, key=lambda h: (cost[h], h))
+            self.assertEqual(run("Lowest-cost hold"), best)
+            self.assertEqual(run("Lowest cost"), cost[best])
+        head = lambda h: self.engine.run("[Hold headline]", {("Departures", "Departure"): {"JFK 15:30"}, ("Hold", "Minutes"): {h}})
+        self.assertEqual(head(0), "Leaving on time costs 159,600 MAD. Lowest cost: 25 min.")
+        self.assertIn("less than leaving on time", head(25))
+        row = lambda inbound: {("Connections", "Inbound"): {inbound}, ("Hold", "Minutes"): {10}}
+        self.assertEqual([self.engine.run("[Connection outcome]", row(i)) for i in ("From CDG", "From MAD")], ["Protected", "Misses"])
+
+    def test_cabin(self):
+        rows = [r for _, r in build.seats()]
+        self.assertEqual((len(rows), len({r[0] for r in rows})), (302, 302))
+        for cabin in ("Business", "Economy"):
+            mine = [r for r in rows if r[1] == cabin]
+            run = lambda m: self.engine.run(f"[{m}]", {("Seats", "Cabin"): {cabin}})
+            self.assertAlmostEqual(run("Seat occupancy"), sum(r[5] for r in mine) / sum(r[4] for r in mine))
+            self.assertEqual(run("Weak seats"), sum(r[5] < 0.6 * r[4] for r in mine))
+        shapes = build.seat_topology()["objects"]["seats"]["geometries"]
+        self.assertEqual({s["properties"]["seat"] for s in shapes}, {r[0] for r in rows}, "every seat needs one shape")
+
+    def test_dark_and_arabic_editions(self):
+        for theme in (DARK, ARABIC):
+            engine = Engine(FUNCTIONS, {**self.measures, "UI Theme": f'"{theme}"'}, self.tables)
+            for _, name in CARDS:
+                root = svg(engine.run(f"[{name}]", {("Departures", "Departure"): {"JFK 15:30"}, ("Hold", "Minutes"): {25}}))
+                self.assertEqual(root.find(NS + "rect").get("fill"), theme.split("|")[0])
+                label = root.find(NS + "text")
+                self.assertEqual((label.get("x"), label.get("direction")), ("248", "rtl") if theme is ARABIC else ("16", None))
+                mirrored = [g for g in root.iter(NS + "g") if "scale(-1 1)" in g.get("transform", "")]
+                self.assertFalse([t for g in mirrored for t in g.iter(NS + "text")], "text must never be mirrored")
+
+    def test_report_fields_exist(self):
+        """Every field a visual uses must exist in the model."""
+        columns = {(t, c) for t, (cols, _) in build.TABLES.items() for c, _ in cols}
+        known = {(t, m) for t, ms in build.MEASURES.items() for m in ms}
+        used = 0
+        for edition in ("OpsSample", "OpsSampleDark"):
+            for f in (ROOT / "sample" / edition).rglob("visual.json"):
+                for kind, entity, prop in re.findall(r'"(Column|Measure)": \{\s*"Expression": \{\s*"SourceRef": \{\s*"Entity": "([^"]+)"\s*\}\s*\},\s*"Property": "([^"]+)"', f.read_text()):
+                    self.assertIn((entity, prop), columns if kind == "Column" else known, f)
+                    used += 1
+        self.assertGreater(used, 60)
 
 
 class Packaging(unittest.TestCase):

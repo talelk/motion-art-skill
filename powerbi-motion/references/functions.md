@@ -1,6 +1,6 @@
 # KR SVG functions
 
-[functions.tmdl](../assets/dax/functions.tmdl) holds five card functions and four internal helpers (`KR.Svg.*`). Each card returns a 264 x 136 SVG image URI.
+[functions.tmdl](../assets/dax/functions.tmdl) holds five card functions and seven internal helpers (`KR.Svg.*`). Each card returns a 264 x 136 SVG image URI.
 
 ## Install
 
@@ -21,7 +21,7 @@ Set `dataCategory: ImageUrl` on every calling measure. The category belongs to t
 | KR.Sparkline | headline, axis column, point, format, note, theme | Numeric or date axis. Scaled min to max, so say so in the note |
 | KR.TargetBar | actual, target, format, higher is better, note, theme | Zero baseline, nonnegative values |
 
-The theme is one text value: `card|ink|muted|line|accent|good|warning|bad|radius|duration ms|font|locale`. `design.cjs` writes it as [UI Theme]. Duration 0 gives static cards.
+The theme is one text value: `card|ink|muted|line|accent|good|warning|bad|radius|duration ms|font|locale|direction`. `design.cjs` writes it as [UI Theme]. Duration 0 gives static cards. Direction `rtl` right-aligns text and mirrors marks, except the sparkline, where time still runs left to right. `design.cjs` sets it from an Arabic, Hebrew, Persian or Urdu `locale` in the tokens.
 
 Numeric inputs are typed `SCALAR VARIANT`, not `DOUBLE`, so that a blank is not cast to 0. Pass numbers, not formatted text.
 

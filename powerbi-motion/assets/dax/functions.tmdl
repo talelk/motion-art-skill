@@ -19,16 +19,35 @@ function 'KR.Svg.Animate' =
 					"<animate attributeName='" & pAttribute & "' from='" & pFrom & "' to='" & pTo & "' dur='" & __ms & "ms' fill='freeze'/>"
 				)
 
+/// Internal. Position attributes for text. Right-to-left themes (item 13 = "rtl") anchor at the right edge. Numbers keep left-to-right order.
+function 'KR.Svg.Place' =
+		( pX : INT64, pIsNumber : BOOLEAN, pTheme : STRING ) =>
+			IF (
+				PATHITEM ( pTheme, 13 ) = "rtl",
+				"x='" & ( 264 - pX ) & "' " & IF ( pIsNumber, "text-anchor='end'", "direction='rtl'" ),
+				"x='" & pX & "'"
+			)
+
+/// Internal. Mirror marks, never text, for right-to-left themes.
+function 'KR.Svg.Mirror' =
+		( pMarks : STRING, pTheme : STRING ) =>
+			IF ( PATHITEM ( pTheme, 13 ) = "rtl", "<g transform='translate(264 0) scale(-1 1)'>" & pMarks & "</g>", pMarks )
+
+/// Internal. Colored line of text below the value.
+function 'KR.Svg.Tag' =
+		( pX : INT64, pIsNumber : BOOLEAN, pColor : STRING, pText : STRING, pTheme : STRING ) =>
+			"<text " & KR.Svg.Place ( pX, pIsNumber, pTheme ) & " y='96' font-size='15' font-weight='700' fill='" & pColor & "'>" & KR.Svg.Text ( pText ) & "</text>"
+
 /// Internal. Shared 264 x 136 card: background, label, value, footnote and extra marks, returned as an image data URI.
 function 'KR.Svg.Card' =
 		( pLabel : STRING, pValueText : STRING, pNote : STRING, pMarks : STRING, pTheme : STRING ) =>
 			VAR __svg =
 				"<svg xmlns='http://www.w3.org/2000/svg' width='264' height='136' viewBox='0 0 264 136' font-family='" & PATHITEM ( pTheme, 11 ) & ",Arial,sans-serif'>"
 					& "<rect width='264' height='136' rx='" & PATHITEM ( pTheme, 9 ) & "' fill='" & PATHITEM ( pTheme, 1 ) & "'/>"
-					& "<text x='16' y='28' font-size='13' font-weight='600' fill='" & PATHITEM ( pTheme, 3 ) & "'>" & KR.Svg.Text ( pLabel ) & "</text>"
-					& "<text x='16' y='68' font-size='30' font-weight='700' fill='" & PATHITEM ( pTheme, 2 ) & "'>" & KR.Svg.Text ( pValueText ) & "</text>"
+					& "<text " & KR.Svg.Place ( 16, FALSE (), pTheme ) & " y='28' font-size='13' font-weight='600' fill='" & PATHITEM ( pTheme, 3 ) & "'>" & KR.Svg.Text ( pLabel ) & "</text>"
+					& "<text " & KR.Svg.Place ( 16, TRUE (), pTheme ) & " y='68' font-size='30' font-weight='700' fill='" & PATHITEM ( pTheme, 2 ) & "'>" & KR.Svg.Text ( pValueText ) & "</text>"
 					& pMarks
-					& "<text x='16' y='122' font-size='12' fill='" & PATHITEM ( pTheme, 3 ) & "'>" & KR.Svg.Text ( pNote ) & "</text>"
+					& "<text " & KR.Svg.Place ( 16, FALSE (), pTheme ) & " y='122' font-size='12' fill='" & PATHITEM ( pTheme, 3 ) & "'>" & KR.Svg.Text ( pNote ) & "</text>"
 					& "</svg>"
 			RETURN
 				"data:image/svg+xml;utf8," & SUBSTITUTE ( SUBSTITUTE ( __svg, "%", "%25" ), "#", "%23" )
@@ -47,16 +66,21 @@ function 'KR.Progress' =
 					pShape = "ring",
 					"<g transform='rotate(-90 212 62)' fill='none' stroke-width='8'>"
 						& "<circle cx='212' cy='62' r='32' stroke='" & __track & "'/>"
-						& "<circle cx='212' cy='62' r='32' stroke='" & __color & "' pathLength='100' stroke-dasharray='100' stroke-dashoffset='" & __offset & "'>"
-						& KR.Svg.Animate ( "stroke-dashoffset", "100", __offset, pTheme )
-						& "</circle></g>",
+						& IF (
+							__share > 0,
+							"<circle cx='212' cy='62' r='32' stroke='" & __color & "' pathLength='100' stroke-dasharray='100' stroke-dashoffset='" & __offset & "'>"
+								& KR.Svg.Animate ( "stroke-dashoffset", "100", __offset, pTheme )
+								& "</circle>",
+							""
+						)
+						& "</g>",
 					"<rect x='16' y='88' width='232' height='8' rx='4' fill='" & __track & "'/>"
 						& "<rect x='16' y='88' width='" & __width & "' height='8' rx='4' fill='" & __color & "'>"
 						& KR.Svg.Animate ( "width", "0", __width, pTheme )
 						& "</rect>"
 				)
 			RETURN
-				KR.Svg.Card ( pLabel, IF ( __empty, "—", FORMAT ( pFraction, "0.0%", PATHITEM ( pTheme, 12 ) ) ), pNote, __marks, pTheme )
+				KR.Svg.Card ( pLabel, IF ( __empty, "—", FORMAT ( pFraction, "0.0%", PATHITEM ( pTheme, 12 ) ) ), pNote, KR.Svg.Mirror ( __marks, pTheme ), pTheme )
 
 /// Value with signed relative variance against a reference. pHigherIsBetter decides the color, the arrow shows the direction.
 function 'KR.KpiVariance' =
@@ -69,7 +93,7 @@ function 'KR.KpiVariance' =
 			VAR __color = PATHITEM ( pTheme, IF ( __missing || __flat, 3, IF ( __good, 6, 8 ) ) )
 			VAR __arrow = IF ( __flat, "●", IF ( __delta > 0, "▲", "▼" ) )
 			VAR __text = IF ( __missing, "—", __arrow & " " & FORMAT ( __delta, "+0.0%;-0.0%;0.0%", __locale ) )
-			VAR __marks = "<text x='16' y='96' font-size='15' font-weight='700' fill='" & __color & "'>" & __text & "</text>"
+			VAR __marks = KR.Svg.Tag ( 16, TRUE (), __color, __text, pTheme )
 			RETURN
 				KR.Svg.Card ( pLabel, IF ( ISBLANK ( pActual ), "—", FORMAT ( pActual, pFormat, __locale ) ), pNote, __marks, pTheme )
 
@@ -94,11 +118,11 @@ function 'KR.Status' =
 					3, "<rect x='16' y='84' width='14' height='14' fill='" & __color & "'/>",
 					"<circle cx='23' cy='91' r='6' fill='none' stroke-width='2' stroke='" & __color & "'/>"
 				)
-			VAR __marks = __shape & "<text x='38' y='96' font-size='15' font-weight='700' fill='" & __color & "'>" & KR.Svg.Text ( PATHITEM ( pWords, __state ) ) & "</text>"
+			VAR __marks = KR.Svg.Mirror ( __shape, pTheme ) & KR.Svg.Tag ( 38, FALSE (), __color, PATHITEM ( pWords, __state ), pTheme )
 			RETURN
 				KR.Svg.Card ( pLabel, IF ( ISBLANK ( pActual ), "—", FORMAT ( pActual, pFormat, PATHITEM ( pTheme, 12 ) ) ), pNote, __marks, pTheme )
 
-/// Headline value with a trend line. pAxis must be a numeric or date column. pPoint is evaluated once per axis value. The vertical scale spans the visible minimum to maximum.
+/// Headline value with a trend line. Time runs left to right in every theme. pAxis must be a numeric or date column. pPoint is evaluated once per axis value. The vertical scale spans the visible minimum to maximum.
 function 'KR.Sparkline' =
 		( pLabel : STRING, pHeadline : SCALAR VARIANT, pAxis : COLUMNREF, pPoint : SCALAR EXPR, pFormat : STRING, pNote : STRING, pTheme : STRING ) =>
 			VAR __points = FILTER ( ADDCOLUMNS ( VALUES ( pAxis ), "@v", CALCULATE ( pPoint ) ), NOT ISBLANK ( [@v] ) )
@@ -142,4 +166,4 @@ function 'KR.TargetBar' =
 					& "</rect>"
 					& IF ( ISBLANK ( pTarget ), "", "<rect x='" & __tick & "' y='82' width='3' height='22' fill='" & PATHITEM ( pTheme, 2 ) & "'/>" )
 			RETURN
-				KR.Svg.Card ( pLabel, IF ( ISBLANK ( pActual ), "—", FORMAT ( pActual, pFormat, PATHITEM ( pTheme, 12 ) ) ), pNote, __marks, pTheme )
+				KR.Svg.Card ( pLabel, IF ( ISBLANK ( pActual ), "—", FORMAT ( pActual, pFormat, PATHITEM ( pTheme, 12 ) ) ), pNote, KR.Svg.Mirror ( __marks, pTheme ), pTheme )

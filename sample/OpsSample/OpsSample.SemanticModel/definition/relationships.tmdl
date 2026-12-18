@@ -5,3 +5,7 @@ relationship operations_route
 relationship operations_calendar
 	fromColumn: Operations.Date
 	toColumn: Calendar.Date
+
+relationship connections_departures
+	fromColumn: Connections.Departure
+	toColumn: Departures.Departure

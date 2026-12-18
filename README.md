@@ -1,19 +1,31 @@
 # Power BI lab
 
 - `powerbi-motion/` the skill. `powerbi-motion.zip` is the original import, kept for reference.
-- `sample/` synthetic operations report. `python3 sample/build.py` regenerates `sample/OpsSample`, overwriting edits made there.
+- `sample/` synthetic three-page report in light and dark editions. `python3 sample/build.py` regenerates both, overwriting edits made there.
+- `visuals/` builds the 3D custom visuals: `npm install`, then `npm run build`. `node harness.cjs three out.png` runs a packaged visual in Chrome with a mock host. The Power BI tool also creates a test certificate in `~/pbiviz-certs`.
 - `tests/` `python3 -m unittest discover -s tests`. Cards are run by a small DAX simulator, not the Power BI engine.
+- `./package.sh` writes every deliverable to `build/`.
 - `evol.md` the original roadmap.
 
 ## Check in Power BI Desktop (June 2026 or later)
 
-Copy `sample/OpsSample` to a short local Windows path, open `OpsSample.pbip` and select Refresh.
+Extract `build/OpsSample.zip` to a short local Windows path, open `OpsSample.pbip` and select Refresh.
 
-1. No error on open, and five cards, a line chart and a table appear.
-2. With no filter the cards read 81.2%, 86,601, 83.7% (Watch), 846 and 2,550,000.
-3. Select CMN-CDG. Cards read 80.2%, 25,998, 74.4% (Action needed), 415 and 1,073,000. The cost bar passes its tick.
-4. Narrow the dates to one day. The sparkline becomes a single dot.
-5. Note whether cards animate, then export to PDF and PowerPoint and check the bars are at their final length.
+1. **Operations.** With no filter the cards read 81.2%, 86,601, 83.7% (Watch), 846 and 2,550,000. Select CMN-CDG: 80.2%, 25,998, 74.4% (Action needed), 415 and 1,073,000. Narrow the dates to one day: the sparkline becomes a single dot.
+2. **Hold decision.** Pick JFK 15:30.
+
+   | Hold | Protected | Missed | Delayed | Cost (MAD) | Above best |
+   | --- | --- | --- | --- | --- | --- |
+   | 0 | 0.0% | 38 | 0 | 159,600 | 102,200 |
+   | 10 | 36.8% | 24 | 266 | 115,120 | 57,720 |
+   | 25 | 89.5% | 4 | 506 | 57,400 | 0 |
+   | 40 | 100.0% | 0 | 506 | 69,280 | 11,880 |
+
+   The cost chart must keep all nine holds visible. The table title changes with the hold.
+3. **Cabin.** The map shows 302 separate seats, nose on the left. Cards read 77.7%, 45,502,202, 6,465, 77.7% and 20. Click a seat: cards and table follow. If the map is blank, open Format > Map settings > View map type key and compare the keys with `1A`.
+4. Note whether cards animate, then export to PDF and PowerPoint and check the bars are at their final length.
+5. Open `OpsSampleDark.pbip` and check that slicers, tables and axes stay readable.
+6. **3D visuals.** In Operations use Import a visual from a file. For `motionSites3D.pbiviz` bind Route[Route] and [Passengers]. For `motionAircraft3D.pbiviz` add a measure `Viewer = "787-9|AT200|RAM-01"` and bind it. Your tenant must allow uncertified visuals.
 
 ### Check the functions in DAX query view
 

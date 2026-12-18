@@ -20,6 +20,11 @@
           "name": "AtlasLight.json",
           "path": "AtlasLight.json",
           "type": "CustomTheme"
+        },
+        {
+          "name": "cabin787.topojson",
+          "path": "cabin787.topojson",
+          "type": "ShapeMap"
         }
       ]
     }

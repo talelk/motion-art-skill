@@ -39,7 +39,7 @@ table Operations
 	measure 'Card delay cost' = KR.TargetBar ( "Delay cost (MAD)", [Delay cost], [Delay budget], "#,0", FALSE (), "Tick marks the budget", [UI Theme] )
 		dataCategory: ImageUrl
 
-	measure 'UI Theme' = "#FFFFFF|#102B44|#53667B|#D9E3EC|#BF1239|#00776C|#95510A|#B1201F|16|900|Segoe UI|en-US"
+	measure 'UI Theme' = "#FFFFFF|#102B44|#53667B|#D9E3EC|#BF1239|#00776C|#95510A|#B1201F|16|900|Segoe UI|en-US|ltr"
 		isHidden
 
 	column Date

@@ -1,0 +1,158 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.9.0/schema.json",
+  "name": "a4c74c6a6f2dd45fbcd9",
+  "position": {
+    "x": 36,
+    "y": 604,
+    "z": 10000,
+    "width": 1368,
+    "height": 260,
+    "tabOrder": 10000
+  },
+  "visual": {
+    "visualType": "tableEx",
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Seats"
+                    }
+                  },
+                  "Property": "Cabin"
+                }
+              },
+              "queryRef": "Seats.Cabin",
+              "nativeQueryRef": "Cabin"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Seats"
+                    }
+                  },
+                  "Property": "Position"
+                }
+              },
+              "queryRef": "Seats.Position",
+              "nativeQueryRef": "Position"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Seats"
+                    }
+                  },
+                  "Property": "Seat count"
+                }
+              },
+              "queryRef": "Seats.Seat count",
+              "nativeQueryRef": "Seat count"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Seats"
+                    }
+                  },
+                  "Property": "Seat occupancy"
+                }
+              },
+              "queryRef": "Seats.Seat occupancy",
+              "nativeQueryRef": "Seat occupancy"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Seats"
+                    }
+                  },
+                  "Property": "Weak seats"
+                }
+              },
+              "queryRef": "Seats.Weak seats",
+              "nativeQueryRef": "Weak seats"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Seats"
+                    }
+                  },
+                  "Property": "Seat revenue"
+                }
+              },
+              "queryRef": "Seats.Seat revenue",
+              "nativeQueryRef": "Seat revenue"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Seats"
+                    }
+                  },
+                  "Property": "Seat revenue target"
+                }
+              },
+              "queryRef": "Seats.Seat revenue target",
+              "nativeQueryRef": "Seat revenue target"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Seats"
+                    }
+                  },
+                  "Property": "Revenue vs target"
+                }
+              },
+              "queryRef": "Seats.Revenue vs target",
+              "nativeQueryRef": "Revenue vs target"
+            }
+          ]
+        }
+      }
+    },
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Cabin and position detail'"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "drillFilterOtherVisuals": true
+  }
+}

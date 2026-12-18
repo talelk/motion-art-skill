@@ -148,14 +148,18 @@ def fmt(v, pattern, locale="en-US"):
 
 
 class Engine:
-    """facts: rows with every related dimension column already present under its own (table, column) key."""
+    """tables: name -> rows. Each row also carries the columns of every table on the one side of its relationships."""
 
-    def __init__(self, functions, measures=None, facts=()):
-        self.fn, self.facts = functions, list(facts)
+    def __init__(self, functions, measures=None, tables=None):
+        self.fn, self.tables = functions, tables or {}
         self.measures = {k: Parser(v).whole() for k, v in (measures or {}).items()}
 
     def run(self, dax, filters=None):
         return self.ev(Parser(dax).whole(), {}, {}, filters or {})
+
+    def rows(self, table, flt):
+        """Rows of a table under the filters that can reach it, which is any column present on the row."""
+        return [r for r in self.tables[table] if all(r[k] in v for k, v in flt.items() if k in r)]
 
     def ev(self, e, env, row, flt):
         k = e[0]
@@ -167,6 +171,8 @@ class Engine:
                 env[n.upper()] = ("val", self.ev(x, env, row, flt))
             return self.ev(e[2], env, row, flt)
         if k == "name":
+            if e[1].upper() not in env:
+                return self.rows(e[1], flt)
             kind, *v = env[e[1].upper()]
             return v[0] if kind == "val" else self.ev(v[0], v[1], row, flt)
         if k == "col":
@@ -240,14 +246,28 @@ class Engine:
             return next((v for i in range(len(args)) if (v := ev(i)) is not None), None)
         if n == "SUM":
             c = self.column(args[0], env)
-            vals = [r[c] for r in self.facts if all(r[k] in v for k, v in flt.items())]
+            vals = [r[c] for r in self.rows(c[0], flt)]
             return sum(vals) if vals else None
         if n == "VALUES":
             c = self.column(args[0], env)
-            return [{c: v} for v in sorted({r[c] for r in self.facts if all(r[k] in s for k, s in flt.items())})]
+            return [{c: v} for v in sorted({r[c] for r in self.rows(c[0], flt)})]
+        if n == "ALL":
+            c = self.column(args[0], env)
+            return [{c: v} for v in sorted({r[c] for r in self.tables[c[0]]})]
+        if n == "SELECTEDVALUE":
+            c = self.column(args[0], env)
+            found = {r[c] for r in self.rows(c[0], flt)}
+            return found.pop() if len(found) == 1 else ev(1) if len(args) > 1 else None
+        if n == "RELATED":
+            return row[args[0][1:]]
         if n == "CALCULATE":
-            return ev(0, {}, self.transition(row, flt))
-        if n in ("ADDCOLUMNS", "FILTER", "MINX", "MAXX", "CONCATENATEX"):
+            inner = self.transition(row, flt)
+            for a in args[1:]:
+                if a[:2] != ("bin", "=") or a[2][0] != "col":
+                    raise NameError("Only Table[Column] = value filters are simulated")
+                inner = {**inner, self.column(a[2], env): {self.ev(a[3], env, row, flt)}}
+            return ev(0, {}, inner)
+        if n in ("ADDCOLUMNS", "FILTER", "MINX", "MAXX", "SUMX", "CONCATENATEX"):
             rows = [(r, {**row, **r}) for r in ev(0)]
             if n == "ADDCOLUMNS":
                 return [{**r, **{self.ev(args[i], env, row, flt): ev(i + 1, s) for i in range(1, len(args), 2)}} for r, s in rows]
@@ -256,9 +276,12 @@ class Engine:
             if n == "CONCATENATEX":
                 return ev(2).join(ev(1, s) for _, s in sorted(rows, key=lambda p: ev(3, p[1])))
             vals = [v for _, s in rows if (v := ev(1, s)) is not None]
-            return (min if n == "MINX" else max)(vals) if vals else None
+            return {"MINX": min, "MAXX": max, "SUMX": sum}[n](vals) if vals else None
         if n == "TOPN":
-            return sorted(ev(1), key=lambda r: ev(2, {**row, **r}), reverse=args[3][1].upper() == "DESC")[:ev(0)]
+            found = ev(1)
+            for i in range(len(args) - 2, 1, -2):  # last key first, sorts are stable
+                found = sorted(found, key=lambda r: number(ev(i, {**row, **r})), reverse=args[i + 1][1].upper() == "DESC")
+            return found[:ev(0)]
         v = [ev(i) for i in range(len(args))]
         if n == "DIVIDE":
             return (v[2] if len(v) > 2 else None) if not v[1] else None if v[0] is None else number(v[0]) / number(v[1])

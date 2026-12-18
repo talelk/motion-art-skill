@@ -1,0 +1,15 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/page/2.0.0/schema.json",
+  "name": "04c9033c6793576a6778",
+  "displayName": "Hold decision",
+  "displayOption": "FitToPage",
+  "height": 900,
+  "width": 1440,
+  "visualInteractions": [
+    {
+      "source": "9734b80ee0fe97cf5bba",
+      "target": "1e9c9c6874a4602b5056",
+      "type": "NoFilter"
+    }
+  ]
+}

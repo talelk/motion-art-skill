@@ -25,6 +25,10 @@ Build the requested Power BI artifact. Keep a card-only request small. For an ex
 
 For a Three.js request or orbitable multi-object scene, use [the renderer guide](references/three.md), [scene](assets/three/src/scene.ts), [Power BI adapter](assets/three/src/visual.ts), [styles](assets/three/style/visual.less) and [data contract](assets/three/capabilities.json). Adapt the schematic site example to the domain. Compile the actual .pbiviz when requested. Distinguish a WebGL fallback inside a custom visual from a separate native-only report. Deliver a browser preview only as an explicitly labeled companion when useful.
 
+## Add a floor plan or cabin
+
+For seats, branches, racks or store layouts use the native Shape Map and read [the plan guide](references/shape-map.md).
+
 ## Build the report
 
 - Start from a compatible exported project or Microsoft authoring tools. Use version-matched schemas. Keep business measures numeric. Compute text and geometry in separate display measures. Avoid duplicating totals, thresholds or dynamic timestamps inside artwork.
