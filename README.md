@@ -5,7 +5,7 @@
 - `visuals/` builds the 3D custom visuals: `npm install`, then `npm run build`. `node harness.cjs three out.png` runs a packaged visual in Chrome with a mock host. The Power BI tool also creates a test certificate in `~/pbiviz-certs`.
 - `tests/` `python3 -m unittest discover -s tests`. Cards are run by a small DAX simulator, not the Power BI engine.
 - `sample/FlightDeck` report with the cinematic custom visual embedded. Build: `cd visuals && node build.cjs flightdeck cabin`, then `python3 sample/build.py --deck`.
-- `sample/nouvelair/` a concept report for the airline Nouvelair: `data.py` (invented figures on 24 published routes), `tokens.json`, `pages.py` and `report.py`, which writes `sample/NouvelairDesk`. The logo belongs to Nouvelair. Figures are sample data and the seat row numbers are an assumption. Preview: `python3 demo/desk/build.py build/nouvelair.html <font folder or .> nouvelair`.
+- `sample/nouvelair/` a concept report for the airline Nouvelair: `data.py` (invented figures on 24 published routes), `tokens.json`, `pages.py` and `report.py`, which writes `sample/NouvelairDesk`. The logo belongs to Nouvelair. Figures are sample data and the seat row numbers are an assumption. Preview: `python3 demo/desk/build.py build/nouvelair.html nouvelair`. On a machine without Segoe UI, put a folder with the Selawik fonts before the word `nouvelair`.
 - `demo/film/` directs the film: `python3 demo/film/build.py build/flightdeck-film.html film`, then record it with `make_video.cjs`.
 - `demo/` interactive browser preview. `python3 demo/build.py` rebuilds it. Record it with `PLAYWRIGHT_FROM=visuals node powerbi-motion/scripts/make_video.cjs demo/index.html new.mp4`.
 - `./package.sh` writes every deliverable to `build/`.
@@ -30,6 +30,8 @@ Extract `build/OpsSample.zip` to a short local Windows path, open `OpsSample.pbi
 4. Note whether cards animate, then export to PDF and PowerPoint and check the bars are at their final length.
 5. Open `OpsSampleDark.pbip` and check that slicers, tables and axes stay readable.
 6. **3D visuals.** In Operations use Import a visual from a file. For `motionSites3D.pbiviz` bind Route[Route] and [Passengers]. For `motionAircraft3D.pbiviz` add a measure `Viewer = "787-9|AT200|RAM-01"` and bind it. Your tenant must allow uncertified visuals.
+
+7. **Nouvelair concept.** Extract `build/NouvelairDesk.zip` and refresh. Overview: 86%, Paris, 990 flights, and the aircraft must show the blue sky and the sun behind it, not a white box. Network with Djerba: Marseille, 77%. Rotations: 45 minutes makes 15 of 28 flights late, 90 minutes makes 26. Cabin with Middle: 65%, TND 87,997 under target. The waves should drift without stopping.
 
 ### Check the functions in DAX query view
 

@@ -86,7 +86,7 @@ plan = " ".join(f"{r[0]}:{round(100 * r[5] / r[4])}" for _, r in build.seats())
 D = {} if NV else {d[0]: d for d in build.DEPARTURES}
 DATA = {"flightdeck": {} if NV else {"cols": ["Inbound", "Departure", *build.DECK_ROLES, "Dark"], "rows": [[*c[:4], *D[c[1]][1:7], 0, plan, 0] for c in build.CONNECTIONS]},
         "cabin": {"cols": ["Seat", "Share", "Revenue", "Everything", "Dark"], "rows": [[r[0], r[5] / r[4], r[6], None, 0] for _, r in build.seats()], "keys": [[r[3]] if NV else [r[1], r[3]] for _, r in build.seats()], "plan": plan}}
-fonts = "".join(f"@font-face{{font-family:Selawik;font-weight:{w};src:url(data:font/ttf;base64,{base64.b64encode((Path(sys.argv[2]) / f'{f}.ttf').read_bytes()).decode()})}}" for f, w in (("selawk", 400), ("selawksb", 600), ("selawkb", 700))) if len(sys.argv) > 2 else ""
+fonts = "".join(f"@font-face{{font-family:Selawik;font-weight:{w};src:url(data:font/ttf;base64,{base64.b64encode((Path(sys.argv[2]) / f'{f}.ttf').read_bytes()).decode()})}}" for f, w in (("selawk", 400), ("selawksb", 600), ("selawkb", 700))) if len(sys.argv) > 2 and (Path(sys.argv[2]) / "selawk.ttf").exists() else ""  # without the fonts the page uses the Segoe UI of the machine
 film = "film" in sys.argv
 first = order[0]
 Path(sys.argv[1]).write_text(f"""<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width"><title>{"Nouvelair operations, concept" if NV else "Connections desk"}</title><style id=fonts>{fonts}</style><style>{''.join(c['css'] for _, c in PACKED.values())}
