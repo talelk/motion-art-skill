@@ -389,7 +389,7 @@
             "altText": {
               "expr": {
                 "Literal": {
-                  "Value": "'Effectif moyen par trimestre'"
+                  "Value": "'Effectif moyen depuis le 1er janvier, à la fin de chaque trimestre'"
                 }
               }
             }

@@ -104,7 +104,7 @@ VENTES = stage("aisle-blue", f"""<g class='up'>{words(X0 - 1, 46, T('__l1'), 'he
     f'VAR __l1 = IF ( __a = "2026", "Neuf mois 2026 : ", "Année " & __a & " : " ) & {one("__t / 1000")} & " millions de dinars de ventes" VAR __l2 = {one("ABS ( 100 * __g )")} & "{NB}% de " & IF ( __g < 0, "moins", "plus" ) & " qu\'un an plus tôt, hors taxes"',
     FRUITS, shape=False)
 B1 = under(section(X0, 780, "Trimestre par trimestre", "en milliers de dinars, hors taxes") + section(X0 + 830, 530, "Taux de marge sur achats vendus", "par trimestre, en % des ventes") + line(X0 + 805, 20, X0 + 805, 276),
-           source="Sources : avis trimestriels du CMF, non audités. Ventes et marge du T4 2025 : année moins neuf mois.")
+           source="Sources : avis trimestriels du CMF, non audités. Ventes et marge du T4 2025 : année moins les trois premiers trimestres.")
 
 
 # Ticket: what becomes of one hundred dinars -----------------------------------
@@ -129,7 +129,7 @@ TICKET = stage("aisle-yellow", f"""{title('__l1', '__l2')}
 <rect class='scan' x='0' y='-8' width='4' height='{BH + 16}' rx='2' style='fill:{role('red')}' opacity='.75'/>{words(0, BH + 22, "1", "small", "muted")}{words(845, BH + 22, "100", "small", "muted", anchor="end")}{when('__n < -0.5', words(892, BH + 22, "en trop", "small", "red-strong", True, "end"))}</g>
 {each("__c", f"<rect x='{N(_lx)}' y='384' width='200' height='7' rx='3.500' style='fill:var(--{S('Poste[Couleur]')})'/>" + words(N(_lx), 420, T(two("[@s]")), "num", "ink") + words(N(_lx), 441, T("Poste[Poste]"), "body", "ink", True) + words(N(_lx), 459, T(one("[@m] / 1000000") + f' & "{NB}millions"'), "small", "ink"))}
 {words(X0, 488, "Une barre vaut un dinar ; en rouge, ce qui dépasse 100. Tout le reste : amortissements, provisions, loyers, énergie et impôt, moins les autres produits et gains.", "small", "ink")}
-{words(X0, 506, T('SWITCH ( __y, "2022", "En 2022, 39,0 millions d\'autres gains, surtout des plus-values sur des biens vendus, portent le résultat.", "2023", "En 2023, 53,5 millions d\'amortissements et de provisions creusent la perte.", "2024", "En 2024, les provisions reviennent à 24,9 millions, amortissements compris.", "En 2025, le détail du reste n\'est pas dans les documents consultés : il est calculé par différence." )'), "small", "ink", True)}
+{words(X0, 506, T('SWITCH ( __y, "2022", "En 2022, 38,5 millions de plus-values sur cessions d\'immobilisations portent le résultat.", "2023", "En 2023, 53,5 millions d\'amortissements et de provisions creusent la perte.", "2024", "En 2024, les provisions reviennent à 24,9 millions, amortissements compris.", "En 2025, le détail du reste n\'est pas dans les documents consultés : il est calculé par différence." )'), "small", "ink", True)}
 {RECEIPT}""",
     'VAR __y = SELECTEDVALUE ( Choix[Exercice ticket], "2024" ) VAR __v = CALCULATE ( SUM ( Exercice[Chiffre annuel] ), Exercice[Exercice] = __y ) * 1000 VAR __r = FILTER ( ALL ( Poste ), Poste[Exercice ticket] = __y ) VAR __n = 100 - DIVIDE ( 100 * SUMX ( __r, Poste[Dinars] ), __v ) '
     'VAR __c = ADDCOLUMNS ( __r, "@o", Poste[Ordre], "@m", Poste[Dinars], "@s", DIVIDE ( 100 * Poste[Dinars], __v ), "@d", VAR __o = Poste[Ordre] RETURN DIVIDE ( 100 * COALESCE ( SUMX ( FILTER ( __r, Poste[Ordre] < __o ), Poste[Dinars] ), 0 ), __v ) ) '
@@ -156,7 +156,7 @@ MAGASINS = stage("aisle-green", f"""{title('__l1', '__l2')}
     'VAR __i = SUMX ( __r, Parc[Rang parc] ) VAR __avant = SUMX ( FILTER ( ALL ( Parc ), __y <> "2026" && Parc[Rang parc] = __i - 1 ), Parc[Ventes parc] * 1000 / Parc[Magasins] / Parc[Jours ouverts] ) '
     f'VAR __l1 = IF ( __y = "2026", "Neuf mois 2026", "En " & __y ) & ", " & __m & " magasins." VAR __l2 = "Chacun vend en moyenne pour " & {num("__x")} & " dinars par jour."',
     SHOPS + MAN, shape=False)
-B3 = under(section(X0, 640, "Effectif moyen", "par trimestre") + section(X0 + 690, 670, "Ouvertures et fermetures", "depuis 2021") + line(X0 + 665, 20, X0 + 665, 276)
+B3 = under(section(X0, 640, "Effectif moyen", "depuis le 1er janvier de chaque année") + section(X0 + 690, 670, "Ouvertures et fermetures", "depuis 2021") + line(X0 + 665, 20, X0 + 665, 276)
            + words(X0, 276, "La hausse de 2025 suit la loi 2025-9, qui interdit la sous-traitance de main-d'œuvre depuis mai 2025, selon les avis de MG.", "small", "ink"),
            source="Sources : avis trimestriels du CMF.")
 
@@ -191,7 +191,7 @@ B4 = under(section(X0, 620, "Le bilan au 31 décembre", "en milliers de dinars")
            + words(X0 + 670, 76, "Jours perdus", "small", "ink", True) + box(X0 + 758, 54, 350, 36, "tray", "tile")
            + words(X0 + 670, 136, T(one("__cash / 1000") + f' & "{NB}millions"'), "num", "red-strong") + words(X0 + 670, 156, "à trouver, une fois", "small", "muted")
            + words(X0 + 890, 136, T(one("__cout / 1000") + f' & IF ( __cout >= 2000, "{NB}millions", "{NB}million" )'), "num", "red-strong") + words(X0 + 890, 156, "de charges financières en plus, par an", "small", "muted")
-           + words(X0 + 670, 192, T('"C\'est " & ' + num("100 * __cout / __net") + f' & "{NB}% du bénéfice net de 2025, avant l\'effet de l\'impôt, pour " & __d & " jours."'), "body", "ink", True) + box(X0 + 670, 202, 690, 14, "shade", "bar")
+           + words(X0 + 670, 192, T('"C\'est " & ' + num("100 * __cout / __net") + f' & "{NB}% du bénéfice net de 2025, sans compter l\'économie d\'impôt, pour " & __d & " jours."'), "body", "ink", True) + box(X0 + 670, 202, 690, 14, "shade", "bar")
            + f"<rect class='wide' x='{X0 + 670}' y='202' width='{N('690 * MIN ( 1, __cout / __net )')}' height='14' rx='3' style='fill:{role('red')}'/>"
            + words(X0 + 670, 240, f"Un jour = achats 2025 × ventes TTC / HT ÷ 360, soit 2,9{NB}millions. Coût : charges financières / dette bancaire moyenne, 12,3{NB}%.", "small", "muted")
            + words(X0 + 670, 258, "MG déclare 90 jours de délai. Toute la dette fournisseurs du bilan en représente 144, le stock 46.", "small", "muted"),
@@ -244,7 +244,7 @@ def pages(b, grid, guids):
 
     p3, n = start(b, "Magasins", grid, "Card tete magasins", "Card magasins", "Une rue de magasins, un par point de vente, et l'équipe moyenne d'un magasin", "Card magasins bas", "Titres et sources")
     tray(p3, "parc", (920, 19, 480, 36), "Parc", "Année parc", 6, "2025")
-    n.chart("effectif", (X0, low + 4, 656, 200), "lineChart", col("Trimestre", "Trimestre"), m("Personnes employées"), "Color line", "Effectif moyen par trimestre", span=(3200, 4000))
+    n.chart("effectif", (X0, low + 4, 656, 200), "lineChart", col("Trimestre", "Trimestre"), m("Personnes employées"), "Color line", "Effectif moyen depuis le 1er janvier, à la fin de chaque trimestre", span=(3200, 4000))
     n.table("mouvements", (X0 + 682, low, 686, 220), [(col("Mouvement", "Rang mouvement"), "N°", 36, left), (col("Mouvement", "Année mouvement"), "Année", 70, left), (col("Mouvement", "Sens"), "Sens", 110, {**left, "color": "Color sens"}), (col("Mouvement", "Magasin"), "Magasin", 220, left), (col("Mouvement", "Source"), "Document", 150, left), (m("Nombre de mouvements"), "Magasins", 70)], (col("Mouvement", "Rang mouvement"), "Ascending"), "Ouvertures et fermetures depuis 2021")
     open_table(b, p3)
 

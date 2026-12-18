@@ -49,10 +49,10 @@ def luminance(c):
 
 class Sources(unittest.TestCase):
     def test_quarters_add_up_to_the_published_years(self):
-        for y, cost in (("2021", 780524), ("2022", 768755), ("2023", 825993), ("2024", 879506), ("2025", 975362)):
+        for y, cost in (("2021", 780524), ("2022", 768755), ("2023", 825993), ("2024", 879506), ("2025", 975114)):
             rows = [v for q, v in data.QUARTERS.items() if q.startswith(y)]
             self.assertAlmostEqual(sum(v[0] for v in rows), data.SALES[y], delta=1)
-            self.assertAlmostEqual(sum(v[1] for v in rows), cost, delta=260 if y == "2025" else 16)
+            self.assertAlmostEqual(sum(v[1] for v in rows), cost, delta=16)
         for y in ("2025", "2026"):
             self.assertAlmostEqual(sum(v[0] for q, v in data.QUARTERS.items() if q.startswith(y) and q[-1] != "4"), data.NINE[y], delta=5)
 

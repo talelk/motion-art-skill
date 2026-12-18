@@ -2,7 +2,8 @@
 
 Un seul périmètre : les comptes individuels de SMG SA, hors taxes, en milliers de dinars. Les chiffres du groupe (1 201,5 MDT en 2025) n'y entrent pas.
 Chaque avis trimestriel corrige l'année précédente : chaque trimestre vient donc de l'avis de l'année suivante, et les quatrièmes trimestres retombent sur le total annuel.
-"publié" : lu dans un avis. "calculé" : total annuel moins les neuf mois.
+"publié" : lu dans un avis. "calculé" : total annuel moins les trois premiers trimestres.
+L'effectif moyen des avis est compté depuis le 1er janvier de l'année, pas sur le seul trimestre.
 """
 # trimestre: (ventes HT, achats de marchandises vendues, effectif moyen, statut, avis)
 QUARTERS = {
@@ -10,7 +11,7 @@ QUARTERS = {
     "2022 T1": (208277, 175580, 3340, "publié", "T1 2023"), "2022 T2": (216395, 181721, 3350, "publié", "T2 2023"), "2022 T3": (254583, 211970, 3343, "publié", "T3 2023"), "2022 T4": (237724, 199484, 3340, "publié", "T4 2023"),
     "2023 T1": (228680, 192834, 3357, "publié", "T1 2024"), "2023 T2": (228863, 191455, 3357, "publié", "T2 2024"), "2023 T3": (269112, 224864, 3371, "publié", "T3 2024"), "2023 T4": (257900, 216855, 3373, "publié", "T4 2024"),
     "2024 T1": (245356, 208015, 3362, "publié", "T1 2025"), "2024 T2": (243215, 207341, 3397, "publié", "T2 2025"), "2024 T3": (281913, 234386, 3406, "publié", "T3 2025"), "2024 T4": (270989, 229765, 3398, "publié", "T4 2025"),
-    "2025 T1": (264919, 223804, 3390, "publié", "T1 2026"), "2025 T2": (285772, 242188, 3712, "publié", "T2 2026"), "2025 T3": (318393, 267015, 3818, "publié", "T3 2026"), "2025 T4": (1161085 - 869085, 975114 - 732759, 3827, "calculé", "T3 2026"),
+    "2025 T1": (264919, 223804, 3390, "publié", "T1 2026"), "2025 T2": (285772, 242188, 3712, "publié", "T2 2026"), "2025 T3": (318393, 267015, 3818, "publié", "T3 2026"), "2025 T4": (1161085 - 264919 - 285772 - 318393, 975114 - 223804 - 242188 - 267015, 3827, "calculé", "T3 2026"),
     "2026 T1": (280440, 236272, 3838, "publié", "T1 2026"), "2026 T2": (310430, 262806, 3880, "publié", "T2 2026"), "2026 T3": (354443, 296423, 3862, "publié", "T3 2026"),
 }
 # Ventes annuelles auditées jusqu'en 2024, avis du T3 2026 pour 2025. Résultat net : états financiers et procès-verbal de l'assemblée du 19 juin 2026
