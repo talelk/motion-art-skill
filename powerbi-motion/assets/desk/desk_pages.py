@@ -77,12 +77,12 @@ def network_page(b, grid):
     picked = slicer(b, p, "route", (40, TOP + 20, 512, 32), "Route", "City", count=6)
     picture(b, p, "Card on time plate", (896, TOP, 528, 222), "Title of the punctuality chart")
     picture(b, p, "Card missed plate", (896, TOP + 238, 528, 222), "Title of the missed connections chart")
-    n.chart("ontime", (912, TOP + 52, 496, 158), "lineChart", col("Calendar", "Date"), m("On-time rate"), "teal", "On-time rate for each day with the 85% target", line=(0.85, "Target 85%"), span=(0, 1))
+    n.chart("ontime", (912, TOP + 52, 496, 158), "lineChart", col("Calendar", "Date"), m("On-time rate"), "Color line", "On-time rate for each day with the 85% target", line=(0.85, "Target 85%"), span=(0, 1))
     n.chart("missed", (912, TOP + 290, 496, 158), "columnChart", col("Calendar", "Date"), m("Missed connections"), "Color missed bar", "Missed connections for each day")
     picture(b, p, "Card route plate", (16, 628, 1408, 256), "Title of the route table")
     table = n.table("routes", (36, 676, 1368, 196), [
         (col("Route", "City"), "Destination", 120, {"left": True}), (m("On-time rate"), "On time", 80, {"color": "Color on time"}), (m("Card days cell"), "30 days, 1 to 30 November", 240, {"left": True}), (m("Flights"), "Flights", 80), (m("Missed connections"), "Missed", 80),
-        (m("Delay cost"), "Delay cost, MAD", 130, {"color": "Color delay cost"}), (m("Card budget cell"), "Against budget", 240, {"left": True}), (m("Passengers"), "Passengers", 110), (m("Passenger growth"), "On last year", 110, {"color": "Color growth"}), (m("Load factor"), "Seats filled", 130, {"bar": "teal"})],
+        (m("Delay cost"), "Delay cost, MAD", 130, {"color": "Color delay cost"}), (m("Card budget cell"), "Against budget", 240, {"left": True}), (m("Passengers"), "Passengers", 110), (m("Passenger growth"), "On last year", 110, {"color": "Color growth"}), (m("Load factor"), "Seats filled", 100)],
         (m("Delay cost"), "Descending"), "Punctuality, delay cost and passengers for each route", image=(CW, CH))
     p.interactions.append((picked, table))  # the table keeps every route for comparison
     return p
@@ -154,7 +154,7 @@ def cabin_page(b, grid, guid):
     picture(b, p, "Card row plate", (792, 568, 360, 316), "Title of the chart by row")
     n.chart("rows", (804, 620, 336, 252), "columnChart", col("Seats", "Row"), m("Seat occupancy"), "Color row bar", "Share of days sold for each row with the 80% plan", line=(0.8, "Plan 80%"), span=(0, 1), axis="Categorical")
     picture(b, p, "Card hard plate", (1168, 568, 256, 316), "Title of the table of hardest seats")
-    n.table("hardest", (1180, 620, 232, 252), [(col("Seats", "Seat"), "Seat", 52, {"left": True}), (col("Seats", "Position"), "Position", 76, {"left": True}), (m("Seat occupancy"), "Sold", 82, {"bar": "amber"})], (m("Seat occupancy"), "Ascending"), "Seats with the lowest share of days sold")
+    n.table("hardest", (1180, 620, 232, 252), [(col("Seats", "Seat"), "Seat", 46, {"left": True}), (col("Seats", "Position"), "Position", 68, {"left": True}), (m("Seat occupancy"), "Sold", 58), (m("Bar sold"), " ", 60, {"bar": "amber", "left": True})], (m("Seat occupancy"), "Ascending"), "Seats with the lowest share of days sold")
     return p
 
 

@@ -22,7 +22,7 @@ def pick(tests, last):
     return f'IF ( SELECTEDVALUE ( Theme[Theme], "Light" ) = "Dark", {chain("Dark")}, {chain("Light")} )'
 
 
-COLORS = {"Ui surface": pick([], "surface"), "Ui ink": pick([], "ink"), "Ui muted": pick([], "muted"),
+COLORS = {"Ui surface": pick([], "surface"), "Ui ink": pick([], "ink"), "Ui muted": pick([], "muted"), "Color line": pick([], "teal"),
           "Color on time": pick([("[On-time rate] >= 0.85", "teal-strong"), ("[On-time rate] >= 0.8", "amber-strong")], "red-strong"),
           "Color delay cost": pick([("[Delay cost] > [Delay budget]", "red-strong")], "ink"),
           "Color growth": pick([("[Passenger growth] < 0", "red-strong")], "teal-strong"),
@@ -64,7 +64,7 @@ class Native:
             "visualContainerObjects": self.bare("Page tabs")})
 
     def table(self, key, at, columns, sort, alt, image=None, total=False):
-        """columns: (projection, label, width, options). Options: color (measure for the text), bar (fixed role for data bars), left."""
+        """columns: (projection, label, width, options). Options: color (measure for the text), bar (fixed role, shows only the data bar), left."""
         lit = self.lit
         band = {"fontColor": self.fixed("night-ink"), "backColor": self.fixed("night-raised"), "fontFamily": lit(SEMIBOLD), "fontSize": lit("9D")}
         objects = {"stylePreset": [{"properties": {"name": lit("'None'")}}],
@@ -81,13 +81,13 @@ class Native:
             objects["values"].append({"properties": {"fontColor": self.bound(o.get("color", "Ui ink")), "backColor": self.bound("Ui surface")}, "selector": {**ROW, **here}})
             look = {"alignment": lit("'Left'" if o.get("left") else "'Right'")}
             if "bar" in o:
-                look["dataBars"] = {"positiveColor": self.fixed(o["bar"]), "negativeColor": self.fixed(o["bar"]), "axisColor": self.fixed("subtle"), "reverseDirection": lit("false"), "hideText": lit("false")}
+                look["dataBars"] = {"positiveColor": self.fixed(o["bar"]), "negativeColor": self.fixed(o["bar"]), "axisColor": self.fixed("subtle"), "reverseDirection": lit("false"), "hideText": lit("true")}  # bars are solid, so the number stands in the column before
             objects["columnFormatting"].append({"properties": look, "selector": here})
         return self.page.add(key, at, {"visualType": "tableEx", "query": {"queryState": {"Values": {"projections": shown}}, "sortDefinition": {"sort": [{"field": sort[0]["field"], "direction": sort[1]}]}},
                                        "objects": objects, "visualContainerObjects": self.bare(alt)})
 
     def chart(self, key, at, kind, category, value, color, alt, line=None, span=(0, None), axis=None):
-        """kind is columnChart or lineChart. color is a measure for columns and a fixed role for lines. line is (value, name)."""
+        """kind is columnChart or lineChart. color is a measure. line is (value, name)."""
         lit, one = self.lit, lambda **p: [{"properties": p}]
         look = {"show": lit("true"), "fontFamily": lit(REGULAR), "fontSize": lit("9D"), "labelColor": self.bound("Ui muted"), "showAxisTitle": lit("false")}
         objects = {"legend": one(show=lit("false")), "labels": one(show=lit("false")), "categoryAxis": one(**look, **({"axisType": lit(f"'{axis}'")} if axis else {})),
@@ -96,8 +96,9 @@ class Native:
             objects["categoryAxis"][0]["properties"]["innerPadding"] = lit("24L")
             objects["dataPoint"] = [{"properties": {"fill": self.bound(color)}, "selector": ROW}]
         else:
-            objects["lineStyles"] = one(strokeWidth=lit("2D"), areaShow=lit("true"), strokeColor=self.fixed(color))
-            objects["dataPoint"] = one(defaultColor=self.fixed(color))
+            # segmentGradient lets a line take its colour from a measure. Without it the default colour below applies.
+            objects["lineStyles"] = [*one(strokeWidth=lit("2D"), areaShow=lit("true"), segmentGradient=lit("true")), {"properties": {"strokeColor": self.bound(color)}, "selector": ROW}]
+            objects["dataPoint"] = one(defaultColor=self.fixed("teal"))
         if line:
             objects["y1AxisReferenceLine"] = [{"properties": {"show": lit("true"), "displayName": lit(f"'{line[1]}'"), "value": lit(f"{line[0]}D"), "lineColor": self.fixed("subtle"), "style": lit("'dashed'"), "transparency": lit("0D")}, "selector": {"id": "1"}}]
         return self.page.add(key, at, {"visualType": kind, "query": {"queryState": {"Category": {"projections": [{**category, "active": True}]}, "Y": {"projections": [value]}}, "sortDefinition": {"sort": [{"field": category["field"], "direction": "Ascending"}]}},

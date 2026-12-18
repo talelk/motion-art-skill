@@ -139,7 +139,7 @@ class Native(unittest.TestCase):
         self.assertEqual(seen, {"tableEx", "pageNavigator", "columnChart", "lineChart"})
 
     def test_measures_only_where_offered(self):
-        allowed = {("values", "fontColor"), ("values", "backColor"), ("categoryAxis", "labelColor"), ("valueAxis", "labelColor"), ("dataPoint", "fill")}
+        allowed = {("values", "fontColor"), ("values", "backColor"), ("categoryAxis", "labelColor"), ("valueAxis", "labelColor"), ("dataPoint", "fill"), ("lineStyles", "strokeColor")}  # the last one follows a community guide, the others the Power BI format pane
         literals = set()
         for p in PAGES:
             for v in (x["visual"] for x in p.visuals if x["visual"]["visualType"] in {*NAMES, "advancedSlicerVisual"}):

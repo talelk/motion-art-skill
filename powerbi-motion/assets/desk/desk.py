@@ -79,10 +79,10 @@ def wait_page(b, grid, guid):
     picture(b, p, "Card boarding", (16, 652, 304, 232), "Late connecting passengers who board at the selected wait")
     picture(b, p, "Card left waiting", (336, 652, 344, 232), "Passengers delayed by the selected wait")
     picture(b, p, "Card inbound plate", (696, 652, 372, 232), "Title of the inbound flights table")
-    n.table("inbound", (708, 700, 348, 176), [(col("Connections", "Inbound"), "Inbound", 90, {"left": True}), (m("Connecting passengers"), "People", 64), (m("Deck minutes short"), "Min short", 94, {"bar": "amber"}), (m("Connection outcome"), "Outcome", 88, {"color": "Color outcome"})],
+    n.table("inbound", (708, 700, 348, 176), [(col("Connections", "Inbound"), "Inbound", 84, {"left": True}), (m("Connecting passengers"), "People", 56), (m("Deck minutes short"), "Min short", 70), (m("Bar short"), " ", 60, {"bar": "amber", "left": True}), (m("Connection outcome"), "Outcome", 78, {"color": "Color outcome"})],
             (m("Deck minutes short"), "Ascending"), "Passengers and minutes short for each inbound flight")
     picture(b, p, "Card tonight plate", (1084, 652, 340, 232), "Title of the table with the best wait of each departure")
-    tonight = n.table("tonight", (1096, 700, 316, 176), [(col("Departures", "Departure"), "Departure", 100, {"left": True}), (m("Lowest-cost hold"), "Best wait, min", 104), (m("Hold saving"), "Saves, MAD", 112, {"bar": "teal"})],
+    tonight = n.table("tonight", (1096, 700, 316, 176), [(col("Departures", "Departure"), "Departure", 82, {"left": True}), (m("Lowest-cost hold"), "Wait, min", 72), (m("Hold saving"), "Saves, MAD", 86), (m("Bar saving"), " ", 70, {"bar": "teal", "left": True})],
                       (m("Hold saving"), "Descending"), "Lowest-cost wait and saving for each departure")
     p.interactions.append((slicer(b, p, "departures", (40, TOP + 20, 512, 32), "Departures", "Departure", "JFK 17:45", count=4, size=10), tonight))  # the table keeps every departure
     slicer(b, p, "wait", (1032 + PAD + 1, TOP + 348, 9 * PITCH - 1, 32), "Hold", "Minutes", 25, count=9, size=10, radius=RADIUS["control"], gap=3)

@@ -72,8 +72,9 @@ class Draw:
                     out += f"<td style='{look}'><span class=cell data-art={art(x)} style='width:{number(prop(v, 'grid', 'imageWidth')):.0f}px;height:{number(size):.0f}px'></span></td>"
                     continue
                 if ref in tops:
-                    c = self.color(prop(v, "columnFormatting", "dataBars", ref)["positiveColor"], here)
-                    look += f";background-image:linear-gradient({c}55,{c}55);background-repeat:no-repeat;background-size:{100 * abs(x or 0) / (tops[ref] or 1):.1f}% 70%;background-position:0 50%"
+                    bar = prop(v, "columnFormatting", "dataBars", ref)
+                    look += f";background-image:linear-gradient({(c := self.color(bar['positiveColor'], here))},{c});background-repeat:no-repeat;background-origin:content-box;background-size:{100 * abs(x or 0) / (tops[ref] or 1):.1f}% 100%"
+                    x = None if value(bar["hideText"]) == "true" else x
                 out += f"<td style='{look}'>{H.escape(self.show(p, x))}</td>"
             out += "</tr>"
         out += "</tbody>"
@@ -110,7 +111,7 @@ class Draw:
         every = max(1, -(-n * 44 // (w - left)))
         out += "".join(f"<text x='{px(i):.1f}' y='{h - 2}' text-anchor='middle'>{self.show(x, r[1][0])}</text>" for i, r in enumerate(rows) if i % every == 0)
         if line:
-            c, pts = self.color(prop(v, "lineStyles", "strokeColor"), flt), " ".join(f"{px(i):.1f},{py(r[1][1]):.1f}" for i, r in enumerate(rows))
+            c, pts = self.color(v["objects"]["lineStyles"][-1]["properties"]["strokeColor"], flt), " ".join(f"{px(i):.1f},{py(r[1][1]):.1f}" for i, r in enumerate(rows))
             out += f"<polygon points='{px(0):.1f},{foot} {pts} {px(n - 1):.1f},{foot}' fill='{c}' fill-opacity='.18'/><polyline points='{pts}' fill='none' stroke='{c}' stroke-width='{number(prop(v, 'lineStyles', 'strokeWidth'))}' stroke-linejoin='round'/>"
         else:
             gap = number(prop(v, "categoryAxis", "innerPadding")) / 100

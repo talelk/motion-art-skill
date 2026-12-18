@@ -65,6 +65,21 @@
                 "Measure": {
                   "Expression": {
                     "SourceRef": {
+                      "Entity": "Desk"
+                    }
+                  },
+                  "Property": "Bar short"
+                }
+              },
+              "queryRef": "Desk.Bar short",
+              "nativeQueryRef": "Bar short",
+              "displayName": " "
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
                       "Entity": "Departures"
                     }
                   },
@@ -362,6 +377,52 @@
                           "Entity": "Desk"
                         }
                       },
+                      "Property": "Ui ink"
+                    }
+                  }
+                }
+              }
+            },
+            "backColor": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Measure": {
+                      "Expression": {
+                        "SourceRef": {
+                          "Entity": "Desk"
+                        }
+                      },
+                      "Property": "Ui surface"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "selector": {
+            "data": [
+              {
+                "dataViewWildcard": {
+                  "matchingOption": 1
+                }
+              }
+            ],
+            "metadata": "Desk.Bar short"
+          }
+        },
+        {
+          "properties": {
+            "fontColor": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Measure": {
+                      "Expression": {
+                        "SourceRef": {
+                          "Entity": "Desk"
+                        }
+                      },
                       "Property": "Color outcome"
                     }
                   }
@@ -416,7 +477,7 @@
             "value": {
               "expr": {
                 "Literal": {
-                  "Value": "90D"
+                  "Value": "84D"
                 }
               }
             }
@@ -430,7 +491,7 @@
             "value": {
               "expr": {
                 "Literal": {
-                  "Value": "64D"
+                  "Value": "56D"
                 }
               }
             }
@@ -444,7 +505,7 @@
             "value": {
               "expr": {
                 "Literal": {
-                  "Value": "94D"
+                  "Value": "70D"
                 }
               }
             }
@@ -458,7 +519,21 @@
             "value": {
               "expr": {
                 "Literal": {
-                  "Value": "88D"
+                  "Value": "60D"
+                }
+              }
+            }
+          },
+          "selector": {
+            "metadata": "Desk.Bar short"
+          }
+        },
+        {
+          "properties": {
+            "value": {
+              "expr": {
+                "Literal": {
+                  "Value": "78D"
                 }
               }
             }
@@ -503,6 +578,20 @@
               "expr": {
                 "Literal": {
                   "Value": "'Right'"
+                }
+              }
+            }
+          },
+          "selector": {
+            "metadata": "Connections.Deck minutes short"
+          }
+        },
+        {
+          "properties": {
+            "alignment": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Left'"
                 }
               }
             },
@@ -550,14 +639,14 @@
               "hideText": {
                 "expr": {
                   "Literal": {
-                    "Value": "false"
+                    "Value": "true"
                   }
                 }
               }
             }
           },
           "selector": {
-            "metadata": "Connections.Deck minutes short"
+            "metadata": "Desk.Bar short"
           }
         },
         {

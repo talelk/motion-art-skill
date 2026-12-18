@@ -33,7 +33,7 @@ Use this for a request such as "make it look like ChartCraft". The worked exampl
 
 - Draw nothing that Power BI already has: page tabs are a `pageNavigator`, filters `advancedSlicerVisual`, lists `tableEx`, trends `lineChart` and `columnChart`. Table cells can hold SVG measures, data bars and measure colours.
 - Put an SVG plate with the title behind each native visual and switch off its own title, background and border. The plate follows the theme.
-- Bind measures only to cell text, cell fill, marks and axis labels. Table headers, totals, page tabs and slicers use one dark band that reads well on both themes.
+- Bind measures only to cell text, cell fill, marks, lines and axis labels. Data bars are solid: show the number in one column and the bar in the next. Table headers, totals, page tabs and slicers use one dark band that reads well on both themes.
 - Set `NoFilter` from a slicer to the table that compares its values, so the comparison stays.
 - `tests/native_names.json` lists the properties in Microsoft's report theme schema. The tests reject any other name.
 

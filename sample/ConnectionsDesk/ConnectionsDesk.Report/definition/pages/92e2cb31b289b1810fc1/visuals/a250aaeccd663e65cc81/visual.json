@@ -59,6 +59,21 @@
               "queryRef": "Seats.Seat occupancy",
               "nativeQueryRef": "Seat occupancy",
               "displayName": "Sold"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Desk"
+                    }
+                  },
+                  "Property": "Bar sold"
+                }
+              },
+              "queryRef": "Desk.Bar sold",
+              "nativeQueryRef": "Bar sold",
+              "displayName": " "
             }
           ]
         }
@@ -334,6 +349,52 @@
             ],
             "metadata": "Seats.Seat occupancy"
           }
+        },
+        {
+          "properties": {
+            "fontColor": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Measure": {
+                      "Expression": {
+                        "SourceRef": {
+                          "Entity": "Desk"
+                        }
+                      },
+                      "Property": "Ui ink"
+                    }
+                  }
+                }
+              }
+            },
+            "backColor": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Measure": {
+                      "Expression": {
+                        "SourceRef": {
+                          "Entity": "Desk"
+                        }
+                      },
+                      "Property": "Ui surface"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "selector": {
+            "data": [
+              {
+                "dataViewWildcard": {
+                  "matchingOption": 1
+                }
+              }
+            ],
+            "metadata": "Desk.Bar sold"
+          }
         }
       ],
       "total": [
@@ -355,7 +416,7 @@
             "value": {
               "expr": {
                 "Literal": {
-                  "Value": "52D"
+                  "Value": "46D"
                 }
               }
             }
@@ -369,7 +430,7 @@
             "value": {
               "expr": {
                 "Literal": {
-                  "Value": "76D"
+                  "Value": "68D"
                 }
               }
             }
@@ -383,13 +444,27 @@
             "value": {
               "expr": {
                 "Literal": {
-                  "Value": "82D"
+                  "Value": "58D"
                 }
               }
             }
           },
           "selector": {
             "metadata": "Seats.Seat occupancy"
+          }
+        },
+        {
+          "properties": {
+            "value": {
+              "expr": {
+                "Literal": {
+                  "Value": "60D"
+                }
+              }
+            }
+          },
+          "selector": {
+            "metadata": "Desk.Bar sold"
           }
         }
       ],
@@ -428,6 +503,20 @@
               "expr": {
                 "Literal": {
                   "Value": "'Right'"
+                }
+              }
+            }
+          },
+          "selector": {
+            "metadata": "Seats.Seat occupancy"
+          }
+        },
+        {
+          "properties": {
+            "alignment": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Left'"
                 }
               }
             },
@@ -475,14 +564,14 @@
               "hideText": {
                 "expr": {
                   "Literal": {
-                    "Value": "false"
+                    "Value": "true"
                   }
                 }
               }
             }
           },
           "selector": {
-            "metadata": "Seats.Seat occupancy"
+            "metadata": "Desk.Bar sold"
           }
         }
       ]

@@ -96,6 +96,7 @@ MEASURES = {
 MEASURES["Desk"] = {k: (v, None) for k, v in {**frame.CARDS, **desk.CARDS, **desk_pages.CARDS}.items()}
 MEASURES["Desk"] |= {**{k: (v, None) for k, v in native.COLORS.items()},
                     "Cabin plan": ('IF ( SELECTEDVALUE ( Seats[Plan order] ) = CALCULATE ( MIN ( Seats[Plan order] ), ALLSELECTED ( Seats ) ), CONCATENATEX ( ALL ( Seats ), Seats[Seat] & ":" & ROUND ( 100 * DIVIDE ( Seats[Days sold], Seats[Days offered] ), 0 ), " " ) )', None),
+                    **{k: (f"[{v}]", "0") for k, v in (("Bar sold", "Seat occupancy"), ("Bar short", "Deck minutes short"), ("Bar saving", "Hold saving"))},  # a table cannot show one measure as number and as bar
                     "Passenger growth": ("DIVIDE ( [Passengers], [Passengers LY] ) - 1", "+0.0%;-0.0%"), "Revenue gap": ("[Seat revenue] - [Seat revenue target]", "#,0"), "Hold saving": ("[Cost without hold] - [Lowest cost]", "#,0"),
                     "Desk style": (system.style(), None), "Deck dark": ('IF ( NOT ISBLANK ( [Connecting passengers] ), IF ( SELECTEDVALUE ( Theme[Theme], "Light" ) = "Dark", 1, 0 ) )', "0")}
 HOLDS = [(m,) for m in range(0, 45, 5)]

@@ -90,6 +90,8 @@ table Desk
 
 	measure 'Ui muted' = IF ( SELECTEDVALUE ( Theme[Theme], "Light" ) = "Dark", "#A3BCC4", "#506A74" )
 
+	measure 'Color line' = IF ( SELECTEDVALUE ( Theme[Theme], "Light" ) = "Dark", "#3FB2BD", "#0F7F8B" )
+
 	measure 'Color on time' = IF ( SELECTEDVALUE ( Theme[Theme], "Light" ) = "Dark", IF ( [On-time rate] >= 0.85, "#7FD5DD", IF ( [On-time rate] >= 0.8, "#FFCB7A", "#FFA398" ) ), IF ( [On-time rate] >= 0.85, "#0A626C", IF ( [On-time rate] >= 0.8, "#8A4F00", "#AE2B20" ) ) )
 
 	measure 'Color delay cost' = IF ( SELECTEDVALUE ( Theme[Theme], "Light" ) = "Dark", IF ( [Delay cost] > [Delay budget], "#FFA398", "#F1F8F9" ), IF ( [Delay cost] > [Delay budget], "#AE2B20", "#0B2730" ) )
@@ -107,6 +109,15 @@ table Desk
 	measure 'Color outcome' = IF ( SELECTEDVALUE ( Theme[Theme], "Light" ) = "Dark", IF ( [Connection outcome] = "Misses", "#FFA398", "#7FD5DD" ), IF ( [Connection outcome] = "Misses", "#AE2B20", "#0A626C" ) )
 
 	measure 'Cabin plan' = IF ( SELECTEDVALUE ( Seats[Plan order] ) = CALCULATE ( MIN ( Seats[Plan order] ), ALLSELECTED ( Seats ) ), CONCATENATEX ( ALL ( Seats ), Seats[Seat] & ":" & ROUND ( 100 * DIVIDE ( Seats[Days sold], Seats[Days offered] ), 0 ), " " ) )
+
+	measure 'Bar sold' = [Seat occupancy]
+		formatString: 0
+
+	measure 'Bar short' = [Deck minutes short]
+		formatString: 0
+
+	measure 'Bar saving' = [Hold saving]
+		formatString: 0
 
 	measure 'Passenger growth' = DIVIDE ( [Passengers], [Passengers LY] ) - 1
 		formatString: +0.0%;-0.0%

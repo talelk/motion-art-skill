@@ -43,7 +43,7 @@
               },
               "queryRef": "Departures.Lowest-cost hold",
               "nativeQueryRef": "Lowest-cost hold",
-              "displayName": "Best wait, min"
+              "displayName": "Wait, min"
             },
             {
               "field": {
@@ -59,6 +59,21 @@
               "queryRef": "Desk.Hold saving",
               "nativeQueryRef": "Hold saving",
               "displayName": "Saves, MAD"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Desk"
+                    }
+                  },
+                  "Property": "Bar saving"
+                }
+              },
+              "queryRef": "Desk.Bar saving",
+              "nativeQueryRef": "Bar saving",
+              "displayName": " "
             }
           ]
         }
@@ -334,6 +349,52 @@
             ],
             "metadata": "Desk.Hold saving"
           }
+        },
+        {
+          "properties": {
+            "fontColor": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Measure": {
+                      "Expression": {
+                        "SourceRef": {
+                          "Entity": "Desk"
+                        }
+                      },
+                      "Property": "Ui ink"
+                    }
+                  }
+                }
+              }
+            },
+            "backColor": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Measure": {
+                      "Expression": {
+                        "SourceRef": {
+                          "Entity": "Desk"
+                        }
+                      },
+                      "Property": "Ui surface"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "selector": {
+            "data": [
+              {
+                "dataViewWildcard": {
+                  "matchingOption": 1
+                }
+              }
+            ],
+            "metadata": "Desk.Bar saving"
+          }
         }
       ],
       "total": [
@@ -355,7 +416,7 @@
             "value": {
               "expr": {
                 "Literal": {
-                  "Value": "100D"
+                  "Value": "82D"
                 }
               }
             }
@@ -369,7 +430,7 @@
             "value": {
               "expr": {
                 "Literal": {
-                  "Value": "104D"
+                  "Value": "72D"
                 }
               }
             }
@@ -383,13 +444,27 @@
             "value": {
               "expr": {
                 "Literal": {
-                  "Value": "112D"
+                  "Value": "86D"
                 }
               }
             }
           },
           "selector": {
             "metadata": "Desk.Hold saving"
+          }
+        },
+        {
+          "properties": {
+            "value": {
+              "expr": {
+                "Literal": {
+                  "Value": "70D"
+                }
+              }
+            }
+          },
+          "selector": {
+            "metadata": "Desk.Bar saving"
           }
         }
       ],
@@ -428,6 +503,20 @@
               "expr": {
                 "Literal": {
                   "Value": "'Right'"
+                }
+              }
+            }
+          },
+          "selector": {
+            "metadata": "Desk.Hold saving"
+          }
+        },
+        {
+          "properties": {
+            "alignment": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Left'"
                 }
               }
             },
@@ -475,14 +564,14 @@
               "hideText": {
                 "expr": {
                   "Literal": {
-                    "Value": "false"
+                    "Value": "true"
                   }
                 }
               }
             }
           },
           "selector": {
-            "metadata": "Desk.Hold saving"
+            "metadata": "Desk.Bar saving"
           }
         }
       ]
