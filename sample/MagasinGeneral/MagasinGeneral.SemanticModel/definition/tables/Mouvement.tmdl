@@ -1,0 +1,44 @@
+table Mouvement
+
+	measure 'Nombre de mouvements' = SUMX ( Mouvement, IF ( Mouvement[Sens] = "Fermeture", -1, 1 ) )
+		formatString: +0;-0
+
+	column 'Rang mouvement'
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: Rang mouvement
+
+	column 'Année mouvement'
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Année mouvement
+
+	column Sens
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Sens
+
+	column Magasin
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Magasin
+
+	column Source
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Source
+
+	partition Mouvement = m
+		mode: import
+		source =
+				let
+					Source = #table(type table [#"Rang mouvement" = Int64.Type, #"Année mouvement" = text, #"Sens" = text, #"Magasin" = text, #"Source" = text], {
+					{1, "2021", "Fermeture", "MG Maxi Kairouan", "Avis CMF T4 2021"},
+					{2, "2021", "Fermeture", "MG Proxi Nabeul", "Avis CMF T4 2021"},
+					{3, "2022", "Ouverture", "MG Proxi Ariana Essoughra", "Avis CMF T2 2022"},
+					{4, "2022", "Fermeture", "MG City Douar Hicher", "Avis CMF T2 2022"},
+					{5, "2023", "Ouverture", "Batam Ain Zaghouan", "Avis CMF T4 2023"},
+					{6, "2025", "Ouverture", "MG Mourouj 3", "Avis CMF T3 2025"}
+					})
+				in
+					Source

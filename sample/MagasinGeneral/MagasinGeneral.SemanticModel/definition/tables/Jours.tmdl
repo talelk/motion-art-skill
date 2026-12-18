@@ -1,0 +1,28 @@
+table Jours
+
+	measure 'Jours de délai perdus' = SELECTEDVALUE ( Jours[Jours perdus], 10 )
+		formatString: 0
+
+	measure 'Achats par jour' = 975114 * 1255691 / 1161085 / 360
+		formatString: #,0
+
+	measure 'Coût de la dette' = DIVIDE ( 18562, SUMX ( FILTER ( ALL ( Dette ), Dette[Fin] = "2024" || Dette[Fin] = "2025" ), Dette[Banques] ) / 2 )
+		formatString: 0.0 %
+
+	column 'Jours perdus'
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: Jours perdus
+
+	partition Jours = m
+		mode: import
+		source =
+				let
+					Source = #table(type table [#"Jours perdus" = Int64.Type], {
+					{5},
+					{10},
+					{15},
+					{20}
+					})
+				in
+					Source

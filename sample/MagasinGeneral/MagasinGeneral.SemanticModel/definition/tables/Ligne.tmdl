@@ -1,0 +1,66 @@
+table Ligne
+
+	measure 'Compte 2022' = SUM ( Ligne[Exercice 2022] )
+		formatString: #,0
+
+	measure 'Compte 2023' = SUM ( Ligne[Exercice 2023] )
+		formatString: #,0
+
+	measure 'Compte 2024' = SUM ( Ligne[Exercice 2024] )
+		formatString: #,0
+
+	measure 'Compte 2025' = SUM ( Ligne[Exercice 2025] )
+		formatString: #,0
+
+	column Ligne
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Ligne
+
+	column 'Rang ligne'
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: Rang ligne
+
+	column 'Exercice 2022'
+		dataType: int64
+		isHidden
+		summarizeBy: none
+		sourceColumn: Exercice 2022
+
+	column 'Exercice 2023'
+		dataType: int64
+		isHidden
+		summarizeBy: none
+		sourceColumn: Exercice 2023
+
+	column 'Exercice 2024'
+		dataType: int64
+		isHidden
+		summarizeBy: none
+		sourceColumn: Exercice 2024
+
+	column 'Exercice 2025'
+		dataType: int64
+		isHidden
+		summarizeBy: none
+		sourceColumn: Exercice 2025
+
+	partition Ligne = m
+		mode: import
+		source =
+				let
+					Source = #table(type table [#"Ligne" = text, #"Rang ligne" = Int64.Type, #"Exercice 2022" = Int64.Type, #"Exercice 2023" = Int64.Type, #"Exercice 2024" = Int64.Type, #"Exercice 2025" = Int64.Type], {
+					{"Ventes hors taxes", 1, 916979, 984555, 1041473, 1161085},
+					{"Autres produits d'exploitation", 2, 36093, 37849, 38006, null},
+					{"Achats de marchandises vendues", 3, -768755, -827389, -880821, -975114},
+					{"Personnel", 4, -72720, -77628, -84216, -93917},
+					{"Amortissements et provisions", 5, -37578, -53514, -24889, null},
+					{"Autres charges d'exploitation", 6, -74986, -77395, -79388, null},
+					{"Banque, nette des placements", 7, -22862, -18980, -11380, -4845},
+					{"Autres gains et pertes", 8, 30091, 697, -275, null},
+					{"Imp\u00f4t", 9, -2085, -2204, -2251, null},
+					{"R\u00e9sultat net", 10, 4177, -34009, -3743, 5270}
+					})
+				in
+					Source

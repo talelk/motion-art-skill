@@ -1,0 +1,19 @@
+table Choix
+
+	column 'Exercice ticket'
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Exercice ticket
+
+	partition Choix = m
+		mode: import
+		source =
+				let
+					Source = #table(type table [#"Exercice ticket" = text], {
+					{"2022"},
+					{"2023"},
+					{"2024"},
+					{"2025"}
+					})
+				in
+					Source

@@ -314,7 +314,7 @@ class Engine:
                   "MOD": lambda a, b: number(a) - b * math.floor(number(a) / b), "INT": lambda a: math.floor(number(a)), "DAY": lambda d: d.day, "LEN": lambda s: len(str(s or "")), "SQRT": math.sqrt,
                   "ABS": lambda a: None if a is None else abs(a), "COUNTROWS": lambda t: len(t) or None,
                   "MAX": lambda a, b: max(number(a), number(b)), "MIN": lambda a, b: min(number(a), number(b)),
-                  "CONTAINSSTRING": lambda t, x: x.casefold() in t.casefold(), "FORMAT": fmt, "SUBSTITUTE": lambda t, a, b: (t or "").replace(a, b)}
+                  "CONTAINSSTRING": lambda t, x: x.casefold() in t.casefold(), "FORMAT": fmt, "SIN": math.sin, "COS": math.cos, "SUBSTITUTE": lambda t, a, b: (t or "").replace(a, b)}
         if n not in simple:
             raise NameError(f"Function not simulated: {n}")
         return simple[n](*v)

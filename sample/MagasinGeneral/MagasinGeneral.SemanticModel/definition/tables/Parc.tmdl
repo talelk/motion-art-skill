@@ -1,0 +1,57 @@
+table Parc
+
+	column 'Année parc'
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Année parc
+
+	column Magasins
+		dataType: int64
+		isHidden
+		summarizeBy: none
+		sourceColumn: Magasins
+
+	column Effectif
+		dataType: int64
+		isHidden
+		summarizeBy: none
+		sourceColumn: Effectif
+
+	column Salaires
+		dataType: int64
+		isHidden
+		summarizeBy: none
+		sourceColumn: Salaires
+
+	column 'Jours ouverts'
+		dataType: int64
+		isHidden
+		summarizeBy: none
+		sourceColumn: Jours ouverts
+
+	column 'Ventes parc'
+		dataType: int64
+		isHidden
+		summarizeBy: none
+		sourceColumn: Ventes parc
+
+	column 'Rang parc'
+		dataType: int64
+		isHidden
+		summarizeBy: none
+		sourceColumn: Rang parc
+
+	partition Parc = m
+		mode: import
+		source =
+				let
+					Source = #table(type table [#"Année parc" = text, #"Magasins" = Int64.Type, #"Effectif" = Int64.Type, #"Salaires" = Int64.Type, #"Jours ouverts" = Int64.Type, #"Ventes parc" = Int64.Type, #"Rang parc" = Int64.Type], {
+					{"2021", 102, 3340, 71493, 365, 928332, 1},
+					{"2022", 102, 3340, 72720, 365, 916979, 2},
+					{"2023", 103, 3373, 77628, 365, 984555, 3},
+					{"2024", 103, 3398, 84216, 366, 1041473, 4},
+					{"2025", 104, 3827, 93917, 365, 1161085, 5},
+					{"2026", 104, 3862, 77354, 273, 945318, 6}
+					})
+				in
+					Source

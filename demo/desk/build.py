@@ -12,6 +12,7 @@ sys.path[:0] = ["sample", "tests"]; sys.dont_write_bytecode = True
 # folder in sample/, report, title of the page, embedded custom visuals, language, note under the page
 NOTE = "Browser preview of the generated report with synthetic data. Native tables, charts and buttons are stand-ins. Not opened in Power BI Desktop."
 EDITIONS = {"nouvelair": ("NouvelairDesk", "Nouvelair operations, concept", ("cabin",), "en-US", NOTE),
+            "mg": ("MagasinGeneral", "Magasin Général, rapport non officiel", (), "fr-FR", "Aperçu dans un navigateur. Tableaux, graphiques et boutons natifs imités. Pas encore ouvert dans Power BI Desktop."),
             "smart": ("SmartDesk", "SMART Tunisie, rapport non officiel", (), "fr-FR", "Aperçu dans un navigateur. Tableaux, graphiques et boutons natifs imités. Pas encore ouvert dans Power BI Desktop."),
             "warda": ("WardaDesk", "Warda, concept", (), "fr-FR", "Aperçu du rapport dans un navigateur, données fictives. Tableaux, graphiques et boutons natifs imités. Pas encore ouvert dans Power BI Desktop.")}
 OWN = next((k for k in EDITIONS if k in sys.argv), None)

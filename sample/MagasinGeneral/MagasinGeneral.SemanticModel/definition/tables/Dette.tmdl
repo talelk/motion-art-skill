@@ -1,0 +1,31 @@
+table Dette
+
+	column Fin
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Fin
+
+	column Banques
+		dataType: int64
+		isHidden
+		summarizeBy: none
+		sourceColumn: Banques
+
+	column Fournisseurs
+		dataType: int64
+		isHidden
+		summarizeBy: none
+		sourceColumn: Fournisseurs
+
+	partition Dette = m
+		mode: import
+		source =
+				let
+					Source = #table(type table [#"Fin" = text, #"Banques" = Int64.Type, #"Fournisseurs" = Int64.Type], {
+					{"2022", 303824, 285110},
+					{"2023", 226855, 309402},
+					{"2024", 174825, 372011},
+					{"2025", 127735, 423271}
+					})
+				in
+					Source
