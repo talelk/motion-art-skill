@@ -1,0 +1,29 @@
+table Exercice
+
+	column Exercice
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Exercice
+
+	column 'Chiffre annuel'
+		dataType: int64
+		isHidden
+		summarizeBy: none
+		sourceColumn: Chiffre annuel
+
+	partition Exercice = m
+		mode: import
+		source =
+				let
+					Source = #table(type table [#"Exercice" = text, #"Chiffre annuel" = Int64.Type], {
+					{"2018", 214945},
+					{"2019", 289926},
+					{"2020", 265778},
+					{"2021", 285430},
+					{"2022", 330079},
+					{"2023", 332343},
+					{"2024", 395084},
+					{"2025", 444491}
+					})
+				in
+					Source

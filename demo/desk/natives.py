@@ -101,9 +101,9 @@ class Draw:
             top = number(end); step = (top - low) / 4
         else:
             top = low + step * -(-(top - low) // step)
-        left, foot = 40, h - 20
+        left, right, foot = (50, 18, h - 20) if low < 0 else (40, 6, h - 20)  # room for the minus sign
         py, n = (lambda a: foot - (foot - 6) * (a - low) / (top - low)), len(rows)
-        pitch = (w - left - 6) / n
+        pitch = (w - left - right) / n
         px = lambda i: left + pitch * (i + .5)
         f = self.formats[y["field"]["Measure"]["Property"]]
         out = f"<svg width='{w}' height='{h}' style='font:{size} \"Segoe UI\",Selawik,sans-serif;fill:{label}'>"
@@ -118,9 +118,10 @@ class Draw:
             out += f"<polygon points='{px(0):.1f},{foot} {pts} {px(n - 1):.1f},{foot}' fill='{c}' fill-opacity='.18'/><polyline points='{pts}' fill='none' stroke='{c}' stroke-width='{number(prop(v, 'lineStyles', 'strokeWidth'))}' stroke-linejoin='round'/>"
         else:
             gap = number(prop(v, "categoryAxis", "innerPadding")) / 100
+            base = py(max(low, 0))
             for i, r in enumerate(rows):
                 fill = v["objects"]["dataPoint"][0]["properties"]["fill"]
-                out += f"<rect class=grow x='{px(i) - pitch * (1 - gap) / 2:.1f}' y='{py(r[1][1]):.1f}' width='{pitch * (1 - gap):.1f}' height='{foot - py(r[1][1]):.1f}' fill='{self.color(fill, r[0])}'/>"
+                out += f"<rect class=grow x='{px(i) - pitch * (1 - gap) / 2:.1f}' y='{min(py(r[1][1]), base):.1f}' width='{pitch * (1 - gap):.1f}' height='{abs(base - py(r[1][1])):.1f}' fill='{self.color(fill, r[0])}'/>"
         at = prop(v, "y1AxisReferenceLine", "value", "1")
         if at:
             out += f"<line x1='{left}' x2='{w}' y1='{py(number(at)):.1f}' y2='{py(number(at)):.1f}' stroke='{self.color(prop(v, 'y1AxisReferenceLine', 'lineColor', '1'), flt)}' stroke-dasharray='5 4' stroke-width='1.5'/>"
@@ -130,7 +131,7 @@ class Draw:
 
     def tabs(self, v, names):
         c = lambda part, name, state: self.color(prop(v, part, name, state), {})
-        css = f"--on:{c('fill', 'fillColor', 'selected')};--t:{c('text', 'fontColor', 'default')};--ot:{c('text', 'fontColor', 'selected')};--hv:{c('fill', 'fillColor', 'hover')};--r:{100 * number(prop(v, 'shape', 'rectangleRoundedCurve', 'default')) / 50 * .18:.0f}px;gap:{number(prop(v, 'layout', 'cellPadding'))}px;grid-template-columns:repeat({len(names)},1fr);font-size:{pt(prop(v, 'text', 'fontSize', 'default'))}"
+        css = f"--on:{c('fill', 'fillColor', 'selected')};--t:{c('text', 'fontColor', 'default')};--ot:{c('text', 'fontColor', 'selected')};--hv:{c('fill', 'fillColor', 'hover')};--r:{100 * number(prop(v, 'shape', 'rectangleRoundedCurve', 'default')) / 50 * .18:.0f}px;gap:{number(prop(v, 'layout', 'cellPadding'))}px;grid-template-columns:repeat({number(prop(v, 'layout', 'columnCount')):.0f},1fr);font-size:{pt(prop(v, 'text', 'fontSize', 'default'))}"
         return css, "".join(f"<button data-go='{n}'>{n}</button>" for n in names)
 
     def slicer(self, v):

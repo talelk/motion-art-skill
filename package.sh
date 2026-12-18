@@ -7,9 +7,10 @@ mkdir -p build
 python3 -B sample/build.py --deck
 python3 -B sample/nouvelair/report.py
 python3 -B sample/warda/report.py
+python3 -B sample/smart/report.py
 python3 -B -m unittest discover -s tests
 node tests/deneb.cjs
-for e in OpsSample OpsSampleDark FlightDeck ConnectionsDesk NouvelairDesk WardaDesk; do
+for e in OpsSample OpsSampleDark FlightDeck ConnectionsDesk NouvelairDesk WardaDesk SmartDesk; do
   rm -f "build/$e.zip"
   (cd "sample/$e" && zip -qr "../../build/$e.zip" .)
   python3 -B powerbi-motion/scripts/check_pbip.py "build/$e.zip"

@@ -145,12 +145,12 @@ def fmt(v, pattern, locale="en-US"):
     if len(parts) > 1:
         pattern = parts[0] if v > 0 or v == 0 and len(parts) == 2 else parts[1] if v < 0 else parts[-1]
         v = abs(v)
-    m = re.search(r"#,0|0(\.0+)?", pattern)
+    m = re.search(r"(?:#,)?0(\.0+)?", pattern)
     scale = 100 if "%" in pattern else 1
     places = len(m[1]) - 1 if m[1] else 0
     n = v * scale
     r = math.floor(abs(n) * 10 ** places + 0.5 + 1e-9) / 10 ** places
-    text = f"{r:,.{places}f}" if m[0] == "#,0" else f"{r:.{places}f}"
+    text = f"{r:,.{places}f}" if m[0].startswith("#,") else f"{r:.{places}f}"
     if locale.startswith("fr"):
         text = text.replace(",", "\u202f").replace(".", ",")
     return ("-" if n < 0 and r else "") + pattern[:m.start()] + text + pattern[m.end():]
@@ -255,7 +255,7 @@ class Engine:
             return next((v for i in range(len(args)) if (v := ev(i)) is not None), None)
         if n == "SUM":
             c = self.column(args[0], env)
-            vals = [r[c] for r in self.rows(c[0], flt)]
+            vals = [r[c] for r in self.rows(c[0], flt) if r[c] is not None]  # SUM skips blanks
             return sum(vals) if vals else None
         if n == "VALUES":
             c = self.column(args[0], env)

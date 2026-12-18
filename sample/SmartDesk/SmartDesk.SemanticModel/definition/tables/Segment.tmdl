@@ -1,0 +1,49 @@
+table Segment
+
+	column 'Année gamme'
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Année gamme
+
+	column Segment
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Segment
+
+	column Objet
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Objet
+
+	column Place
+		dataType: int64
+		isHidden
+		summarizeBy: none
+		sourceColumn: Place
+
+	column 'Ventes segment'
+		dataType: int64
+		isHidden
+		summarizeBy: none
+		sourceColumn: Ventes segment
+
+	partition Segment = m
+		mode: import
+		source =
+				let
+					Source = #table(type table [#"Année gamme" = text, #"Segment" = text, #"Objet" = text, #"Place" = Int64.Type, #"Ventes segment" = Int64.Type], {
+					{"2018", "Ordinateurs et accessoires", "laptop", 0, 119805},
+					{"2019", "Ordinateurs et accessoires", "laptop", 0, 138213},
+					{"2020", "Ordinateurs et accessoires", "laptop", 0, 123556},
+					{"2018", "Impression", "printer", 1, 33735},
+					{"2019", "Impression", "printer", 1, 45060},
+					{"2020", "Impression", "printer", 1, 32164},
+					{"2018", "Solutions et logiciels", "server", 2, 44755},
+					{"2019", "Solutions et logiciels", "server", 2, 53610},
+					{"2020", "Solutions et logiciels", "server", 2, 42073},
+					{"2018", "T\u00e9l\u00e9phonie mobile", "phone", 3, 16650},
+					{"2019", "T\u00e9l\u00e9phonie mobile", "phone", 3, 53043},
+					{"2020", "T\u00e9l\u00e9phonie mobile", "phone", 3, 67985}
+					})
+				in
+					Source

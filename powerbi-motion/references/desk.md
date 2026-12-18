@@ -58,6 +58,9 @@ Text is Segoe UI, as in the native visuals. Lucide icons are under ISC; keep the
 - Start from the company's own site: read its colours, corner sizes and logo paths. Put them in a token file of their own and keep the role names the generator already uses.
 - Let one element of the logo shape the page. In the Nouvelair concept the waves of the logo close the blue stage, and the rest stays white and quiet.
 - Let the product draw the data. In the Warda concept a hundred spaghetti strands are the flow chart, one for each percent of the tonnage, and each pasta shape is drawn at the size of its sales.
+- Give one mark one fixed unit and say it on the page. In the SMART report a box is one million dinars and a keyboard has exactly one hundred keys. When objects of different shapes carry a value by their size, bring them to the same drawn area first, or the comparison is false.
+- Repeat a shape with `<use>` and `<defs>`. A hundred keys drawn in full pass the 32,767 character ceiling.
+- With published figures, keep one scope, name the document of each figure, and mark the ones computed by difference. Check off-balance commitments before stating a customer delay: discounted bills can double it.
 - Never name a measure like a column of the same table. Power BI refuses it and a preview does not show it.
 - Give endless motion a picture of its own. Any picture that depends on a slicer is loaded again at each choice and restarts its animation.
 - The cabin visual takes its look from three settings of its `look` object. `view` is `cabin`, `flight` or `plain`. `palette` is JSON with colours for `teal`, `soft`, `amber`, `red`, `quiet`, `ink`, `plate`, `muted`, `edge` and `wire`. `livery` is JSON with `accent`, `white`, and `tail` and `side` artwork as SVG paths. Seats without letters G to K draw a single-aisle aircraft. The visual has no Format pane cards, so set these in its `visual.json`.

@@ -1,0 +1,15 @@
+<style>#cur{position:absolute;left:0;top:0;width:26px;height:26px;z-index:9;pointer-events:none;filter:drop-shadow(0 2px 3px rgba(0,0,0,.35))}.canvas,.tags *,.deck *{transition:none!important}</style>
+<script>
+// t, page, choice, and the label of the control the pointer clicks at that moment
+const T=[[0,'Ventes',[null]],[7.5,'Ventes',['2023'],'2023'],[12,'Ventes',['2026'],'2026'],[17,'Marge',['2025'],'Marge'],[24,'Marge',['2024'],'2024'],[28,'Marge',['2023'],'2023'],
+ [32.5,'Gamme',['2020'],'Gamme'],[39,'Gamme',['2019'],'2019'],[43,'Gamme',['2018'],'2018'],[47.5,'Trésorerie',[0],'Trésorerie'],[54.5,'Trésorerie',[10],'10'],[58.5,'Trésorerie',[20],'20'],[63,'Ventes',[null],'Ventes']];
+const app=document.getElementById('app'),cur=document.createElement('div');cur.id='cur';cur.innerHTML="<svg viewBox='0 0 26 26'><path d='M4 2 L4 21 L9.5 16 L13 24 L16.5 22.5 L13 14.8 L20.5 14.5 Z' fill='#14263F' stroke='#fff' stroke-width='1.8' stroke-linejoin='round'/></svg>";app.append(cur);
+const S3=t=>t*t*(3-2*t),C=t=>Math.min(1,Math.max(0,t)),HOME=[1000,740];let last=-1;
+const place=i=>{if(!T[i]?.[3])return HOME;const p=P.find(p=>p.name===T[i-1][1]),r=[...p.el.querySelectorAll('button')].find(b=>b.textContent===T[i][3]).getBoundingClientRect(),a=app.getBoundingClientRect(),k=a.width/app.offsetWidth;return[(r.left+r.width/2-a.left)/k+4,(r.top+r.height/2-a.top)/k+4]};
+const show=i=>{const[t,page,choice]=T[i],same=here.name===page;window.clock=t;pick(page,...choice);if(!same||i===0)go(page)};
+window.tour={duration:69,async seek(t){
+ const i=T.findLastIndex(q=>t>=q[0]),s=T[i];
+ if(i!==last){let from=last+1;if(last<0||i!==last+1){from=i;while(from&&T[from-1][1]===s[1])from--}for(let k=from;k<=i;k++)show(k);last=i}
+ const A=i?place(i):HOME,n=T[i+1],B=n?place(i+1):A,u=n?S3(C((t-(n[0]-1))/.85)):0;
+ cur.style.transform=`translate(${A[0]+(B[0]-A[0])*u}px,${A[1]+(B[1]-A[1])*u}px)`;await step(t)}};
+</script>

@@ -1,0 +1,62 @@
+table Marque
+
+	measure 'Marque 2018' = CALCULATE ( SUM ( Marque[Achats marque] ), ALL ( Gamme ), Marque[Année gamme] = "2018" )
+		formatString: #,0
+
+	measure 'Marque 2019' = CALCULATE ( SUM ( Marque[Achats marque] ), ALL ( Gamme ), Marque[Année gamme] = "2019" )
+		formatString: #,0
+
+	measure 'Marque 2020' = CALCULATE ( SUM ( Marque[Achats marque] ), ALL ( Gamme ), Marque[Année gamme] = "2020" )
+		formatString: #,0
+
+	measure 'Barre marque' = SUM ( Marque[Achats marque] )
+		formatString: #,0
+
+	column 'Année gamme'
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Année gamme
+
+	column Marque
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Marque
+
+	column 'Achats marque'
+		dataType: int64
+		isHidden
+		summarizeBy: none
+		sourceColumn: Achats marque
+
+	partition Marque = m
+		mode: import
+		source =
+				let
+					Source = #table(type table [#"Année gamme" = text, #"Marque" = text, #"Achats marque" = Int64.Type], {
+					{"2018", "HP", 62762},
+					{"2019", "HP", 69756},
+					{"2020", "HP", 57819},
+					{"2018", "HUAWEI", 15682},
+					{"2019", "HUAWEI", 49071},
+					{"2020", "HUAWEI", 55921},
+					{"2018", "DELL", 27381},
+					{"2019", "DELL", 28485},
+					{"2020", "DELL", 30178},
+					{"2018", "LENOVO", 14367},
+					{"2019", "LENOVO", 18771},
+					{"2020", "LENOVO", 19151},
+					{"2018", "ASUS", 16847},
+					{"2019", "ASUS", 18139},
+					{"2020", "ASUS", 13729},
+					{"2018", "MICROSOFT", 8077},
+					{"2019", "MICROSOFT", 8705},
+					{"2020", "MICROSOFT", 12281},
+					{"2018", "EPSON", 9859},
+					{"2019", "EPSON", 13527},
+					{"2020", "EPSON", 10223},
+					{"2018", "Autres", 31009},
+					{"2019", "Autres", 30383},
+					{"2020", "Autres", 28828}
+					})
+				in
+					Source

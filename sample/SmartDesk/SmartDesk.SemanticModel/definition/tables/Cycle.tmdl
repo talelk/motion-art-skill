@@ -1,0 +1,65 @@
+table Cycle
+
+	column Fin
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Fin
+
+	column Stocks
+		dataType: int64
+		isHidden
+		summarizeBy: none
+		sourceColumn: Stocks
+
+	column Clients
+		dataType: int64
+		isHidden
+		summarizeBy: none
+		sourceColumn: Clients
+
+	column Escompte
+		dataType: int64
+		isHidden
+		summarizeBy: none
+		sourceColumn: Escompte
+
+	column 'Délai fournisseurs'
+		dataType: int64
+		isHidden
+		summarizeBy: none
+		sourceColumn: Délai fournisseurs
+
+	column Banques
+		dataType: int64
+		isHidden
+		summarizeBy: none
+		sourceColumn: Banques
+
+	column 'Ventes nettes'
+		dataType: int64
+		isHidden
+		summarizeBy: none
+		sourceColumn: Ventes nettes
+
+	column 'Coût vendu'
+		dataType: int64
+		isHidden
+		summarizeBy: none
+		sourceColumn: Coût vendu
+
+	column 'Intérêts escompte'
+		dataType: int64
+		isHidden
+		summarizeBy: none
+		sourceColumn: Intérêts escompte
+
+	partition Cycle = m
+		mode: import
+		source =
+				let
+					Source = #table(type table [#"Fin" = text, #"Stocks" = Int64.Type, #"Clients" = Int64.Type, #"Escompte" = Int64.Type, #"Délai fournisseurs" = Int64.Type, #"Banques" = Int64.Type, #"Ventes nettes" = Int64.Type, #"Coût vendu" = Int64.Type, #"Intérêts escompte" = Int64.Type], {
+					{"2024", 64697, 79462, 77254, 34, 61698, 395084, 342838, 5279},
+					{"2025", 69838, 84186, 104409, 30, 70874, 444491, 384288, 8136}
+					})
+				in
+					Source

@@ -1,0 +1,32 @@
+table Region
+
+	column Région
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Région
+
+	column 'Rang région'
+		dataType: int64
+		isHidden
+		summarizeBy: none
+		sourceColumn: Rang région
+
+	column 'Part région'
+		dataType: double
+		isHidden
+		summarizeBy: none
+		sourceColumn: Part région
+
+	partition Region = m
+		mode: import
+		source =
+				let
+					Source = #table(type table [#"Région" = text, #"Rang région" = Int64.Type, #"Part région" = number], {
+					{"Tunis", 0, 72.6},
+					{"Sahel et Sfax", 1, 17.7},
+					{"Sud", 2, 5.4},
+					{"Nord", 3, 3.6},
+					{"\u00c9tranger", 4, 0.7}
+					})
+				in
+					Source

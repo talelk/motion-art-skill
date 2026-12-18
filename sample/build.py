@@ -161,6 +161,9 @@ def facts():
     return rows
 
 
+q = lambda n: f"'{n}'" if not n.isalnum() else n
+
+
 def literal(v):
     if isinstance(v, dt.date):
         return f"#date({v.year}, {v.month}, {v.day})"
@@ -184,7 +187,6 @@ def date_format(column):
 
 
 def tmdl_table(name, columns, rows, measures=""):
-    q = lambda n: f"'{n}'" if not n.isalnum() else n
     out = [f"table {q(name)}", ""]
     out += [measures] if measures else []
     for c, t in columns:
@@ -467,7 +469,7 @@ def build_edition(name, mode, deck=False, design=None, visuals=("cabin",), cultu
           "annotation __PBI_TimeIntelligenceEnabled = 0\n\n" + "".join(f"ref table {t}\n" for t in used))
     write(model + "definition/functions.tmdl", functions)
     write(model + "definition/relationships.tmdl", "\n".join(
-        f"relationship {a.lower()}_{b.lower()}\n\tfromColumn: {a}.{k}\n\ttoColumn: {b}.{k}\n" for a, b, k in RELATIONSHIPS))
+        f"relationship {a.lower()}_{b.lower()}\n\tfromColumn: {q(a)}.{q(k)}\n\ttoColumn: {q(b)}.{q(k)}\n" for a, b, k in RELATIONSHIPS))
     for table, (columns, rows) in used.items():
         items = {**MEASURES.get(table, {}), **({"UI Theme": (json.dumps(theme), None)} if table == "Operations" else {})}
         write(model + f"definition/tables/{table}.tmdl", tmdl_table(table, columns, rows, measures_tmdl(items)))

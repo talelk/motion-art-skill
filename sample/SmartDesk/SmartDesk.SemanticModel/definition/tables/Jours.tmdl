@@ -1,0 +1,26 @@
+table Jours
+
+	measure 'Jours gagnés' = SELECTEDVALUE ( Jours[Jours], 0 )
+		formatString: 0
+
+	measure 'Argent libéré' = VAR __j = [Jours gagnés] RETURN CALCULATE ( SUM ( Cycle[Ventes nettes] ), Cycle[Fin] = "2025" ) * 1.1 / 360 * __j
+		formatString: #,0
+
+	column Jours
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: Jours
+
+	partition Jours = m
+		mode: import
+		source =
+				let
+					Source = #table(type table [#"Jours" = Int64.Type], {
+					{0},
+					{5},
+					{10},
+					{15},
+					{20}
+					})
+				in
+					Source
