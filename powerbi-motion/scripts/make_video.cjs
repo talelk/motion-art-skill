@@ -16,7 +16,7 @@ const { chromium } = createRequire(path.resolve(process.env.PLAYWRIGHT_FROM || p
   if (stills) { const p = await open(), dir = opt('--out', '.'); fs.mkdirSync(dir, { recursive: true }); for (const t of stills.split(',')) fs.writeFileSync(path.join(dir, `t${t}.jpg`), await shoot(p, +t)); await browser.close(); if (errors.length) throw Error(errors[0]); return; }
   if (fs.existsSync(target)) throw Error('Target exists: ' + target);
   const fps = +opt('--fps', 30), lanes = 6, pages = await Promise.all(Array.from({ length: lanes }, open)), total = Math.round((await pages[0].evaluate(() => window.tour.duration)) * fps);
-  const ff = spawn('ffmpeg', ['-hide_banner', '-loglevel', 'error', '-f', 'image2pipe', '-framerate', String(fps), '-c:v', 'mjpeg', '-i', '-', '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '19', '-pix_fmt', 'yuv420p', '-movflags', '+faststart', target], { stdio: ['pipe', 'inherit', 'inherit'] });
+  const ff = spawn('ffmpeg', ['-hide_banner', '-loglevel', 'error', '-f', 'image2pipe', '-framerate', String(fps), '-c:v', 'mjpeg', '-i', '-', '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '19', '-vf', 'scale=in_range=pc:out_range=tv:out_color_matrix=bt709,format=yuv420p', '-color_range', 'tv', '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-movflags', '+faststart', target], { stdio: ['pipe', 'inherit', 'inherit'] });
   const ended = new Promise((ok, no) => ff.on('close', c => (c ? no(Error('ffmpeg failed')) : ok())));
   const block = Math.ceil(total / lanes), files = []; // each lane renders one stretch in order, so seeking stays cheap
   const tmp = fs.mkdtempSync(path.join(require('node:os').tmpdir(), 'tour-'));
