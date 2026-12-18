@@ -2,10 +2,36 @@
   "name": "powerbi-motion-visuals",
   "private": true,
   "description": "Build workspace for the Power BI Motion custom visuals",
-  "scripts": { "build": "node build.cjs" },
-  "dependencies": { "three": "0.187.0" },
+  "scripts": {
+    "build": "node build.cjs"
+  },
+  "dependencies": {
+    "@antv/g6": "5.1.1",
+    "@antv/x6": "3.1.8",
+    "@babylonjs/core": "9.40.0",
+    "@deck.gl/core": "9.4.2",
+    "@deck.gl/geo-layers": "9.4.2",
+    "@deck.gl/layers": "9.4.2",
+    "@deck.gl/mesh-layers": "9.4.2",
+    "@rive-app/canvas-single": "2.61.0",
+    "@types/d3": "7.4.3",
+    "d3": "7.9.2",
+    "echarts": "6.1.0",
+    "gsap": "3.15.1",
+    "lottie-web": "5.13.0",
+    "maplibre-gl": "6.22.0",
+    "pixi.js": "8.23.0",
+    "playwright-core": "1.66.1",
+    "pngjs": "7.0.0",
+    "three": "0.187.0",
+    "topojson-client": "3.1.0",
+    "vega": "6.4.3",
+    "vega-lite": "6.5.0",
+    "world-atlas": "2.0.2"
+  },
   "devDependencies": {
     "@types/three": "0.187.0",
+    "esbuild": "0.28.2",
     "powerbi-visuals-api": "~5.11.0",
     "powerbi-visuals-tools": "7.2.2",
     "typescript": "5.8.3"

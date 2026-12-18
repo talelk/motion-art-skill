@@ -1,0 +1,132 @@
+{
+ "$schema": "https://vega.github.io/schema/vega-lite/v6.json",
+ "data": {
+  "name": "dataset"
+ },
+ "width": "container",
+ "height": "container",
+ "encoding": {
+  "x": {
+   "field": "__dataset.0__",
+   "type": "temporal",
+   "axis": {
+    "title": null
+   }
+  }
+ },
+ "layer": [
+  {
+   "mark": {
+    "type": "area",
+    "opacity": 0.2,
+    "color": "#BF1239"
+   },
+   "encoding": {
+    "y": {
+     "field": "__dataset.2__",
+     "type": "quantitative",
+     "axis": {
+      "title": null
+     }
+    },
+    "y2": {
+     "field": "__dataset.3__"
+    }
+   }
+  },
+  {
+   "mark": {
+    "type": "line",
+    "strokeWidth": 2.5,
+    "color": "#BF1239",
+    "tooltip": true
+   },
+   "encoding": {
+    "y": {
+     "field": "__dataset.1__",
+     "type": "quantitative"
+    }
+   }
+  }
+ ],
+ "config": {
+  "view": {
+   "stroke": null
+  },
+  "font": "Segoe UI",
+  "range": {
+   "category": [
+    "#BF1239",
+    "#166785",
+    "#00776C",
+    "#95510A",
+    "#5636BF",
+    "#53667B"
+   ]
+  },
+  "mark": {
+   "color": "#166785"
+  },
+  "axis": {
+   "labelColor": "#53667B",
+   "gridColor": "#D9E3EC",
+   "domain": false,
+   "ticks": false,
+   "labelFontSize": 12
+  }
+ },
+ "usermeta": {
+  "deneb": {
+   "build": "2.0.0.0",
+   "metaVersion": 2,
+   "provider": "vegaLite",
+   "providerVersion": "6.0.0"
+  },
+  "information": {
+   "name": "Forecast band",
+   "description": "Actual line with a low to high range",
+   "author": "Power BI Motion",
+   "uuid": "7bc61475-3d6e-4ace-9fba-b863fd5854f0",
+   "generated": "2026-12-18T00:00:00.000Z"
+  },
+  "datasets": {
+   "dataset": [
+    {
+     "key": "__dataset.0__",
+     "name": "Date",
+     "description": "Date",
+     "kind": "column",
+     "type": "dateTime"
+    },
+    {
+     "key": "__dataset.1__",
+     "name": "Value",
+     "description": "Value",
+     "kind": "measure",
+     "type": "numeric"
+    },
+    {
+     "key": "__dataset.2__",
+     "name": "Low",
+     "description": "Low",
+     "kind": "measure",
+     "type": "numeric"
+    },
+    {
+     "key": "__dataset.3__",
+     "name": "High",
+     "description": "High",
+     "kind": "measure",
+     "type": "numeric"
+    }
+   ]
+  },
+  "interactivity": {
+   "tooltip": true,
+   "contextMenu": true,
+   "highlight": false,
+   "selection": false,
+   "dataPointLimit": 50
+  }
+ }
+}

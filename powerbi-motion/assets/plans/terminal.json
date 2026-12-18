@@ -1,0 +1,72 @@
+{
+ "title": "Airport terminal",
+ "note": "Schematic, not to scale.",
+ "blocks": [
+  {
+   "key": "Gate {col}",
+   "zone": "Gates",
+   "x": 0,
+   "y": 0,
+   "w": 3,
+   "h": 3,
+   "rows": 1,
+   "cols": 10,
+   "gap": 0.5
+  },
+  {
+   "key": "Security {col}",
+   "zone": "Security",
+   "x": 6,
+   "y": 8,
+   "w": 2.4,
+   "h": 2,
+   "rows": 1,
+   "cols": 4,
+   "gap": 0.3
+  },
+  {
+   "key": "Passport {col}",
+   "zone": "Passport",
+   "x": 18,
+   "y": 8,
+   "w": 2.4,
+   "h": 2,
+   "rows": 1,
+   "cols": 4,
+   "gap": 0.3
+  },
+  {
+   "key": "Check-in {col}",
+   "zone": "Check-in",
+   "x": 2,
+   "y": 11.5,
+   "w": 2,
+   "h": 1.8,
+   "rows": 1,
+   "cols": 14,
+   "gap": 0.2
+  },
+  {
+   "key": "Lounge",
+   "zone": "Services",
+   "x": 0,
+   "y": 4,
+   "w": 12,
+   "h": 3,
+   "rows": 1,
+   "cols": 1,
+   "gap": 0
+  },
+  {
+   "key": "Shops",
+   "zone": "Services",
+   "x": 13,
+   "y": 4,
+   "w": 21.5,
+   "h": 3,
+   "rows": 1,
+   "cols": 1,
+   "gap": 0
+  }
+ ]
+}

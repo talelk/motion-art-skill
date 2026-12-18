@@ -1,0 +1,135 @@
+{
+ "$schema": "https://vega.github.io/schema/vega-lite/v6.json",
+ "data": {
+  "name": "dataset"
+ },
+ "width": "container",
+ "height": "container",
+ "encoding": {
+  "y": {
+   "field": "__dataset.0__",
+   "type": "nominal",
+   "axis": {
+    "title": null
+   }
+  },
+  "opacity": {
+   "condition": {
+    "test": {
+     "field": "__selected__",
+     "equal": "off"
+    },
+    "value": 0.25
+   },
+   "value": 1
+  }
+ },
+ "layer": [
+  {
+   "mark": {
+    "type": "bar",
+    "tooltip": true,
+    "height": {
+     "band": 0.5
+    }
+   },
+   "encoding": {
+    "x": {
+     "field": "__dataset.1__",
+     "type": "quantitative",
+     "axis": {
+      "title": null
+     }
+    }
+   }
+  },
+  {
+   "mark": {
+    "type": "tick",
+    "thickness": 3,
+    "size": 26,
+    "color": "#102B44",
+    "tooltip": true
+   },
+   "encoding": {
+    "x": {
+     "field": "__dataset.2__",
+     "type": "quantitative"
+    }
+   }
+  }
+ ],
+ "config": {
+  "view": {
+   "stroke": null
+  },
+  "font": "Segoe UI",
+  "range": {
+   "category": [
+    "#BF1239",
+    "#166785",
+    "#00776C",
+    "#95510A",
+    "#5636BF",
+    "#53667B"
+   ]
+  },
+  "mark": {
+   "color": "#166785"
+  },
+  "axis": {
+   "labelColor": "#53667B",
+   "gridColor": "#D9E3EC",
+   "domain": false,
+   "ticks": false,
+   "labelFontSize": 12
+  }
+ },
+ "usermeta": {
+  "deneb": {
+   "build": "2.0.0.0",
+   "metaVersion": 2,
+   "provider": "vegaLite",
+   "providerVersion": "6.0.0"
+  },
+  "information": {
+   "name": "Bullet",
+   "description": "Actual against target per entity",
+   "author": "Power BI Motion",
+   "uuid": "d25417ef-2cf5-4e33-a034-eb2080adc555",
+   "generated": "2026-12-18T00:00:00.000Z"
+  },
+  "datasets": {
+   "dataset": [
+    {
+     "key": "__dataset.0__",
+     "name": "Entity",
+     "description": "Entity",
+     "kind": "column",
+     "type": "text"
+    },
+    {
+     "key": "__dataset.1__",
+     "name": "Actual",
+     "description": "Actual",
+     "kind": "measure",
+     "type": "numeric"
+    },
+    {
+     "key": "__dataset.2__",
+     "name": "Target",
+     "description": "Target",
+     "kind": "measure",
+     "type": "numeric"
+    }
+   ]
+  },
+  "interactivity": {
+   "tooltip": true,
+   "contextMenu": true,
+   "highlight": false,
+   "selection": true,
+   "dataPointLimit": 50
+  }
+ }
+}

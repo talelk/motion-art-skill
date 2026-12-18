@@ -1,0 +1,61 @@
+{
+ "title": "Hospital ward",
+ "note": "Schematic, not to scale.",
+ "blocks": [
+  {
+   "key": "Bed {row}{letter}",
+   "zone": "Beds",
+   "x": 0,
+   "y": 0,
+   "w": 2.2,
+   "h": 3,
+   "rows": 2,
+   "cols": 8,
+   "gap": 0.4
+  },
+  {
+   "key": "Nurse station",
+   "zone": "Staff",
+   "x": 0,
+   "y": 7.4,
+   "w": 8,
+   "h": 2,
+   "rows": 1,
+   "cols": 1,
+   "gap": 0
+  },
+  {
+   "key": "Isolation {col}",
+   "zone": "Isolation",
+   "x": 22,
+   "y": 0,
+   "w": 3.4,
+   "h": 3,
+   "rows": 1,
+   "cols": 2,
+   "gap": 0.4
+  },
+  {
+   "key": "Pharmacy",
+   "zone": "Support",
+   "x": 9,
+   "y": 7.4,
+   "w": 5,
+   "h": 2,
+   "rows": 1,
+   "cols": 1,
+   "gap": 0
+  },
+  {
+   "key": "Imaging",
+   "zone": "Support",
+   "x": 15,
+   "y": 7.4,
+   "w": 5.4,
+   "h": 2,
+   "rows": 1,
+   "cols": 1,
+   "gap": 0
+  }
+ ]
+}

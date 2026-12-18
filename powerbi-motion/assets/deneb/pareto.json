@@ -1,0 +1,180 @@
+{
+ "$schema": "https://vega.github.io/schema/vega-lite/v6.json",
+ "data": {
+  "name": "dataset"
+ },
+ "width": "container",
+ "height": "container",
+ "transform": [
+  {
+   "sort": [
+    {
+     "field": "__dataset.1__",
+     "order": "descending"
+    }
+   ],
+   "window": [
+    {
+     "op": "sum",
+     "field": "__dataset.1__",
+     "as": "running"
+    }
+   ],
+   "frame": [
+    null,
+    0
+   ]
+  },
+  {
+   "joinaggregate": [
+    {
+     "op": "sum",
+     "field": "__dataset.1__",
+     "as": "total"
+    }
+   ]
+  },
+  {
+   "calculate": "datum.running / datum.total",
+   "as": "share"
+  }
+ ],
+ "encoding": {
+  "x": {
+   "field": "__dataset.0__",
+   "type": "nominal",
+   "sort": {
+    "field": "__dataset.1__",
+    "op": "sum",
+    "order": "descending"
+   },
+   "axis": {
+    "title": null,
+    "labelAngle": 0
+   }
+  }
+ },
+ "layer": [
+  {
+   "mark": {
+    "type": "bar",
+    "tooltip": true,
+    "cornerRadiusEnd": 3
+   },
+   "encoding": {
+    "y": {
+     "field": "__dataset.1__",
+     "type": "quantitative",
+     "axis": {
+      "title": null
+     }
+    },
+    "opacity": {
+     "condition": {
+      "test": {
+       "field": "__selected__",
+       "equal": "off"
+      },
+      "value": 0.25
+     },
+     "value": 1
+    }
+   }
+  },
+  {
+   "mark": {
+    "type": "line",
+    "point": true,
+    "color": "#BF1239"
+   },
+   "encoding": {
+    "y": {
+     "field": "share",
+     "type": "quantitative",
+     "axis": {
+      "format": ".0%",
+      "title": null,
+      "grid": false
+     },
+     "scale": {
+      "domain": [
+       0,
+       1
+      ]
+     }
+    }
+   }
+  }
+ ],
+ "resolve": {
+  "scale": {
+   "y": "independent"
+  }
+ },
+ "config": {
+  "view": {
+   "stroke": null
+  },
+  "font": "Segoe UI",
+  "range": {
+   "category": [
+    "#BF1239",
+    "#166785",
+    "#00776C",
+    "#95510A",
+    "#5636BF",
+    "#53667B"
+   ]
+  },
+  "mark": {
+   "color": "#166785"
+  },
+  "axis": {
+   "labelColor": "#53667B",
+   "gridColor": "#D9E3EC",
+   "domain": false,
+   "ticks": false,
+   "labelFontSize": 12
+  }
+ },
+ "usermeta": {
+  "deneb": {
+   "build": "2.0.0.0",
+   "metaVersion": 2,
+   "provider": "vegaLite",
+   "providerVersion": "6.0.0"
+  },
+  "information": {
+   "name": "Pareto",
+   "description": "Contributors in order with the cumulative share",
+   "author": "Power BI Motion",
+   "uuid": "a8c95b16-f0e6-4c53-a48c-2fb854eba277",
+   "generated": "2026-12-18T00:00:00.000Z"
+  },
+  "datasets": {
+   "dataset": [
+    {
+     "key": "__dataset.0__",
+     "name": "Entity",
+     "description": "Entity",
+     "kind": "column",
+     "type": "text"
+    },
+    {
+     "key": "__dataset.1__",
+     "name": "Value",
+     "description": "Value",
+     "kind": "measure",
+     "type": "numeric"
+    }
+   ]
+  },
+  "interactivity": {
+   "tooltip": true,
+   "contextMenu": true,
+   "highlight": false,
+   "selection": true,
+   "dataPointLimit": 50
+  }
+ }
+}

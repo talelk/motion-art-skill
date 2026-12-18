@@ -1,0 +1,133 @@
+{
+ "$schema": "https://vega.github.io/schema/vega-lite/v6.json",
+ "data": {
+  "name": "dataset"
+ },
+ "width": "container",
+ "height": "container",
+ "mark": {
+  "type": "bar",
+  "tooltip": true,
+  "cornerRadius": 4
+ },
+ "encoding": {
+  "y": {
+   "field": "__dataset.0__",
+   "type": "nominal",
+   "sort": {
+    "field": "__dataset.2__"
+   },
+   "axis": {
+    "title": null
+   }
+  },
+  "x": {
+   "field": "__dataset.2__",
+   "type": "temporal",
+   "axis": {
+    "title": null
+   }
+  },
+  "x2": {
+   "field": "__dataset.3__"
+  },
+  "color": {
+   "field": "__dataset.1__",
+   "type": "nominal",
+   "legend": {
+    "title": null,
+    "orient": "top"
+   }
+  },
+  "opacity": {
+   "condition": {
+    "test": {
+     "field": "__selected__",
+     "equal": "off"
+    },
+    "value": 0.25
+   },
+   "value": 1
+  }
+ },
+ "config": {
+  "view": {
+   "stroke": null
+  },
+  "font": "Segoe UI",
+  "range": {
+   "category": [
+    "#BF1239",
+    "#166785",
+    "#00776C",
+    "#95510A",
+    "#5636BF",
+    "#53667B"
+   ]
+  },
+  "mark": {
+   "color": "#166785"
+  },
+  "axis": {
+   "labelColor": "#53667B",
+   "gridColor": "#D9E3EC",
+   "domain": false,
+   "ticks": false,
+   "labelFontSize": 12
+  }
+ },
+ "usermeta": {
+  "deneb": {
+   "build": "2.0.0.0",
+   "metaVersion": 2,
+   "provider": "vegaLite",
+   "providerVersion": "6.0.0"
+  },
+  "information": {
+   "name": "Gantt",
+   "description": "Tasks by start and end, colored by owner",
+   "author": "Power BI Motion",
+   "uuid": "33095f7d-b277-40a8-a95c-941799b75968",
+   "generated": "2026-12-18T00:00:00.000Z"
+  },
+  "datasets": {
+   "dataset": [
+    {
+     "key": "__dataset.0__",
+     "name": "Task",
+     "description": "Task",
+     "kind": "column",
+     "type": "text"
+    },
+    {
+     "key": "__dataset.1__",
+     "name": "Owner",
+     "description": "Owner",
+     "kind": "column",
+     "type": "text"
+    },
+    {
+     "key": "__dataset.2__",
+     "name": "Start",
+     "description": "Start",
+     "kind": "column",
+     "type": "dateTime"
+    },
+    {
+     "key": "__dataset.3__",
+     "name": "End",
+     "description": "End",
+     "kind": "column",
+     "type": "dateTime"
+    }
+   ]
+  },
+  "interactivity": {
+   "tooltip": true,
+   "contextMenu": true,
+   "highlight": false,
+   "selection": true,
+   "dataPointLimit": 50
+  }
+ }
+}

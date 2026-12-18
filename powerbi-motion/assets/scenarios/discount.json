@@ -1,0 +1,21 @@
+{
+  "name": "Retention offer",
+  "unit": "%",
+  "format": "#,0",
+  "lever": {
+    "name": "Discount",
+    "from": 0,
+    "to": 30,
+    "step": 1,
+    "default": 0
+  },
+  "benefit": {
+    "label": "margin saved",
+    "dax": "[Margin at risk] * MIN ( 0.6, {lever} / 100 * 3 )"
+  },
+  "cost": {
+    "label": "offer cost",
+    "dax": "[Margin at risk] * {lever} / 100"
+  },
+  "note": "Replace the measures and factors with agreed business assumptions."
+}

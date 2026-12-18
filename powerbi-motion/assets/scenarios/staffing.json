@@ -1,0 +1,21 @@
+{
+  "name": "Extra agents",
+  "unit": " agents",
+  "format": "#,0",
+  "lever": {
+    "name": "Agents",
+    "from": 0,
+    "to": 20,
+    "step": 1,
+    "default": 0
+  },
+  "benefit": {
+    "label": "waiting cost avoided",
+    "dax": "[Waiting cost] * ( 1 - DIVIDE ( [Agents on duty], [Agents on duty] + {lever} ) )"
+  },
+  "cost": {
+    "label": "staffing cost",
+    "dax": "{lever} * [Cost per agent]"
+  },
+  "note": "Replace the measures and factors with agreed business assumptions."
+}

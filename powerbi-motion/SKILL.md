@@ -29,6 +29,11 @@ For a Three.js request or orbitable multi-object scene, use [the renderer guide]
 
 For seats, branches, racks or store layouts use the native Shape Map and read [the plan guide](references/shape-map.md).
 
+## Use the wider toolkit
+
+- For scenarios, floor plans, routes, brand extraction, model review, text fit, asset rights, write-back, Deneb templates or a demo video, read [the tool list](references/tools.md).
+- For D3, ECharts, GSAP, PixiJS, Lottie, Rive, deck.gl, MapLibre, G6, X6 or Babylon.js, read [the studio guide](references/studio.md) first. Those visuals are experimental.
+
 ## Build the report
 
 - Start from a compatible exported project or Microsoft authoring tools. Use version-matched schemas. Keep business measures numeric. Compute text and geometry in separate display measures. Avoid duplicating totals, thresholds or dynamic timestamps inside artwork.

@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Power BI Motion: should this flight wait?</title>
+<style>
+:root{--canvas:#EEF2F6;--card:#fff;--ink:#102B44;--muted:#53667B;--line:#D9E3EC;--accent:#BF1239;--second:#166785;--good:#00776C;--bad:#B1201F}
+.dark{--canvas:#061421;--card:#10283C;--ink:#F6FAFC;--muted:#B6CBDD;--line:#2E495C;--accent:#FF899F;--second:#8DCAFF;--good:#58D9BE;--bad:#FF9A87}
+*{box-sizing:border-box}html,body{margin:0;height:100%;background:#0B1621;overflow:hidden;font-family:"Segoe UI",Inter,"Inter Variable",Arial,sans-serif}
+#stage{position:absolute;left:50%;top:50%;width:1440px;height:810px;transform-origin:0 0;background:var(--canvas);color:var(--ink);overflow:hidden}
+.page{position:absolute;inset:0 0 34px 0;padding:22px 36px;opacity:0;visibility:hidden}.page.on{opacity:1;visibility:visible}
+header{display:flex;align-items:flex-start;gap:16px;height:66px}h1{font-size:25px;line-height:1.2;margin:0}header p{margin:4px 0 0;color:var(--muted);font-size:14px}header>div:first-child{flex:1}
+label{font-size:12px;color:var(--muted);font-weight:600;display:block}select,.steps{margin-top:4px}select,button{font:600 14px inherit;font-family:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:6px;padding:7px 12px;cursor:pointer}
+select{min-width:150px}.steps{display:flex;gap:4px}.steps button{padding:7px 10px;min-width:40px}button[aria-pressed=true]{background:var(--accent);color:var(--card);border-color:var(--accent)}:focus-visible{outline:3px solid var(--second);outline-offset:2px}
+.cards{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin:12px 0}.cards svg{display:block;width:100%;height:auto}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:12px}.box{background:var(--card);border-radius:14px;padding:16px 18px;height:484px;overflow:hidden}.box h2{font-size:16px;margin:0 0 10px;line-height:1.35}
+table{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums}th{color:var(--muted);font-weight:600;text-align:right;padding:8px 6px;border-bottom:1px solid var(--line);vertical-align:bottom}td{padding:11px 6px;text-align:right;border-bottom:1px solid var(--line)}th:first-child,td:first-child{text-align:left}tr.sel td{font-weight:700}tr.dim td{opacity:.35}
+.ok{color:var(--good);font-weight:700}.no{color:var(--bad);font-weight:700}
+#foot{position:absolute;left:0;right:0;bottom:0;height:34px;background:#0B1621;color:#C9D6E2;font-size:13px;display:flex;align-items:center;gap:8px;padding:0 36px}#foot span{flex:1}#foot button{background:none;color:#C9D6E2;border-color:#3A5063;padding:3px 10px;font-size:12px}#foot button[aria-pressed=true]{background:#C9D6E2;color:#0B1621}
+.lead{display:flex;flex-direction:column;justify-content:center;height:100%;padding:0 110px}.lead h1{font-size:64px;letter-spacing:-.02em;line-height:1.08;max-width:17ch}.lead p{font-size:23px;line-height:1.45;color:var(--muted);max-width:56ch;margin:22px 0 0}
+#wall{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin-top:20px}#wall svg{display:block;width:100%;height:auto}
+.three{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:26px}.three figure{margin:0;border-radius:14px;overflow:hidden;background:#0c2033;height:372px}.three img{display:block;width:100%;transform-origin:50% 40%}.three figcaption{display:none}.cap{display:grid;grid-template-columns:1fr 1fr;gap:16px;font-size:16px;color:var(--muted);margin-top:12px}
+</style></head><body><div id="stage">
+<section class="page" id="p0"><div class="lead"><h1>Should this flight wait for its connecting passengers?</h1><p>A Power BI report that answers with a cost, not a feeling. Every card is drawn by a reusable DAX function.</p></div></section>
+<section class="page" id="p1"><header><div><h1>Are we flying full, on time and within the delay budget?</h1><p>November 2026. Synthetic data.</p></div><div><label for="route">Route</label><select id="route"></select></div></header><div class="cards" id="c1"></div><div class="row"><div class="box"><h2>On-time rate by day</h2><div id="trend"></div></div><div class="box"><h2>Route detail</h2><table id="detail"></table></div></div></section>
+<section class="page" id="p2"><header><div><h1>Should this departure wait for its connecting passengers?</h1><p>Synthetic data and cost assumptions.</p></div><div><label for="dep">Departure</label><select id="dep"></select></div><div><label>Hold, minutes</label><div class="steps" id="steps"></div></div></header><div class="cards" id="c2"></div><div class="row"><div class="box"><h2>Disruption cost by hold in minutes (MAD)</h2><div id="curve"></div></div><div class="box"><h2 id="headline"></h2><table id="links"></table></div></div></section>
+<section class="page" id="p3"><header><div><h1>Which seats do we fail to sell?</h1><p>Schematic 302-seat cabin, nose on the left. Synthetic data for 30 days.</p></div><div><label for="cab">Cabin</label><select id="cab"><option>All</option><option>Business</option><option>Economy</option></select></div></header><div class="cards" id="c3"></div><div class="box"><h2 id="seatnote">Seat occupancy, stronger color sells better</h2><div id="map"></div></div></section>
+<section class="page" id="p4"><h1>Seventeen more card types, same theme setting</h1><div id="wall"></div></section>
+<section class="page" id="p5"><h1>When a tenant allows custom visuals, add 3D</h1><div class="three"><figure><img src="AIRCRAFT_PNG" alt="Schematic 3D aircraft with flight AT200 and tail RAM-01"></figure><figure><img src="SITES_PNG" alt="3D comparison of six sites with a ranked list"></figure></div><div class="cap"><div>Aircraft viewer, driven by one measure.</div><div>Site comparison, with a ranked list that works without 3D.</div></div></section>
+<section class="page" id="p6"><div class="lead"><h1>Waiting 25 minutes saves 102,200 MAD.</h1><p>It also delays 506 passengers. The report shows both, so the operations director can decide.</p><p>Next: open OpsSample.pbip in Power BI Desktop and refresh.</p></div></section>
+<div id="foot"><span>Browser preview of component output. Not Power BI Desktop. Charts, tables and map approximate the native visuals.</span><button data-p="1">Operations</button><button data-p="2">Hold decision</button><button data-p="3">Cabin</button><button data-p="4">Cards</button><button data-p="5">3D</button><button id="mode" aria-pressed="false">Dark</button><button id="play">Play tour</button></div>
+</div><script>
+const D=/*DATA*/,$=i=>document.getElementById(i),fmt=n=>Math.round(n).toLocaleString('en-US'),pct=n=>(100*n).toFixed(1)+'%';
+const state={page:1,route:'All',dep:'JFK 15:30',hold:0,cabin:'All',dark:false};let shown={},live=true;
+const C=()=>{const s=getComputedStyle($('stage'));return k=>s.getPropertyValue('--'+k).trim()};
+function cards(id,list){const key=list.join();if(shown[id]===key)return;shown[id]=key;$(id).innerHTML=list.map(i=>D.pool[i]).join('')}
+const path=(v,x,y)=>v.map((p,i)=>p==null?'':(i&&v[i-1]!=null?'L':'M')+x(i).toFixed(1)+' '+y(p).toFixed(1)).join('');
+function draw(){
+ const s=state,m=s.dark?'dark':'light';$('stage').classList.toggle('dark',s.dark);const c=C();
+ document.querySelectorAll('.page').forEach((p,i)=>p.classList.toggle('on',i===s.page));
+ document.querySelectorAll('[data-p]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.p==s.page));$('mode').setAttribute('aria-pressed',s.dark);
+ $('route').value=s.route;$('dep').value=s.dep;$('cab').value=s.cabin;
+ if(s.page===1){const o=D.ops[s.route];cards('c1',o.cards[m]);
+  const W=640,H=420,x=i=>44+i*(W-74)/29,y=v=>14+(H-50)*(1-v);
+  $('trend').innerHTML=`<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="On-time rate by day">${[0,.25,.5,.75,1].map(v=>`<path d="M44 ${y(v)}H${W-16}" stroke="${c('line')}"/><text x="36" y="${y(v)+4}" text-anchor="end" font-size="12" fill="${c('muted')}">${v*100}%</text>`).join('')}${[0,7,14,21,29].map(i=>`<text x="${x(i)}" y="${H-12}" text-anchor="middle" font-size="12" fill="${c('muted')}">Nov ${i+1}</text>`).join('')}<path d="${path(o.trend,x,y)}" fill="none" stroke="${c('accent')}" stroke-width="3" stroke-linejoin="round"/></svg>`;
+  $('detail').innerHTML='<tr>'+['Route','Flights','Passengers','Load factor','On-time rate','Missed','Delay cost','Budget'].map(h=>`<th scope="col">${h}</th>`).join('')+'</tr>'+D.detail.map(r=>`<tr class="${s.route==='All'?'':s.route===r[0]?'sel':'dim'}"><td>${r[0]}</td><td>${fmt(r[1])}</td><td>${fmt(r[2])}</td><td>${pct(r[3])}</td><td>${pct(r[4])}</td><td>${fmt(r[5]??0)}</td><td class="${r[6]>r[7]?'no':''}">${fmt(r[6]??0)}</td><td>${fmt(r[7])}</td></tr>`).join('')}
+ if(s.page===2){const all=D.hold[s.dep],o=all.find(h=>h.minutes===s.hold);cards('c2',o.cards[m]);$('headline').textContent=o.headline;
+  const W=640,H=420,top=Math.max(...all.map(a=>a.rebook+a.holding)),k=(H-76)/top,best=all.reduce((a,b)=>b.rebook+b.holding<a.rebook+a.holding?b:a);
+  $('curve').innerHTML=`<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Cost by hold">${all.map((a,i)=>{const X=14+i*69,r=a.rebook*k,h=a.holding*k,b=H-46,on=a===o;return `<g opacity="${on?1:.42}"><rect x="${X}" y="${b-r}" width="54" height="${r}" fill="${c('second')}"/><rect x="${X}" y="${b-r-h}" width="54" height="${h}" fill="${c('accent')}"/><text x="${X+27}" y="${b-r-h-8}" text-anchor="middle" font-size="13" font-weight="700" fill="${c('ink')}">${Math.round((a.rebook+a.holding)/1000)}k</text></g><text x="${X+27}" y="${H-26}" text-anchor="middle" font-size="13" font-weight="${on?700:400}" fill="${c('ink')}">${a.minutes}</text>${a===best?`<text x="${X+27}" y="${H-8}" text-anchor="middle" font-size="12" font-weight="700" fill="${c('good')}">lowest</text>`:''}`}).join('')}<rect x="430" y="2" width="12" height="12" fill="${c('second')}"/><text x="448" y="13" font-size="13" fill="${c('muted')}">Rebooking</text><rect x="536" y="2" width="12" height="12" fill="${c('accent')}"/><text x="554" y="13" font-size="13" fill="${c('muted')}">Holding</text></svg>`;
+  $('links').innerHTML='<tr><th scope="col">Inbound</th><th scope="col">Minutes short</th><th scope="col">Connecting passengers</th><th scope="col">Outcome</th></tr>'+o.links.map(l=>`<tr><td>${l[0]}</td><td>${l[1]}</td><td>${l[2]}</td><td class="${l[3]==='Protected'?'ok':'no'}">${l[3]==='Protected'?'✓':'✕'} ${l[3]}</td></tr>`).join('');
+  $('steps').innerHTML=all.map(a=>`<button data-h="${a.minutes}" aria-pressed="${a===o}">${a.minutes}</button>`).join('')}
+ if(s.page===3){cards('c3',D.cabin[s.cabin][m]);const lo=Math.min(...D.seats.map(a=>a[6])),hi=Math.max(...D.seats.map(a=>a[6]));
+  $('map').innerHTML=`<svg viewBox="-2.25 -0.6 4.35 1.2" width="100%" height="410" role="img" aria-label="Seat map"><rect width="4.4" height="1.2" x="-2.25" y="-.6" fill="none"/>${D.seats.map(a=>`<rect x="${a[2]}" y="${-a[3]}" width="${a[4]-a[2]}" height="${a[3]-a[5]}" rx=".012" fill="${c('accent')}" fill-opacity="${(.1+.9*(a[6]-lo)/(hi-lo)).toFixed(2)}" opacity="${s.cabin==='All'||s.cabin===a[1]?1:.15}"><title>${a[0]}: ${pct(a[6])}</title></rect>`).join('')}</svg>`}
+ if(s.page===4)cards('wall',D.wall);
+}
+const set=(o)=>{Object.assign(state,o);draw()};
+$('route').innerHTML=Object.keys(D.ops).map(r=>`<option>${r}</option>`).join('');$('dep').innerHTML=Object.keys(D.hold).map(r=>`<option>${r}</option>`).join('');
+$('route').onchange=e=>set({route:e.target.value});$('dep').onchange=e=>set({dep:e.target.value});$('cab').onchange=e=>set({cabin:e.target.value});
+$('steps').onclick=e=>e.target.dataset.h&&set({hold:+e.target.dataset.h});$('mode').onclick=()=>{shown={};set({dark:!state.dark})};
+document.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{stop();shown={};set({page:+b.dataset.p})});
+// Timeline in seconds. Each step changes the same state a reader can change by hand.
+const base={page:0,route:'All',dep:'JFK 15:30',hold:0,cabin:'All',dark:false};
+const steps=[[0,{}],[4.5,{page:1}],[10,{route:'CMN-CDG'}],[15,{route:'CMN-DXB'}],[19,{page:2,route:'All'}],[24.5,{hold:10}],[29.5,{hold:25}],[35.5,{hold:40}],[40,{hold:25}],[44,{page:3}],[49,{cabin:'Economy'}],[53,{page:1,dark:true,cabin:'All'}],[58,{page:2}],[62,{page:4,dark:false}],[68,{page:5}],[74,{page:6}]];
+let at=-1,raf=0;
+function seek(t){
+ let n=steps.findLastIndex(s=>t>=s[0]);
+ if(n!==at){if(n<at||at<0)shown={};at=n;const s={...base};steps.slice(0,n+1).forEach(x=>Object.assign(s,x[1]));if(n&&steps[n][1].page!==undefined)shown={};Object.assign(state,s);draw()}
+ const local=t-steps[n][0],page=document.querySelectorAll('.page')[state.page],fresh=steps[n][1].page!==undefined||n===0;
+ page.style.opacity=fresh?Math.min(1,.0+local/.45):1;
+ page.querySelectorAll('.cards svg,#wall svg').forEach(s=>{s.pauseAnimations();s.setCurrentTime(Math.min(3,local))});
+ document.querySelectorAll('.three img').forEach((i,k)=>i.style.transform=`scale(${1.02+.012*(state.page===5?local:0)})`);
+}
+window.tour={duration:80,seek};
+function stop(){cancelAnimationFrame(raf);raf=0;document.querySelectorAll('.page').forEach(p=>p.style.opacity='');$('play').textContent='Play tour'}
+$('play').onclick=()=>{if(raf)return stop();const b=performance.now();at=-1;$('play').textContent='Stop';const go=()=>{const t=(performance.now()-b)/1000;if(t>=tour.duration)return stop();seek(t);raf=requestAnimationFrame(go)};raf=requestAnimationFrame(go)};
+const fit=()=>{const k=Math.min(innerWidth/1440,innerHeight/810);$('stage').style.transform=`scale(${k}) translate(-50%,-50%)`};addEventListener('resize',fit);fit();
+if(matchMedia('(prefers-reduced-motion: reduce)').matches)$('play').hidden=true;
+draw();
+</script></body></html>

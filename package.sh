@@ -4,6 +4,7 @@ set -eu
 cd "$(dirname "$0")"
 python3 -B sample/build.py
 python3 -B -m unittest discover -s tests
+node tests/deneb.cjs
 mkdir -p build
 for e in OpsSample OpsSampleDark; do
   rm -f "build/$e.zip"

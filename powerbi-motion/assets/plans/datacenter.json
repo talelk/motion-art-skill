@@ -1,0 +1,39 @@
+{
+ "title": "Datacenter room",
+ "note": "Schematic, not to scale.",
+ "blocks": [
+  {
+   "key": "R{row}-{letter}",
+   "zone": "Racks",
+   "x": 0,
+   "y": 0,
+   "w": 1,
+   "h": 1.6,
+   "rows": 4,
+   "cols": 12,
+   "gap": 0.35
+  },
+  {
+   "key": "CRAC {row}",
+   "zone": "Cooling",
+   "x": 17.2,
+   "y": 0,
+   "w": 1.8,
+   "h": 3.3,
+   "rows": 2,
+   "cols": 1,
+   "gap": 0.6
+  },
+  {
+   "key": "PDU {row}",
+   "zone": "Power",
+   "x": -2.4,
+   "y": 0,
+   "w": 1.6,
+   "h": 3.3,
+   "rows": 2,
+   "cols": 1,
+   "gap": 0.6
+  }
+ ]
+}

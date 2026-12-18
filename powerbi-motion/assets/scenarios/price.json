@@ -1,0 +1,21 @@
+{
+  "name": "Price change",
+  "unit": "%",
+  "format": "#,0",
+  "lever": {
+    "name": "Change",
+    "from": -10,
+    "to": 20,
+    "step": 1,
+    "default": 0
+  },
+  "benefit": {
+    "label": "extra revenue per customer kept",
+    "dax": "[Revenue] * {lever} / 100"
+  },
+  "cost": {
+    "label": "revenue lost to churn",
+    "dax": "[Revenue] * MAX ( 0, {lever} ) / 100 * MAX ( 0, {lever} ) / 100 * 8"
+  },
+  "note": "Replace the measures and factors with agreed business assumptions."
+}

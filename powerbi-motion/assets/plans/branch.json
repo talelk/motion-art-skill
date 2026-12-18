@@ -1,0 +1,61 @@
+{
+ "title": "Bank branch",
+ "note": "Schematic, not to scale.",
+ "blocks": [
+  {
+   "key": "Counter {col}",
+   "zone": "Counters",
+   "x": 0,
+   "y": 0,
+   "w": 3,
+   "h": 2,
+   "rows": 1,
+   "cols": 5,
+   "gap": 0.4
+  },
+  {
+   "key": "Advisor {col}",
+   "zone": "Advisors",
+   "x": 0,
+   "y": 7,
+   "w": 4,
+   "h": 3.5,
+   "rows": 1,
+   "cols": 4,
+   "gap": 0.4
+  },
+  {
+   "key": "Waiting area",
+   "zone": "Waiting",
+   "x": 0,
+   "y": 3,
+   "w": 10,
+   "h": 3,
+   "rows": 1,
+   "cols": 1,
+   "gap": 0
+  },
+  {
+   "key": "ATM {row}",
+   "zone": "Self service",
+   "x": 18,
+   "y": 0,
+   "w": 2.4,
+   "h": 2.4,
+   "rows": 4,
+   "cols": 1,
+   "gap": 0.3
+  },
+  {
+   "key": "Vault",
+   "zone": "Back office",
+   "x": 11,
+   "y": 3,
+   "w": 6,
+   "h": 3,
+   "rows": 1,
+   "cols": 1,
+   "gap": 0
+  }
+ ]
+}

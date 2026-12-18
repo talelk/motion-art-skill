@@ -57,6 +57,8 @@ class Parser:
         return ("let", vs, self.expr())
 
     def binary(self, floor):
+        if floor == 0 and self.peek()[1].upper() == "VAR":
+            return self.expr()
         if self.peek()[1].upper() == "NOT":
             self.take()
             left = ("not", self.binary(3))
@@ -178,7 +180,7 @@ class Engine:
         if k == "col":
             return row[e[1:]]
         if k == "meas":
-            if e[1].startswith("@"):
+            if e[1].startswith("@") or e[1] in row:
                 return row[e[1]]
             return self.ev(self.measures[e[1]], {}, {}, self.transition(row, flt))
         if k == "neg":
@@ -258,6 +260,8 @@ class Engine:
             c = self.column(args[0], env)
             found = {r[c] for r in self.rows(c[0], flt)}
             return found.pop() if len(found) == 1 else ev(1) if len(args) > 1 else None
+        if n == "GENERATESERIES":
+            return [{"Value": i} for i in range(ev(0), ev(1) + 1, ev(2))]
         if n == "RELATED":
             return row[args[0][1:]]
         if n == "CALCULATE":
@@ -274,13 +278,15 @@ class Engine:
             if n == "FILTER":
                 return [r for r, s in rows if ev(1, s)]
             if n == "CONCATENATEX":
-                return ev(2).join(ev(1, s) for _, s in sorted(rows, key=lambda p: ev(3, p[1])))
+                if len(args) > 3:
+                    rows = sorted(rows, key=lambda p: ev(3, p[1]))
+                return ev(2).join(ev(1, s) for _, s in rows)
             vals = [v for _, s in rows if (v := ev(1, s)) is not None]
             return {"MINX": min, "MAXX": max, "SUMX": sum}[n](vals) if vals else None
         if n == "TOPN":
             found = ev(1)
             for i in range(len(args) - 2, 1, -2):  # last key first, sorts are stable
-                found = sorted(found, key=lambda r: number(ev(i, {**row, **r})), reverse=args[i + 1][1].upper() == "DESC")
+                found = sorted(found, key=lambda r: ev(i, {**row, **r}) or 0, reverse=args[i + 1][1].upper() == "DESC")
             return found[:ev(0)]
         v = [ev(i) for i in range(len(args))]
         if n == "DIVIDE":
@@ -289,6 +295,7 @@ class Engine:
             parts = v[0].split("|")
             return parts[v[1] - 1] if 0 < v[1] <= len(parts) else None
         simple = {"BLANK": lambda: None, "TRUE": lambda: True, "FALSE": lambda: False, "ISBLANK": lambda a: a is None,
+                  "ROUND": lambda a, d: math.floor(number(a) * 10 ** d + 0.5) / 10 ** d if d else math.floor(number(a) + 0.5),
                   "ABS": lambda a: None if a is None else abs(a), "COUNTROWS": lambda t: len(t) or None,
                   "MAX": lambda a, b: max(number(a), number(b)), "MIN": lambda a, b: min(number(a), number(b)),
                   "CONTAINSSTRING": lambda t, x: x.casefold() in t.casefold(), "FORMAT": fmt, "SUBSTITUTE": lambda t, a, b: (t or "").replace(a, b)}

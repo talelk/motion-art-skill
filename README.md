@@ -4,6 +4,7 @@
 - `sample/` synthetic three-page report in light and dark editions. `python3 sample/build.py` regenerates both, overwriting edits made there.
 - `visuals/` builds the 3D custom visuals: `npm install`, then `npm run build`. `node harness.cjs three out.png` runs a packaged visual in Chrome with a mock host. The Power BI tool also creates a test certificate in `~/pbiviz-certs`.
 - `tests/` `python3 -m unittest discover -s tests`. Cards are run by a small DAX simulator, not the Power BI engine.
+- `demo/` interactive browser preview. `python3 demo/build.py` rebuilds it. Record it with `PLAYWRIGHT_FROM=visuals node powerbi-motion/scripts/make_video.cjs demo/index.html new.mp4`.
 - `./package.sh` writes every deliverable to `build/`.
 - `evol.md` the original roadmap.
 
