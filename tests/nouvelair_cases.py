@@ -27,7 +27,7 @@ DELAY = [{("Delay", "Minutes"): {d}} for d in DELAYS]
 SEAT = [{}] + [{("Seats", "Position"): {p}} for p in POSITIONS]
 STATES = {"Card routes": BASE, "Card network titles": BASE, "Card day": DELAY, "Card rotation costs": DELAY, "Card cabin": SEAT, "Card seats": SEAT,
           "Card days cell": [{("Route", "Route"): {r[0]}} for r in report.TABLES["Route"][1]]}
-PAGES = pages(report.base, {"width": 1440, "height": 900, "margin": 16, "gap": 16}, "cabin")
+PAGES = pages(report.base, {"width": 1440, "height": 900, "margin": 16, "gap": 16}, {"cabin": "cabin"})
 TOKENS = system.TOKENS["Light"]
 
 

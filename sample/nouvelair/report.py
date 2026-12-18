@@ -23,7 +23,7 @@ import pages  # noqa: E402
 LOST = "MAX ( 0, __d - Legs[Recovered] )"
 base.MEASURES = MEASURES = {
     "Daily": {
-        "Flights": ("SUM ( Daily[Flights] )", "#,0"), "Passengers": ("SUM ( Daily[Passengers] )", "#,0"), "Passengers LY": ("SUM ( Daily[Passengers last year] )", "#,0"), "Seats offered": ("SUM ( Daily[Seats] )", "#,0"),
+        "Flights": ("SUM ( Daily[Flights flown] )", "#,0"), "Passengers": ("SUM ( Daily[Passengers carried] )", "#,0"), "Passengers LY": ("SUM ( Daily[Passengers last year] )", "#,0"), "Seats offered": ("SUM ( Daily[Seats] )", "#,0"),
         "Load factor": ("DIVIDE ( [Passengers], [Seats offered] )", "0.0%"), "On-time rate": ("DIVIDE ( SUM ( Daily[Flights on time] ), [Flights] )", "0.0%"), "Passenger growth": ("DIVIDE ( [Passengers], [Passengers LY] ) - 1", "+0.0%;-0.0%")},
     # A flight is late after 15 minutes. Each stop on the ground above the 45 minute minimum wins time back.
     "Legs": {

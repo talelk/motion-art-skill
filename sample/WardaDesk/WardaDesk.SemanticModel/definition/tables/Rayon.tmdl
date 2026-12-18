@@ -1,0 +1,215 @@
+table Rayon
+
+	measure 'Rayons relevés' = SUM ( Rayon[Visites] )
+		formatString: #,0
+
+	measure 'Rayons servis' = SUM ( Rayon[Visites avec produit] )
+		formatString: #,0
+
+	measure 'Rayons vides' = [Rayons relevés] - [Rayons servis]
+		formatString: #,0
+
+	measure 'Présence' = DIVIDE ( [Rayons servis], [Rayons relevés] )
+		formatString: 0.0 %
+
+	measure 'Barre présence' = [Présence]
+		formatString: 0%
+
+	column Gouvernorat
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Gouvernorat
+
+	column Famille
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Famille
+
+	column Visites
+		dataType: int64
+		isHidden
+		summarizeBy: none
+		sourceColumn: Visites
+
+	column 'Visites avec produit'
+		dataType: int64
+		isHidden
+		summarizeBy: none
+		sourceColumn: Visites avec produit
+
+	partition Rayon = m
+		mode: import
+		source =
+				let
+					Source = #table(type table [#"Gouvernorat" = text, #"Famille" = text, #"Visites" = Int64.Type, #"Visites avec produit" = Int64.Type], {
+					{"Tunis", "P\u00e2tes longues", 210, 201},
+					{"Tunis", "Int\u00e9grales", 210, 164},
+					{"Tunis", "P\u00e2tes courtes", 210, 197},
+					{"Tunis", "Sp\u00e9ciales", 210, 168},
+					{"Tunis", "Couscous", 210, 200},
+					{"Tunis", "Traditionnelles", 210, 181},
+					{"Tunis", "P\u00e2tes \u00e0 soupe", 210, 192},
+					{"Ariana", "P\u00e2tes longues", 120, 113},
+					{"Ariana", "Int\u00e9grales", 120, 91},
+					{"Ariana", "P\u00e2tes courtes", 120, 114},
+					{"Ariana", "Sp\u00e9ciales", 120, 97},
+					{"Ariana", "Couscous", 120, 111},
+					{"Ariana", "Traditionnelles", 120, 104},
+					{"Ariana", "P\u00e2tes \u00e0 soupe", 120, 109},
+					{"Ben Arous", "P\u00e2tes longues", 130, 121},
+					{"Ben Arous", "Int\u00e9grales", 130, 98},
+					{"Ben Arous", "P\u00e2tes courtes", 130, 122},
+					{"Ben Arous", "Sp\u00e9ciales", 130, 103},
+					{"Ben Arous", "Couscous", 130, 118},
+					{"Ben Arous", "Traditionnelles", 130, 112},
+					{"Ben Arous", "P\u00e2tes \u00e0 soupe", 130, 116},
+					{"Manouba", "P\u00e2tes longues", 80, 73},
+					{"Manouba", "Int\u00e9grales", 80, 56},
+					{"Manouba", "P\u00e2tes courtes", 80, 72},
+					{"Manouba", "Sp\u00e9ciales", 80, 61},
+					{"Manouba", "Couscous", 80, 71},
+					{"Manouba", "Traditionnelles", 80, 64},
+					{"Manouba", "P\u00e2tes \u00e0 soupe", 80, 69},
+					{"Nabeul", "P\u00e2tes longues", 150, 139},
+					{"Nabeul", "Int\u00e9grales", 150, 111},
+					{"Nabeul", "P\u00e2tes courtes", 150, 138},
+					{"Nabeul", "Sp\u00e9ciales", 150, 117},
+					{"Nabeul", "Couscous", 150, 139},
+					{"Nabeul", "Traditionnelles", 150, 127},
+					{"Nabeul", "P\u00e2tes \u00e0 soupe", 150, 135},
+					{"Zaghouan", "P\u00e2tes longues", 40, 34},
+					{"Zaghouan", "Int\u00e9grales", 40, 27},
+					{"Zaghouan", "P\u00e2tes courtes", 40, 35},
+					{"Zaghouan", "Sp\u00e9ciales", 40, 29},
+					{"Zaghouan", "Couscous", 40, 34},
+					{"Zaghouan", "Traditionnelles", 40, 31},
+					{"Zaghouan", "P\u00e2tes \u00e0 soupe", 40, 33},
+					{"Bizerte", "P\u00e2tes longues", 110, 98},
+					{"Bizerte", "Int\u00e9grales", 110, 78},
+					{"Bizerte", "P\u00e2tes courtes", 110, 100},
+					{"Bizerte", "Sp\u00e9ciales", 110, 82},
+					{"Bizerte", "Couscous", 110, 97},
+					{"Bizerte", "Traditionnelles", 110, 89},
+					{"Bizerte", "P\u00e2tes \u00e0 soupe", 110, 96},
+					{"B\u00e9ja", "P\u00e2tes longues", 60, 50},
+					{"B\u00e9ja", "Int\u00e9grales", 60, 38},
+					{"B\u00e9ja", "P\u00e2tes courtes", 60, 51},
+					{"B\u00e9ja", "Sp\u00e9ciales", 60, 41},
+					{"B\u00e9ja", "Couscous", 60, 48},
+					{"B\u00e9ja", "Traditionnelles", 60, 45},
+					{"B\u00e9ja", "P\u00e2tes \u00e0 soupe", 60, 49},
+					{"Jendouba", "P\u00e2tes longues", 70, 53},
+					{"Jendouba", "Int\u00e9grales", 70, 38},
+					{"Jendouba", "P\u00e2tes courtes", 70, 53},
+					{"Jendouba", "Sp\u00e9ciales", 70, 42},
+					{"Jendouba", "Couscous", 70, 53},
+					{"Jendouba", "Traditionnelles", 70, 47},
+					{"Jendouba", "P\u00e2tes \u00e0 soupe", 70, 51},
+					{"El Kef", "P\u00e2tes longues", 50, 39},
+					{"El Kef", "Int\u00e9grales", 50, 28},
+					{"El Kef", "P\u00e2tes courtes", 50, 40},
+					{"El Kef", "Sp\u00e9ciales", 50, 31},
+					{"El Kef", "Couscous", 50, 39},
+					{"El Kef", "Traditionnelles", 50, 34},
+					{"El Kef", "P\u00e2tes \u00e0 soupe", 50, 38},
+					{"Siliana", "P\u00e2tes longues", 45, 36},
+					{"Siliana", "Int\u00e9grales", 45, 25},
+					{"Siliana", "P\u00e2tes courtes", 45, 35},
+					{"Siliana", "Sp\u00e9ciales", 45, 29},
+					{"Siliana", "Couscous", 45, 35},
+					{"Siliana", "Traditionnelles", 45, 32},
+					{"Siliana", "P\u00e2tes \u00e0 soupe", 45, 35},
+					{"Sousse", "P\u00e2tes longues", 160, 157},
+					{"Sousse", "Int\u00e9grales", 160, 129},
+					{"Sousse", "P\u00e2tes courtes", 160, 158},
+					{"Sousse", "Sp\u00e9ciales", 160, 140},
+					{"Sousse", "Couscous", 160, 158},
+					{"Sousse", "Traditionnelles", 160, 146},
+					{"Sousse", "P\u00e2tes \u00e0 soupe", 160, 155},
+					{"Monastir", "P\u00e2tes longues", 130, 128},
+					{"Monastir", "Int\u00e9grales", 130, 104},
+					{"Monastir", "P\u00e2tes courtes", 130, 126},
+					{"Monastir", "Sp\u00e9ciales", 130, 110},
+					{"Monastir", "Couscous", 130, 126},
+					{"Monastir", "Traditionnelles", 130, 117},
+					{"Monastir", "P\u00e2tes \u00e0 soupe", 130, 125},
+					{"Mahdia", "P\u00e2tes longues", 90, 86},
+					{"Mahdia", "Int\u00e9grales", 90, 68},
+					{"Mahdia", "P\u00e2tes courtes", 90, 85},
+					{"Mahdia", "Sp\u00e9ciales", 90, 73},
+					{"Mahdia", "Couscous", 90, 86},
+					{"Mahdia", "Traditionnelles", 90, 79},
+					{"Mahdia", "P\u00e2tes \u00e0 soupe", 90, 83},
+					{"Kairouan", "P\u00e2tes longues", 100, 90},
+					{"Kairouan", "Int\u00e9grales", 100, 68},
+					{"Kairouan", "P\u00e2tes courtes", 100, 88},
+					{"Kairouan", "Sp\u00e9ciales", 100, 76},
+					{"Kairouan", "Couscous", 100, 87},
+					{"Kairouan", "Traditionnelles", 100, 81},
+					{"Kairouan", "P\u00e2tes \u00e0 soupe", 100, 88},
+					{"Kasserine", "P\u00e2tes longues", 80, 57},
+					{"Kasserine", "Int\u00e9grales", 80, 37},
+					{"Kasserine", "P\u00e2tes courtes", 80, 56},
+					{"Kasserine", "Sp\u00e9ciales", 80, 42},
+					{"Kasserine", "Couscous", 80, 57},
+					{"Kasserine", "Traditionnelles", 80, 50},
+					{"Kasserine", "P\u00e2tes \u00e0 soupe", 80, 54},
+					{"Sidi Bouzid", "P\u00e2tes longues", 70, 54},
+					{"Sidi Bouzid", "Int\u00e9grales", 70, 39},
+					{"Sidi Bouzid", "P\u00e2tes courtes", 70, 54},
+					{"Sidi Bouzid", "Sp\u00e9ciales", 70, 41},
+					{"Sidi Bouzid", "Couscous", 70, 54},
+					{"Sidi Bouzid", "Traditionnelles", 70, 47},
+					{"Sidi Bouzid", "P\u00e2tes \u00e0 soupe", 70, 51},
+					{"Sfax", "P\u00e2tes longues", 190, 185},
+					{"Sfax", "Int\u00e9grales", 190, 148},
+					{"Sfax", "P\u00e2tes courtes", 190, 185},
+					{"Sfax", "Sp\u00e9ciales", 190, 158},
+					{"Sfax", "Couscous", 190, 182},
+					{"Sfax", "Traditionnelles", 190, 167},
+					{"Sfax", "P\u00e2tes \u00e0 soupe", 190, 178},
+					{"Gafsa", "P\u00e2tes longues", 70, 58},
+					{"Gafsa", "Int\u00e9grales", 70, 42},
+					{"Gafsa", "P\u00e2tes courtes", 70, 57},
+					{"Gafsa", "Sp\u00e9ciales", 70, 46},
+					{"Gafsa", "Couscous", 70, 57},
+					{"Gafsa", "Traditionnelles", 70, 51},
+					{"Gafsa", "P\u00e2tes \u00e0 soupe", 70, 55},
+					{"Tozeur", "P\u00e2tes longues", 35, 28},
+					{"Tozeur", "Int\u00e9grales", 35, 21},
+					{"Tozeur", "P\u00e2tes courtes", 35, 28},
+					{"Tozeur", "Sp\u00e9ciales", 35, 22},
+					{"Tozeur", "Couscous", 35, 27},
+					{"Tozeur", "Traditionnelles", 35, 24},
+					{"Tozeur", "P\u00e2tes \u00e0 soupe", 35, 27},
+					{"K\u00e9bili", "P\u00e2tes longues", 35, 26},
+					{"K\u00e9bili", "Int\u00e9grales", 35, 18},
+					{"K\u00e9bili", "P\u00e2tes courtes", 35, 26},
+					{"K\u00e9bili", "Sp\u00e9ciales", 35, 21},
+					{"K\u00e9bili", "Couscous", 35, 26},
+					{"K\u00e9bili", "Traditionnelles", 35, 23},
+					{"K\u00e9bili", "P\u00e2tes \u00e0 soupe", 35, 25},
+					{"Gab\u00e8s", "P\u00e2tes longues", 85, 75},
+					{"Gab\u00e8s", "Int\u00e9grales", 85, 56},
+					{"Gab\u00e8s", "P\u00e2tes courtes", 85, 74},
+					{"Gab\u00e8s", "Sp\u00e9ciales", 85, 60},
+					{"Gab\u00e8s", "Couscous", 85, 73},
+					{"Gab\u00e8s", "Traditionnelles", 85, 66},
+					{"Gab\u00e8s", "P\u00e2tes \u00e0 soupe", 85, 70},
+					{"M\u00e9denine", "P\u00e2tes longues", 95, 81},
+					{"M\u00e9denine", "Int\u00e9grales", 95, 61},
+					{"M\u00e9denine", "P\u00e2tes courtes", 95, 79},
+					{"M\u00e9denine", "Sp\u00e9ciales", 95, 66},
+					{"M\u00e9denine", "Couscous", 95, 79},
+					{"M\u00e9denine", "Traditionnelles", 95, 73},
+					{"M\u00e9denine", "P\u00e2tes \u00e0 soupe", 95, 77},
+					{"Tataouine", "P\u00e2tes longues", 35, 22},
+					{"Tataouine", "Int\u00e9grales", 35, 13},
+					{"Tataouine", "P\u00e2tes courtes", 35, 23},
+					{"Tataouine", "Sp\u00e9ciales", 35, 16},
+					{"Tataouine", "Couscous", 35, 22},
+					{"Tataouine", "Traditionnelles", 35, 18},
+					{"Tataouine", "P\u00e2tes \u00e0 soupe", 35, 21}
+					})
+				in
+					Source

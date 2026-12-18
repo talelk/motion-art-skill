@@ -6,6 +6,7 @@
 - `tests/` `python3 -m unittest discover -s tests`. Cards are run by a small DAX simulator, not the Power BI engine.
 - `sample/FlightDeck` report with the cinematic custom visual embedded. Build: `cd visuals && node build.cjs flightdeck cabin`, then `python3 sample/build.py --deck`.
 - `sample/nouvelair/` a concept report for the airline Nouvelair: `data.py` (invented figures on 24 published routes), `tokens.json`, `pages.py` and `report.py`, which writes `sample/NouvelairDesk`. The logo belongs to Nouvelair. Figures are sample data and the seat row numbers are an assumption. Preview: `python3 demo/desk/build.py build/nouvelair.html nouvelair`. On a machine without Segoe UI, put a folder with the Selawik fonts before the word `nouvelair`.
+- `sample/warda/` a concept report in French for the pasta brand Warda (Rose Blanche Group), without any custom visual. Same four files, plus `map.json` and `logo.json`. It writes `sample/WardaDesk`. The logo belongs to the brand. Only the four figures under "Warda en vrai" are published by the brand, the rest is invented. The outlines of the governorates come from geoBoundaries and OpenStreetMap contributors, Open Database License 1.0, simplified. Preview: `python3 demo/desk/build.py build/warda.html warda`.
 - `demo/film/` directs the film: `python3 demo/film/build.py build/flightdeck-film.html film`, then record it with `make_video.cjs`.
 - `demo/` interactive browser preview. `python3 demo/build.py` rebuilds it. Record it with `PLAYWRIGHT_FROM=visuals node powerbi-motion/scripts/make_video.cjs demo/index.html new.mp4`.
 - `./package.sh` writes every deliverable to `build/`.
@@ -32,6 +33,7 @@ Extract `build/OpsSample.zip` to a short local Windows path, open `OpsSample.pbi
 6. **3D visuals.** In Operations use Import a visual from a file. For `motionSites3D.pbiviz` bind Route[Route] and [Passengers]. For `motionAircraft3D.pbiviz` add a measure `Viewer = "787-9|AT200|RAM-01"` and bind it. Your tenant must allow uncertified visuals.
 
 7. **Nouvelair concept.** Extract `build/NouvelairDesk.zip` and refresh. Overview: 86%, Paris, 990 flights, and the aircraft must show the blue sky and the sun behind it, not a white box. Network with Djerba: Marseille, 77%. Rotations: 45 minutes makes 15 of 28 flights late, 90 minutes makes 26. Cabin with Middle: 65%, TND 87,997 under target. The waves should drift without stopping.
+8. **Warda concept.** Extract `build/WardaDesk.zip` and refresh. No custom visual should be asked for. Ventes: 137 097 tonnes and 42 %, with Export 56 939. Gamme with Pâtes à soupe: Mhammas, +3,7 %. Régions: Tataouine, 5 governorates under 70 %, with Intégrales 14. Ramadan: 0 gives 2 400 t missing, 10 gives 80 t and is the cheapest. Check that the tables and axes show French dates and numbers.
 
 ### Check the functions in DAX query view
 

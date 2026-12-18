@@ -81,7 +81,7 @@ def seats():
 
 
 TABLES = {
-    "Daily": ([("Date", "dateTime"), ("Route", "string"), ("Flights", "int64"), ("Flights on time", "int64"), ("Seats", "int64"), ("Passengers", "int64"), ("Passengers last year", "int64")], daily()),
+    "Daily": ([("Date", "dateTime"), ("Route", "string"), ("Flights flown", "int64"), ("Flights on time", "int64"), ("Seats", "int64"), ("Passengers carried", "int64"), ("Passengers last year", "int64")], daily()),
     "Route": ([("Route", "string"), ("City", "string"), ("Base", "string"), ("Order", "int64"), *((c, "double") for c in ("Base x", "Base y", "Bend x", "Bend y", "City x", "City y", "Label x", "Label y")), ("Anchor", "string"), ("Named", "int64"), ("Distance", "int64")], routes()),
     "Calendar": ([("Date", "dateTime")], [(START + dt.timedelta(i),) for i in range(DAYS)]),
     "Legs": ([("Flight", "string"), ("Line", "string"), ("Line order", "int64"), ("Base", "string"), ("Leg", "int64"), ("From", "string"), ("To", "string"), ("Departs", "int64"), ("Minutes", "int64"), ("Recovered", "int64"), ("Passengers", "int64")], legs()),

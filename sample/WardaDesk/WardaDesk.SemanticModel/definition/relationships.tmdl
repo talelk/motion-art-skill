@@ -1,0 +1,27 @@
+relationship ventes_mois
+	fromColumn: Ventes.Mois
+	toColumn: Mois.Mois
+
+relationship ventes_produit
+	fromColumn: Ventes.Produit
+	toColumn: Produit.Produit
+
+relationship ventes_debouche
+	fromColumn: Ventes.Débouché
+	toColumn: Debouche.Débouché
+
+relationship ventes_flux
+	fromColumn: Ventes.Flux
+	toColumn: Flux.Flux
+
+relationship rayon_gouvernorat
+	fromColumn: Rayon.Gouvernorat
+	toColumn: Gouvernorat.Gouvernorat
+
+relationship plan_renfort
+	fromColumn: Plan.Renfort
+	toColumn: Renfort.Renfort
+
+relationship plan_semaine
+	fromColumn: Plan.Semaine
+	toColumn: Semaine.Semaine

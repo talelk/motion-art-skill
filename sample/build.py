@@ -2,6 +2,7 @@
 import datetime as dt
 import hashlib
 import json
+import re
 import random
 import shutil
 import subprocess
@@ -164,6 +165,17 @@ def literal(v):
     if isinstance(v, dt.date):
         return f"#date({v.year}, {v.month}, {v.day})"
     return json.dumps(v)
+
+
+def check_names():
+    """Power BI refuses a measure named like a column of its table, two measures with one name, and a measure used directly as a CALCULATE filter value."""
+    seen = set()
+    for table, ms in MEASURES.items():
+        clash = {m.casefold() for m in ms} & {c.casefold() for c, _ in TABLES.get(table, ([], []))[0]} | {m.casefold() for m in ms} & seen
+        bad = [m for m, (dax, _) in ms.items() if re.search(r"CALCULATE \((?:[^()]|\([^()]*\))*?\w+\[[^\]]+\] = \[[^\]@]+\]", dax)]
+        if clash or bad:
+            raise SystemExit(f"{table}: names used twice {sorted(clash)}, measures used as a filter value {bad}")
+        seen |= {m.casefold() for m in ms}
 
 
 def tmdl_table(name, columns, rows, measures=""):
@@ -376,8 +388,10 @@ def cabin(grid, colors):
     return p
 
 
-def build_edition(name, mode, deck=False, design=None):
-    """design: function (generator, grid, cabin GUID) that returns the pages of a report with its own tables and measures."""
+def build_edition(name, mode, deck=False, design=None, visuals=("cabin",), culture="en-US", data=("blue", "yellow", "sky", "red", "subtle", "ice")):
+    """design: function (generator, grid, GUID of each custom visual) that returns the pages of a report with its own tables and measures.
+    visuals are the custom visuals it embeds, possibly none. culture is the language of the model. data are the colour roles of the theme."""
+    check_names()
     with tempfile.TemporaryDirectory() as tmp:
         pack = Path(tmp) / "pack"
         subprocess.run(["node", SKILL / "scripts/design.cjs", SKILL / "assets/design/brands.json", pack, "3" if deck == "desk" or design else "0"], check=True, stdout=subprocess.DEVNULL)
@@ -403,11 +417,11 @@ def build_edition(name, mode, deck=False, design=None):
     write(report + "definition/version.json", {"$schema": SCHEMA + d + "versionMetadata/1.0.0/schema.json", "version": "2.0.0"})
     if design:  # native visuals fall back to the theme, so it carries the report's own colours
         own = system.TOKENS["Light"]
-        look = look | {"name": name, "dataColors": [own[k] for k in ("blue", "yellow", "sky", "red", "subtle", "ice")], "foreground": own["ink"], "background": own["surface"], "tableAccent": own["blue"]}
+        look = look | {"name": name, "dataColors": [own[k] for k in data], "foreground": own["ink"], "background": own["surface"], "tableAccent": own["blue"]}
     theme_file = f"{name if design else 'Desk' if deck == 'desk' else 'Atlas'}{mode}.json"
     packages, guids = [], {}
     if deck:
-        for key in ("cabin",) if design else ("flightdeck", "cabin") if deck == "desk" else ("flightdeck",):
+        for key in visuals if design else ("flightdeck", "cabin") if deck == "desk" else ("flightdeck",):
             source = next((PACKED / key / "dist/resources").glob("*.pbiviz.json"), None)
             if not source:
                 raise SystemExit(f"Package the visual first: cd visuals && node build.cjs {key}")
@@ -429,7 +443,7 @@ def build_edition(name, mode, deck=False, design=None):
     if not design:
         write(report + "StaticResources/RegisteredResources/" + SEAT_MAP, json.dumps(seat_topology(), separators=(",", ":")))
     if design:
-        pages = design(sys.modules[__name__], grid, guids["cabin"])
+        pages = design(sys.modules[__name__], grid, guids)
     elif deck == "desk":
         here = sys.modules[__name__]
         pages = [desk.wait_page(here, grid, guids["flightdeck"]), *desk_pages.pages(here, grid, guids["cabin"])]
@@ -444,7 +458,7 @@ def build_edition(name, mode, deck=False, design=None):
     used = {t: v for t, v in TABLES.items() if t not in ("Desk", "Theme") or design or deck == "desk"}
     write(model + "definition.pbism", {"$schema": SCHEMA + "item/semanticModel/definitionProperties/1.0.0/schema.json", "version": "4.2", "settings": {}})
     write(model + "definition/database.tmdl", "database\n\tcompatibilityLevel: 1702\n")
-    write(model + "definition/model.tmdl", "model Model\n\tculture: en-US\n\tdefaultPowerBIDataSourceVersion: powerBI_V3\n\tsourceQueryCulture: en-US\n\n"
+    write(model + "definition/model.tmdl", f"model Model\n\tculture: {culture}\n\tdefaultPowerBIDataSourceVersion: powerBI_V3\n\tsourceQueryCulture: {culture}\n\n"
           "annotation __PBI_TimeIntelligenceEnabled = 0\n\n" + "".join(f"ref table {t}\n" for t in used))
     write(model + "definition/functions.tmdl", functions)
     write(model + "definition/relationships.tmdl", "\n".join(

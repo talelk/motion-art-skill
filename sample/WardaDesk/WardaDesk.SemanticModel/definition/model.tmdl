@@ -1,0 +1,20 @@
+model Model
+	culture: fr-FR
+	defaultPowerBIDataSourceVersion: powerBI_V3
+	sourceQueryCulture: fr-FR
+
+annotation __PBI_TimeIntelligenceEnabled = 0
+
+ref table Ventes
+ref table Mois
+ref table Produit
+ref table Debouche
+ref table Famille
+ref table Flux
+ref table Brin
+ref table Gouvernorat
+ref table Rayon
+ref table Renfort
+ref table Semaine
+ref table Plan
+ref table Desk

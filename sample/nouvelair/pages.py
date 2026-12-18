@@ -158,7 +158,7 @@ ROUTES = svg(W, 600, f"""<defs>{PLANE}{each("ALL ( Route )", f"<path id='{_road[
 NET = svg(W, 300, section(M, 22, 900, "Every route, most late first", T('__n & IF ( __base = "", " routes from three bases", " routes from " & __base )')) + section(M + 940, 22, 420, "On time by day", T('"worst " & FORMAT ( MINX ( __bad, ' + "'Calendar'[Date]" + ' ), "d mmm", "en-US" ) & ", " & ' + pct("MINX ( __bad, [@r] )"))) + line(M + 920, 12, M + 920, 276),
           f"""VAR __base = SELECTEDVALUE ( Route[Base], "" ) VAR __n = COUNTROWS ( VALUES ( Route[Route] ) ) VAR __bad = TOPN ( 1, ADDCOLUMNS ( {DAYS}, "@r", [On-time rate] ), [@r], ASC, 'Calendar'[Date], ASC ) """)
 CW, CH = 208, 16
-_rate, _day = "DIVIDE ( Daily[Flights on time], Daily[Flights], 0 )", "DAY ( Daily[Date] )"
+_rate, _day = "DIVIDE ( Daily[Flights on time], Daily[Flights flown], 0 )", "DAY ( Daily[Date] )"
 STRIP = svg(CW, CH, each("Daily", f"<rect class='rise' x='{N(f'6.9 * ( {_day} - 1 ) + 1')}' y='1' width='5.4' height='14' rx='{RADIUS['mark']}' style='fill:" + S(f'IF ( {_rate} >= 1, "{role("ice")}", IF ( {_rate} >= 0.5, "{role("yellow")}", "{role("red")}" ) )') + f";{after(f'0.015 * {_day}')}'/>", "Daily[Date]"), test="NOT ISBLANK ( [Flights] )")
 
 
@@ -252,7 +252,8 @@ def aircraft(b, p, key, at, guid, view, alt):
     p.add(key, at, {"visualType": guid, "query": {"queryState": {r: {"projections": [x]} for r, x in roles.items()}}, "objects": {"look": [{"properties": {"view": b.lit(f"'{view}'"), "palette": text(PALETTE), "livery": text(LIVERY)}}]}, "visualContainerObjects": Native(b, p).bare(alt)})
 
 
-def pages(b, grid, guid):
+def pages(b, grid, guids):
+    guid = guids["cabin"]
     col, m, out = lambda t, c: b.projection("Column", t, c), b.measure, []
     p = page(b, "Overview", grid)
     picture(b, p, "Card overview", (0, 0, W, 616), "Share of flights that left on time and the city to fix first", 0)

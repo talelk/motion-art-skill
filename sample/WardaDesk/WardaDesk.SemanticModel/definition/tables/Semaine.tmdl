@@ -1,0 +1,46 @@
+table Semaine
+
+	column Semaine
+		dataType: dateTime
+		formatString: yyyy-mm-dd
+		summarizeBy: none
+		sourceColumn: Semaine
+
+	column Rang
+		dataType: int64
+		isHidden
+		summarizeBy: none
+		sourceColumn: Rang
+
+	column Ramadan
+		dataType: int64
+		isHidden
+		summarizeBy: none
+		sourceColumn: Ramadan
+
+	column Libellé
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Libellé
+
+	partition Semaine = m
+		mode: import
+		source =
+				let
+					Source = #table(type table [#"Semaine" = date, #"Rang" = Int64.Type, #"Ramadan" = Int64.Type, #"Libellé" = text], {
+					{#date(2026, 12, 21), 0, 0, "21 d\u00e9c."},
+					{#date(2026, 12, 28), 1, 0, "28 d\u00e9c."},
+					{#date(2027, 1, 4), 2, 0, "4 janv."},
+					{#date(2027, 1, 11), 3, 0, "11 janv."},
+					{#date(2027, 1, 18), 4, 0, "18 janv."},
+					{#date(2027, 1, 25), 5, 0, "25 janv."},
+					{#date(2027, 2, 1), 6, 0, "1 f\u00e9vr."},
+					{#date(2027, 2, 8), 7, 1, "8 f\u00e9vr."},
+					{#date(2027, 2, 15), 8, 1, "15 f\u00e9vr."},
+					{#date(2027, 2, 22), 9, 1, "22 f\u00e9vr."},
+					{#date(2027, 3, 1), 10, 1, "1 mars"},
+					{#date(2027, 3, 8), 11, 1, "8 mars"},
+					{#date(2027, 3, 15), 12, 0, "15 mars"}
+					})
+				in
+					Source

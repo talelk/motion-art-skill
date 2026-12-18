@@ -47,7 +47,7 @@ class Draw:
 
     def show(self, p, x):
         if isinstance(x, (dt.date, dt.datetime)):
-            return f"{x.day} {x:%b}"
+            return self.fmt(x, "mmm" if self.column(p)[1] in ("Mois", "Month") else "d mmm")
         f = None if self.column(p) else self.formats.get(p["field"]["Measure"]["Property"])
         return "" if x is None else self.fmt(x, f) if f else str(x)
 

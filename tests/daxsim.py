@@ -130,11 +130,16 @@ def number(v):
     return v
 
 
+FRENCH = ["janv.", "févr.", "mars", "avr.", "mai", "juin", "juil.", "août", "sept.", "oct.", "nov.", "déc."]
+
+
 def fmt(v, pattern, locale="en-US"):
     if v is None:
         return ""
+    if pattern == "mmm":
+        return FRENCH[v.month - 1] if locale.startswith("fr") else f"{v:%b}"
     if pattern == "d mmm":
-        return f"{v.day} {v:%b}"
+        return f"{v.day} {v:%b}" if not locale.startswith("fr") else f"{v.day} {FRENCH[v.month - 1]}"
     v = number(v)
     parts = pattern.split(";")
     if len(parts) > 1:
@@ -271,6 +276,9 @@ class Engine:
         if n == "CALCULATE":
             inner = self.transition(row, flt)
             for a in args[1:]:
+                if a[:2] == ("call", "ALL"):  # lifts the filters on one table
+                    inner = {c: v for c, v in inner.items() if c[0] != a[2][0][1]}
+                    continue
                 if a[:2] != ("bin", "=") or a[2][0] != "col":
                     raise NameError("Only Table[Column] = value filters are simulated")
                 inner = {**inner, self.column(a[2], env): {self.ev(a[3], env, row, flt)}}

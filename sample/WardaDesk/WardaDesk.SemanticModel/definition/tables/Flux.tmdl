@@ -1,0 +1,86 @@
+table Flux
+
+	column Flux
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Flux
+
+	column Sortie
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Sortie
+
+	column Ordre
+		dataType: int64
+		isHidden
+		summarizeBy: none
+		sourceColumn: Ordre
+
+	column 'Rang famille'
+		dataType: int64
+		isHidden
+		summarizeBy: none
+		sourceColumn: Rang famille
+
+	column 'Rang débouché'
+		dataType: int64
+		isHidden
+		summarizeBy: none
+		sourceColumn: Rang débouché
+
+	column 'Ordre droite'
+		dataType: int64
+		isHidden
+		summarizeBy: none
+		sourceColumn: Ordre droite
+
+	partition Flux = m
+		mode: import
+		source =
+				let
+					Source = #table(type table [#"Flux" = text, #"Sortie" = text, #"Ordre" = Int64.Type, #"Rang famille" = Int64.Type, #"Rang débouché" = Int64.Type, #"Ordre droite" = Int64.Type], {
+					{"P\u00e2tes longues \u00c9piceries", "Tunisie", 1, 1, 1, 1},
+					{"P\u00e2tes longues Grossistes", "Tunisie", 2, 1, 2, 8},
+					{"P\u00e2tes longues Grandes surfaces", "Tunisie", 3, 1, 3, 15},
+					{"P\u00e2tes longues Libye", "Export", 4, 1, 4, 22},
+					{"P\u00e2tes longues Alg\u00e9rie", "Export", 5, 1, 5, 29},
+					{"P\u00e2tes longues Autres pays", "Export", 6, 1, 6, 36},
+					{"Int\u00e9grales \u00c9piceries", "Tunisie", 7, 2, 1, 2},
+					{"Int\u00e9grales Grossistes", "Tunisie", 8, 2, 2, 9},
+					{"Int\u00e9grales Grandes surfaces", "Tunisie", 9, 2, 3, 16},
+					{"Int\u00e9grales Libye", "Export", 10, 2, 4, 23},
+					{"Int\u00e9grales Alg\u00e9rie", "Export", 11, 2, 5, 30},
+					{"Int\u00e9grales Autres pays", "Export", 12, 2, 6, 37},
+					{"P\u00e2tes courtes \u00c9piceries", "Tunisie", 13, 3, 1, 3},
+					{"P\u00e2tes courtes Grossistes", "Tunisie", 14, 3, 2, 10},
+					{"P\u00e2tes courtes Grandes surfaces", "Tunisie", 15, 3, 3, 17},
+					{"P\u00e2tes courtes Libye", "Export", 16, 3, 4, 24},
+					{"P\u00e2tes courtes Alg\u00e9rie", "Export", 17, 3, 5, 31},
+					{"P\u00e2tes courtes Autres pays", "Export", 18, 3, 6, 38},
+					{"Sp\u00e9ciales \u00c9piceries", "Tunisie", 19, 4, 1, 4},
+					{"Sp\u00e9ciales Grossistes", "Tunisie", 20, 4, 2, 11},
+					{"Sp\u00e9ciales Grandes surfaces", "Tunisie", 21, 4, 3, 18},
+					{"Sp\u00e9ciales Libye", "Export", 22, 4, 4, 25},
+					{"Sp\u00e9ciales Alg\u00e9rie", "Export", 23, 4, 5, 32},
+					{"Sp\u00e9ciales Autres pays", "Export", 24, 4, 6, 39},
+					{"Couscous \u00c9piceries", "Tunisie", 25, 5, 1, 5},
+					{"Couscous Grossistes", "Tunisie", 26, 5, 2, 12},
+					{"Couscous Grandes surfaces", "Tunisie", 27, 5, 3, 19},
+					{"Couscous Libye", "Export", 28, 5, 4, 26},
+					{"Couscous Alg\u00e9rie", "Export", 29, 5, 5, 33},
+					{"Couscous Autres pays", "Export", 30, 5, 6, 40},
+					{"Traditionnelles \u00c9piceries", "Tunisie", 31, 6, 1, 6},
+					{"Traditionnelles Grossistes", "Tunisie", 32, 6, 2, 13},
+					{"Traditionnelles Grandes surfaces", "Tunisie", 33, 6, 3, 20},
+					{"Traditionnelles Libye", "Export", 34, 6, 4, 27},
+					{"Traditionnelles Alg\u00e9rie", "Export", 35, 6, 5, 34},
+					{"Traditionnelles Autres pays", "Export", 36, 6, 6, 41},
+					{"P\u00e2tes \u00e0 soupe \u00c9piceries", "Tunisie", 37, 7, 1, 7},
+					{"P\u00e2tes \u00e0 soupe Grossistes", "Tunisie", 38, 7, 2, 14},
+					{"P\u00e2tes \u00e0 soupe Grandes surfaces", "Tunisie", 39, 7, 3, 21},
+					{"P\u00e2tes \u00e0 soupe Libye", "Export", 40, 7, 4, 28},
+					{"P\u00e2tes \u00e0 soupe Alg\u00e9rie", "Export", 41, 7, 5, 35},
+					{"P\u00e2tes \u00e0 soupe Autres pays", "Export", 42, 7, 6, 42}
+					})
+				in
+					Source

@@ -1,9 +1,9 @@
 table Daily
 
-	measure 'Flights' = SUM ( Daily[Flights] )
+	measure 'Flights' = SUM ( Daily[Flights flown] )
 		formatString: #,0
 
-	measure 'Passengers' = SUM ( Daily[Passengers] )
+	measure 'Passengers' = SUM ( Daily[Passengers carried] )
 		formatString: #,0
 
 	measure 'Passengers LY' = SUM ( Daily[Passengers last year] )
@@ -32,11 +32,11 @@ table Daily
 		summarizeBy: none
 		sourceColumn: Route
 
-	column Flights
+	column 'Flights flown'
 		dataType: int64
 		isHidden
 		summarizeBy: none
-		sourceColumn: Flights
+		sourceColumn: Flights flown
 
 	column 'Flights on time'
 		dataType: int64
@@ -50,11 +50,11 @@ table Daily
 		summarizeBy: none
 		sourceColumn: Seats
 
-	column Passengers
+	column 'Passengers carried'
 		dataType: int64
 		isHidden
 		summarizeBy: none
-		sourceColumn: Passengers
+		sourceColumn: Passengers carried
 
 	column 'Passengers last year'
 		dataType: int64
@@ -66,7 +66,7 @@ table Daily
 		mode: import
 		source =
 				let
-					Source = #table(type table [#"Date" = date, #"Route" = text, #"Flights" = Int64.Type, #"Flights on time" = Int64.Type, #"Seats" = Int64.Type, #"Passengers" = Int64.Type, #"Passengers last year" = Int64.Type], {
+					Source = #table(type table [#"Date" = date, #"Route" = text, #"Flights flown" = Int64.Type, #"Flights on time" = Int64.Type, #"Seats" = Int64.Type, #"Passengers carried" = Int64.Type, #"Passengers last year" = Int64.Type], {
 					{#date(2026, 11, 1), "TUN-CDG", 4, 4, 720, 590, 521},
 					{#date(2026, 11, 1), "TUN-LYS", 2, 2, 360, 299, 284},
 					{#date(2026, 11, 1), "TUN-MRS", 2, 2, 360, 300, 273},

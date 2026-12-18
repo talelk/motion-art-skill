@@ -1,0 +1,47 @@
+table Produit
+
+	column Produit
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Produit
+
+	column Famille
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Famille
+
+	column Forme
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Forme
+
+	column Place
+		dataType: int64
+		isHidden
+		summarizeBy: none
+		sourceColumn: Place
+
+	partition Produit = m
+		mode: import
+		source =
+				let
+					Source = #table(type table [#"Produit" = text, #"Famille" = text, #"Forme" = text, #"Place" = Int64.Type], {
+					{"Spaghetti", "P\u00e2tes longues", "spaghetti", 0},
+					{"Fell", "P\u00e2tes courtes", "fell", 1},
+					{"Couscous moyen", "Couscous", "couscous", 2},
+					{"Coudes", "P\u00e2tes courtes", "coude", 3},
+					{"Plumes", "P\u00e2tes courtes", "plume", 4},
+					{"Coquillettes", "P\u00e2tes courtes", "coquillette", 5},
+					{"Ressorts", "P\u00e2tes courtes", "ressort", 6},
+					{"Langue d'oiseau", "P\u00e2tes \u00e0 soupe", "langue", 7},
+					{"Cheveux d'ange", "P\u00e2tes \u00e0 soupe", "cheveux", 8},
+					{"Vermicelles", "P\u00e2tes longues", "vermicelle", 9},
+					{"Mhammas", "P\u00e2tes \u00e0 soupe", "mhammas", 10},
+					{"Spaghetti int\u00e9graux", "Int\u00e9grales", "integral", 11},
+					{"Hlalem", "Traditionnelles", "hlalem", 12},
+					{"Naousser", "Traditionnelles", "naousser", 13},
+					{"Tagliatelles", "Sp\u00e9ciales", "tagliatelle", 14},
+					{"Lasagnes", "Sp\u00e9ciales", "lasagne", 15}
+					})
+				in
+					Source
