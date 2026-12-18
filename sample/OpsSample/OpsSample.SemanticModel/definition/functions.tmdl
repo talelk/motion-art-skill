@@ -35,7 +35,7 @@ function 'KR.Svg.Card' =
 
 /// Progress toward 100%. pShape is "ring" or "bar". The mark clamps to 0-100%, the number does not.
 function 'KR.Progress' =
-		( pLabel : STRING, pFraction : DOUBLE, pShape : STRING, pNote : STRING, pTheme : STRING ) =>
+		( pLabel : STRING, pFraction : SCALAR VARIANT, pShape : STRING, pNote : STRING, pTheme : STRING ) =>
 			VAR __empty = ISBLANK ( pFraction )
 			VAR __share = MAX ( 0, MIN ( 1, COALESCE ( pFraction, 0 ) ) )
 			VAR __color = PATHITEM ( pTheme, IF ( __empty, 4, 5 ) )
@@ -60,7 +60,7 @@ function 'KR.Progress' =
 
 /// Value with signed relative variance against a reference. pHigherIsBetter decides the color, the arrow shows the direction.
 function 'KR.KpiVariance' =
-		( pLabel : STRING, pActual : DOUBLE, pReference : DOUBLE, pFormat : STRING, pHigherIsBetter : BOOLEAN, pNote : STRING, pTheme : STRING ) =>
+		( pLabel : STRING, pActual : SCALAR VARIANT, pReference : SCALAR VARIANT, pFormat : STRING, pHigherIsBetter : BOOLEAN, pNote : STRING, pTheme : STRING ) =>
 			VAR __locale = PATHITEM ( pTheme, 12 )
 			VAR __missing = ISBLANK ( pActual ) || ISBLANK ( pReference ) || pReference = 0
 			VAR __delta = IF ( __missing, BLANK (), DIVIDE ( pActual - pReference, ABS ( pReference ) ) )
@@ -75,7 +75,7 @@ function 'KR.KpiVariance' =
 
 /// Three-state status. Thresholds may ascend or descend: pWarnAt < pBadAt means high is bad. pWords is "good|warning|bad|no data".
 function 'KR.Status' =
-		( pLabel : STRING, pActual : DOUBLE, pWarnAt : DOUBLE, pBadAt : DOUBLE, pFormat : STRING, pWords : STRING, pNote : STRING, pTheme : STRING ) =>
+		( pLabel : STRING, pActual : SCALAR VARIANT, pWarnAt : SCALAR VARIANT, pBadAt : SCALAR VARIANT, pFormat : STRING, pWords : STRING, pNote : STRING, pTheme : STRING ) =>
 			VAR __highIsBad = pWarnAt < pBadAt
 			VAR __state =
 				SWITCH (
@@ -100,7 +100,7 @@ function 'KR.Status' =
 
 /// Headline value with a trend line. pAxis must be a numeric or date column. pPoint is evaluated once per axis value. The vertical scale spans the visible minimum to maximum.
 function 'KR.Sparkline' =
-		( pLabel : STRING, pHeadline : DOUBLE, pAxis : COLUMNREF, pPoint : SCALAR EXPR, pFormat : STRING, pNote : STRING, pTheme : STRING ) =>
+		( pLabel : STRING, pHeadline : SCALAR VARIANT, pAxis : COLUMNREF, pPoint : SCALAR EXPR, pFormat : STRING, pNote : STRING, pTheme : STRING ) =>
 			VAR __points = FILTER ( ADDCOLUMNS ( VALUES ( pAxis ), "@v", CALCULATE ( pPoint ) ), NOT ISBLANK ( [@v] ) )
 			VAR __count = COUNTROWS ( __points )
 			VAR __x0 = MINX ( __points, 1.0 * pAxis )
@@ -129,7 +129,7 @@ function 'KR.Sparkline' =
 
 /// Bar against a target tick, from a zero baseline. Expects nonnegative values. The tick is drawn only when a target exists.
 function 'KR.TargetBar' =
-		( pLabel : STRING, pActual : DOUBLE, pTarget : DOUBLE, pFormat : STRING, pHigherIsBetter : BOOLEAN, pNote : STRING, pTheme : STRING ) =>
+		( pLabel : STRING, pActual : SCALAR VARIANT, pTarget : SCALAR VARIANT, pFormat : STRING, pHigherIsBetter : BOOLEAN, pNote : STRING, pTheme : STRING ) =>
 			VAR __scale = 1.15 * MAX ( COALESCE ( pActual, 0 ), COALESCE ( pTarget, 0 ) )
 			VAR __width = KR.Svg.Num ( 232 * MAX ( 0, DIVIDE ( pActual, __scale, 0 ) ) )
 			VAR __tick = KR.Svg.Num ( 14.5 + 232 * MAX ( 0, DIVIDE ( pTarget, __scale, 0 ) ) )

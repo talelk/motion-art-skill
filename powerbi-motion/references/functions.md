@@ -23,6 +23,8 @@ Set `dataCategory: ImageUrl` on every calling measure. The category belongs to t
 
 The theme is one text value: `card|ink|muted|line|accent|good|warning|bad|radius|duration ms|font|locale`. `design.cjs` writes it as [UI Theme]. Duration 0 gives static cards.
 
+Numeric inputs are typed `SCALAR VARIANT`, not `DOUBLE`, so that a blank is not cast to 0. Pass numbers, not formatted text.
+
 ## Limits
 
 Labels do not wrap. Keep them near 28 characters and notes near 38. Use a short number format for values above about 11 characters, or 9 in a ring card. Keep the same figures in a table, since an image cannot be filtered or read cell by cell.

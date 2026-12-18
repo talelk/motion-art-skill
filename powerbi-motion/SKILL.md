@@ -1,6 +1,6 @@
 ---
 name: powerbi-motion
-description: Build or repair editable Microsoft Power BI projects with high-quality animated SVG KPI cards, DAX, interactive Three.js and WebGL2 custom visuals, slicer-driven maps and native fallbacks. Use for Power BI motion demos, ChartCraft-style visual requests, converting a web prototype into a PBIP, packaging a PBIR/TMDL project, or diagnosing missing definition.pbir errors. Also use for Power BI design systems, Figma token mapping, branded theme JSON, light/dark mode, ChartCraft analysis, offline design previews, sourcing editable report templates, 3D models, images, icons and chart concepts for Power BI across industries.
+description: Build or repair editable Microsoft Power BI projects with high-quality animated SVG KPI cards, DAX, interactive Three.js and WebGL2 custom visuals, reusable DAX user-defined functions (UDF) for SVG cards, slicer-driven maps and native fallbacks. Use for Power BI motion demos, ChartCraft-style visual requests, converting a web prototype into a PBIP, packaging a PBIR/TMDL project, or diagnosing missing definition.pbir errors. Also use for Power BI design systems, Figma token mapping, branded theme JSON, light/dark mode, ChartCraft analysis, offline design previews, sourcing editable report templates, 3D models, images, icons and chart concepts for Power BI across industries.
 ---
 
 # Power BI Motion

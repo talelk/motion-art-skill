@@ -224,7 +224,7 @@ class Engine:
                 v = self.ev(a, env, row, flt)
                 if "STRING" in hints and v is not None and not isinstance(v, str):
                     raise TypeError(f"{n} {p} expects text, got {v!r}")
-                if "DOUBLE" in hints and isinstance(v, str):
+                if {"DOUBLE", "VARIANT"} & set(hints) and isinstance(v, str):
                     raise TypeError(f"{n} {p} expects a number, got {v!r}")
                 scope[p.upper()] = ("val", v)
             return self.ev(body, scope, {}, flt)
@@ -268,7 +268,7 @@ class Engine:
         simple = {"BLANK": lambda: None, "TRUE": lambda: True, "FALSE": lambda: False, "ISBLANK": lambda a: a is None,
                   "ABS": lambda a: None if a is None else abs(a), "COUNTROWS": lambda t: len(t) or None,
                   "MAX": lambda a, b: max(number(a), number(b)), "MIN": lambda a, b: min(number(a), number(b)),
-                  "FORMAT": fmt, "SUBSTITUTE": lambda t, a, b: (t or "").replace(a, b)}
+                  "CONTAINSSTRING": lambda t, x: x.casefold() in t.casefold(), "FORMAT": fmt, "SUBSTITUTE": lambda t, a, b: (t or "").replace(a, b)}
         if n not in simple:
             raise NameError(f"Function not simulated: {n}")
         return simple[n](*v)

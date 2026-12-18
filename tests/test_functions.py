@@ -120,6 +120,12 @@ class Sample(unittest.TestCase):
         day = {("Calendar", "Date"): {build.START}}
         self.assertEqual(root.tag, svg(self.engine.run("[Card missed connections]", day)).tag)
 
+    def test_readme_query(self):
+        checks = re.findall(r'"OK", (.+) \),?\n', (ROOT / "README.md").read_text())
+        self.assertEqual(len(checks), 7)
+        for dax in checks:
+            self.assertIs(self.engine.run(dax), True, dax)
+
     def test_empty_selection(self):
         for name in build.MEASURES:
             if name.startswith("Card "):
