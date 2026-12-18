@@ -1,0 +1,25 @@
+{
+  "dataRoles": [
+    { "name": "Flight", "displayName": "Vol et appareil", "kind": "Measure" }
+  ],
+  "dataViewMappings": [
+    {
+      "conditions": [{ "Flight": { "max": 1 } }],
+      "single": { "role": "Flight" }
+    }
+  ],
+  "privileges": [],
+  "supportsLandingPage": true,
+  "supportsKeyboardFocus": true,
+  "objects": {
+    "motion": {
+      "displayName": "Animation",
+      "properties": {
+        "auto": {
+          "displayName": "Rotation automatique",
+          "type": { "bool": true }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,6 @@
+**/.pbi/localSettings.json
+**/.pbi/cache.abf
+.claude/settings.local.json
+node_modules/
+__pycache__/
+/build/

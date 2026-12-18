@@ -1,0 +1,151 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Power BI Motion • Design lab</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f5f7;color:#17283a;font:15px/1.5 "Segoe UI",Arial,sans-serif}main{max-width:1360px;margin:auto;padding:30px 4% 50px}
+header,.row,.toolbar,.pairs{display:flex;align-items:center;gap:12px;justify-content:space-between;flex-wrap:wrap}
+header{padding:0 0 21px;border-bottom:1px solid #d8dee6}.mark{display:inline-flex;gap:4px;height:24px;align-items:end}.mark i{background:#16a08d;width:6px;height:50%;border-radius:2px}.mark i+i{height:78%}.mark i+i+i{height:100%;background:#163655}
+h1,h2,h3,p{margin:0}h1{font-size:clamp(29px,4vw,43px);line-height:1.12;letter-spacing:-1.6px;margin:28px 0 10px}h2{font-size:23px;letter-spacing:-.55px}h3{font-size:17px}p{color:#526377}button,select,input{font:inherit;color:inherit}button,select,.upload{border:1px solid #ccd4dd;background:white;padding:9px 15px;cursor:pointer;border-radius:8px;font-weight:600;font-size:14px}
+button:hover,.upload:hover{border-color:#096b62}button[aria-pressed=true],.cta{background:#163655;border-color:#163655;color:white}
+small,.tag{font-size:12px}.tag{font-weight:700;letter-spacing:1.4px;text-transform:uppercase}
+nav{display:flex;gap:5px;flex-wrap:wrap}.toolbar{margin:22px 0 12px}.top{display:grid;grid-template-columns:1fr 295px;gap:16px}
+aside,article{border:1px solid #dde2ea;background:white;border-radius:16px;padding:20px}label{font-size:13px;font-weight:600}
+#panel{min-width:0;background:var(--Canvas);color:var(--Ink);border:1px solid #a5b8cf66;padding:clamp(14px,2.3vw,32px);border-radius:17px;display:flex;flex-direction:column;gap:var(--gap)}
+#panel h2{font-family:var(--font);font-size:clamp(21px,2vw,30px)}#panel small,#panel .tag{color:var(--Muted)}#panel .row{gap:6px}
+#kpis,.pair{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--gap)}.pair{grid-template-columns:1.55fr 1fr;flex:1}.box{background:var(--Card);border-radius:var(--radius);padding:17px;min-width:0;display:flex;flex-direction:column;gap:5px;justify-content:space-between}
+.box strong{font-size:clamp(23px,2.3vw,34px);line-height:1.25;font-variant-numeric:tabular-nums;letter-spacing:-.9px}.box svg{display:block;width:100%;overflow:hidden}.box .tag{font-size:10px;letter-spacing:.95px}
+#view{margin:3px 0;color:#607186;font-size:13px}.colors{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:15px 0}.swatch{display:flex;gap:6px;align-items:center;cursor:pointer}.swatch span{font-size:12px}.swatch small{display:block;color:#637287;font:11px monospace}
+input[type=color]{border:0;background:transparent;width:32px;height:37px;padding:0;cursor:pointer}input[type=text]{width:100%;border:1px solid #ccd4dd;border-radius:6px;padding:6px 8px;margin-top:5px}
+input[type=range]{max-width:125px;accent-color:#0b8272}#contrast{padding:10px 0;color:#096455;font-size:13px;font-weight:600}#export{display:flex;gap:8px;flex-wrap:wrap;margin-top:15px}#export button{flex:auto}.upload{display:inline-block}#message{color:#963208}
+section{margin-top:35px}.steps,.cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px;margin-top:15px}
+article p{margin:7px 0 0;font-size:14px}article b{color:#02796b}a{color:#075c80;text-underline-offset:3px}
+#filters{margin:13px 0}.links{margin-top:14px;display:flex;gap:16px;flex-wrap:wrap}.cards article{border-radius:12px}.cards a{font-weight:bold;font-size:16px}footer{margin:25px 0;color:#53667b;font-size:13px}
+@media(max-width:960px){.top{grid-template-columns:1fr}.colors{grid-template-columns:repeat(5,1fr)}.steps,.cards{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:600px){.steps,.cards,.pair{grid-template-columns:1fr}#kpis{grid-template-columns:1fr 1fr}#kpis .box:last-child{grid-column:span 2}.colors{grid-template-columns:1fr 1fr}.box{padding:12px}main{padding-top:15px}button,select,.upload{padding:8px 11px}.tag{font-size:10px}}
+</style>
+<main>
+<header><div class="row"><span class="mark"><i></i><i></i><i></i></span><b>Power BI Motion</b><span class="tag">Design lab</span></div><nav><a href="#apply">Set up Power BI</a> &nbsp; <a href="#sources">Asset library</a></nav></header>
+<h1>One brand, two modes.</h1>
+<p>Try a layout, edit the colors and export a Power BI theme with matching DAX. Your changes stay in this browser tab.</p>
+<div class="toolbar"><select id="preset" aria-label="Design concept"></select><nav><button id="Light">Light</button><button id="Dark">Dark</button><button id="play">Replay motion</button></nav></div>
+<div class="top">
+<div id="panel">
+<div class="row"><div><div id="eyebrow" class="tag"></div><h2 id="heading"></h2></div><small>Illustrative data</small></div>
+<div id="kpis"></div>
+<div class="pair"><div class="box" id="hero"></div><div class="box" id="summary"></div></div>
+<div class="row"><small id="grid"></small><small>Component preview</small></div>
+</div>
+<aside>
+<div class="row"><h3>Brand settings</h3><button id="reset">Reset</button></div>
+<label>Name<input id="brand" type="text" maxlength="64"></label>
+<div class="colors" id="colors"></div>
+<div class="row"><label for="radius">Corners</label><input type="range" min="0" max="32" id="radius"><small id="rlabel"></small></div>
+<div class="row"><label for="speed">Motion</label><input type="range" min="0" max="2000" step="50" id="speed"><small id="slabel"></small></div>
+<div id="contrast" role="status"></div>
+<small>Text contrast is checked against the card background in both modes.</small>
+</aside>
+</div>
+<div id="export"><button class="cta" id="getTheme">Export theme</button><button id="getDax">DAX measures</button><button id="getSvg">Illustration.svg</button><button id="getGrid">Grid.json</button><button id="getTokens">Tokens.json</button><label class="upload">Load tokens<input type="file" accept=".json" id="load" hidden></label></div>
+<div id="message" role="status"></div>
+<div id="view">This is a browser preview. The native theme sets report defaults. The DAX file adds mode-aware colors and a progress card. Layout and sample artwork are separate exports.</div>
+<section id="apply"><h2>From a design to a report</h2><div class="steps">
+<article><b>01 &nbsp; / &nbsp; Native defaults</b><p>Export the selected theme. In Power BI Desktop, open View → Themes → Browse for themes. Test on a copy. Existing local formatting can win over the theme.</p></article>
+<article><b>02 &nbsp; / &nbsp; Runtime colors</b><p>Open the DAX file in a text editor. Create the Design table, then each measure separately. Add a single-select Mode slicer. Bind the UI measures to supported color properties through conditional formatting.</p></article>
+<article><b>03 &nbsp; / &nbsp; SVG and geometry</b><p>Define [Completion] as a fraction. Mark [UI Progress] as Image URL. Bind the image, change a filter and verify its final state. Use Grid.json to align visual positions. The illustration uses fixed sample values.</p></article>
+</div><div class="links"><a href="https://learn.microsoft.com/en-us/power-bi/create-reports/report-themes-create-custom">Microsoft theme reference ↗</a><a href="https://chartcraft.io/blog/aurum-jet-free-power-bi-report">Aurum Jet walkthrough ↗</a><a href="https://chartcraft.io/docs/mcp">ChartCraft agent workflow ↗</a></div></section>
+<section id="sources"><h2>Asset library <span id="count" class="tag"></span></h2><p>Use these sources to find a starting point. Verify the specific license, attribution and client redistribution rights before reuse.</p>
+<nav id="filters"></nav><div class="cards" id="catalog"></div></section>
+<footer>Independent design examples • Fictional figures • No remote assets loaded. Source links open external websites.</footer>
+</main>
+<script>
+/*EXTRACT*/
+const brands=/*BRANDS*/, catalog=/*CATALOG*/;
+const $=id=>document.getElementById(id);
+const cases=[
+ ['Flight operations','Casablanca to New York',['Booked','288','of 302 seats'],['Load factor','95.4%','14 seats available'],['Flight time','8h 05','Scheduled duration'],'Flight progress','Scheduled route · CMN to JFK','Seats by cabin',['Business','Economy'],[92.3,95.7],'24 / 26 business seats · 264 / 276 economy seats'],
+ ['Retail banking','Branch performance',['Deposits','92.4m','MAD · this quarter'],['Target','100m','MAD · this quarter'],['Gap','7.6m','MAD remaining'],'Quarterly deposits','Cumulative · MAD millions','Share of deposits',['North','South','Central','West'],[38,30,19,13],'The top two regions account for 68% of deposits.'],
+ ['Network operations','Service restoration',['Affected sites','128','Across four areas'],['Restored','112','87.5% of affected sites'],['Open','16','Sites awaiting repair'],'Recovery by cell','One square per affected site','Open sites by area',['West','North','East','South'],[7,5,3,1],'West and North account for 12 of 16 remaining sites.']
+];
+let index=0,t=structuredClone(brands[0]),mode='Light',svg='',lastWarnings=[];
+const prefersStatic=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const svgRoot=(w,h,c,body)=>'<svg xmlns="http://www.w3.org/2000/svg" overflow="hidden" viewBox="0 0 '+w+' '+h+'" font-family="Segoe UI,Arial,sans-serif"><rect width="'+w+'" height="'+h+'" fill="'+c.Card+'"/>'+body+'</svg>';
+function illustration(c,d){
+ if(index===0){
+   const positions=Array.from({length:21},(_,i)=>{const p=i*.032;return (30+360*p).toFixed(2)+' '+(145-400*p*(1-p)).toFixed(2)});
+   const move=d?'<animateTransform attributeName="transform" type="translate" dur="'+d+'ms" values="'+positions.join(';')+'" fill="freeze"/>':'';
+   return svgRoot(420,192,c,'<g stroke="'+c.Line+'" fill="none">'+Array.from({length:4},(_,i)=>'<ellipse cx="210" cy="280" rx="'+(92+i*90)+'" ry="265"/>').join('')+'<path d="M0 110Q210 44 420 110 M0 150Q210 95 420 150 M0 70Q210 0 420 70"/></g><path d="M30 145Q210 -55 390 145" stroke="'+c.Muted+'" stroke-dasharray="3 5" stroke-width="1.8" fill="none"/><path d="M30 145Q145.2 17 260.4 52.84" fill="none" stroke="'+c.Accent+'" stroke-width="3" pathLength="100" stroke-dasharray="100">'+(d?'<animate attributeName="stroke-dashoffset" values="100;0" dur="'+d+'ms" fill="freeze"/>':'')+'</path><g transform="translate(260.4 52.84)">'+move+'<g transform="rotate(17.3)"><circle r="19" fill="'+c.Accent+'"/><path fill="'+c.Card+'" d="M14 0Q13 -2 10 -2L3 -2 -4 -13 -6 -13 -3 -2 -10 -1 -13 -5 -14 -5 -13 0 -14 5 -13 5 -10 1 -3 2 -6 13 -4 13 3 2 10 2Q13 2 14 0"/></g></g><g fill="'+c.Ink+'" font-size="15" font-weight="bold"><circle cx="30" cy="145" r="5"/><circle cx="390" cy="145" r="5"/><text x="10" y="177">CMN</text><text x="376" y="177">JFK</text><text x="210" y="130" text-anchor="middle" font-size="30">64%</text></g>');
+ }
+ if(index===1){
+   const vals=[5,12,17,32,39,44,49,62,65,70,83,92.4];
+   const points=vals.map((v,i)=>(24+i*33)+' '+(157-v*1.25)).join(' ');
+   return svgRoot(420,192,c,'<path d="M24 32H392M24 94.5H392M24 157H392" stroke="'+c.Line+'"/><path d="M24 32H392" stroke="'+c.Muted+'" stroke-dasharray="5 4"/><path d="M24 157 L'+points+' L387 157Z" fill="'+c.Accent+'" opacity=".09"/><polyline points="'+points+'" fill="none" stroke="'+c.Accent+'" stroke-width="3" stroke-linejoin="round" pathLength="100" stroke-dasharray="100">'+(d?'<animate attributeName="stroke-dashoffset" from="100" to="0" dur="'+d+'ms" fill="freeze"/>':'')+'</polyline><circle cx="387" cy="41.5" r="5" fill="'+c.Accent+'"/><g fill="'+c.Muted+'" font-size="14"><text x="24" y="21">Target 100</text><text x="24" y="180">W1</text><text x="367" y="180">W12</text></g>');
+ }
+ return svgRoot(420,192,c,Array.from({length:128},(_,i)=>'<rect x="'+(5+i%16*26)+'" y="'+(3+Math.floor(i/16)*20)+'" width="21" height="15" rx="3" fill="'+(i<112?c.Secondary:c.Warning)+'">'+(d?'<animate attributeName="opacity" values="0.12;1" begin="'+Math.round(i*d/160)+'ms" dur="'+Math.round(d/5)+'ms" fill="freeze"/>':'')+'</rect>').join('')+'<text font-size="14" fill="'+c.Muted+'" x="5" y="186">112 restored</text><text x="411" y="186" text-anchor="end" font-size="14" fill="'+c.Warning+'">16 open</text>');
+}
+function render(){
+ lastWarnings=validate(t);
+ const a=cases[index],c=t[mode],d=prefersStatic?0:t.duration;
+ roles.forEach(r=>$('panel').style.setProperty('--'+r,c[r]));
+ $('panel').style.setProperty('--radius',t.grid.radius+'px');$('panel').style.setProperty('--gap',t.grid.gap+'px');$('panel').style.setProperty('--font',t.font+',Arial');
+ $('eyebrow').textContent=t.name+' / '+a[0];$('heading').textContent=a[1];
+ $('kpis').innerHTML=a.slice(2,5).map(([label,value,context])=>'<div class="box"><span class="tag">'+label+'</span><strong>'+value+'</strong><small>'+context+'</small></div>').join('');
+ svg=illustration(c,d);
+ $('hero').innerHTML='<b>'+a[5]+'</b>'+svg+'<small>'+a[6]+'</small>';
+ const max=index===2?8:100;
+ $('summary').innerHTML='<b>'+a[7]+'</b>'+a[8].map((name,j)=>{
+ const v=a[9][j],w=v/max*100;
+ return '<div><div class="row"><small>'+name+'</small><b>'+v+(index===2?'':'%')+'</b></div><svg viewBox="0 0 100 5"><rect width="100" height="5" rx="2" fill="'+c.Line+'"/><rect width="'+w+'" height="5" rx="2" fill="'+(j===0?c.Accent:c.Secondary)+'">'+(d?'<animate attributeName="width" from="0" to="'+w+'" dur="'+d+'ms" fill="freeze"/>':'')+'</rect></svg></div>'}).join('')+'<small>'+a[10]+'</small>';
+ $('grid').textContent=t.grid.columns+' columns · '+t.grid.margin+' px margin · '+t.grid.gap+' px gap';
+ $('contrast').textContent=lastWarnings.join(' ')||'✓ All text roles meet 4.5:1 on cards';
+ $('contrast').style.color=lastWarnings.length?'#a63713':'#096455';
+ $('rlabel').textContent=t.grid.radius+' px';$('slabel').textContent=t.duration+' ms';
+ modes.forEach(m=>$(m).setAttribute('aria-pressed',String(m===mode)));
+ $('getTheme').textContent='Export '+mode.toLowerCase()+' theme';
+ $('message').textContent=prefersStatic?'Reduced motion is enabled. Set Motion to 0 for static DAX.':'';
+}
+function controls(){
+ $('brand').value=t.name;$('radius').value=t.grid.radius;$('speed').value=t.duration;
+ $('colors').replaceChildren();
+ for(const role of roles){
+  let label=document.createElement('label');label.className='swatch';
+  label.innerHTML='<input aria-label="'+role+'" type="color" value="'+t[mode][role]+'"><span>'+role+'<small>'+t[mode][role]+'</small></span>';
+  label.querySelector('input').oninput=e=>{t[mode][role]=e.target.value.toUpperCase();label.querySelector('small').textContent=t[mode][role];render()};
+  $('colors').append(label);
+ }
+ render();
+}
+brands.forEach((x,i)=>$('preset').add(new Option(x.name+' / '+cases[i][0],i)));
+const drafts=structuredClone(brands);
+$('preset').onchange=()=>{drafts[index]=t;index=Number($('preset').value);t=drafts[index];controls()};
+$('reset').onclick=()=>{t=structuredClone(brands[index]);controls()};
+$('brand').oninput=e=>{t.name=e.target.value.trim()||brands[index].name;render()};
+$('radius').oninput=e=>{t.grid.radius=Number(e.target.value);render()};
+$('speed').oninput=e=>{t.duration=Number(e.target.value);render()};
+modes.forEach(m=>$(m).onclick=()=>{mode=m;controls()});
+$('play').onclick=render;
+function save(suffix,data,mime='application/json'){
+ if(lastWarnings.length&&suffix!=='tokens.json'){$('message').textContent='Resolve the contrast warnings first. You can still export your tokens.';return}
+ const url=URL.createObjectURL(new Blob([typeof data==='string'?data:JSON.stringify(data,null,2)],{type:mime}));
+ const link=document.createElement('a');link.href=url;link.download=(t.name.replace(/[^a-z0-9]+/gi,'_')||'Design')+'_'+suffix;document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),5000);
+}
+$('getTheme').onclick=()=>save(mode+'.theme.json',theme(t,mode));
+$('getDax').onclick=()=>save('UI.dax',dax(t,mode),'text/plain');
+$('getSvg').onclick=()=>save(mode+'.svg',svg,'image/svg+xml');
+$('getGrid').onclick=()=>save('grid.json',layout(t));
+$('getTokens').onclick=()=>save('tokens.json',t);
+$('load').onchange=async e=>{
+ const file=e.target.files[0];if(!file)return;
+ try{if(file.size>50000)throw Error('Use one exported token profile.');const next=JSON.parse(await file.text());validate(next);t=next;controls()}catch(err){$('message').textContent='Cannot load profile. '+err.message}finally{e.target.value=''}
+};
+function library(group){
+ $('catalog').replaceChildren();
+ for(const [category,title,desc,url] of catalog){
+  if(group!=='All'&&group!==category)continue;
+  const el=document.createElement('article'),a=document.createElement('a'),p=document.createElement('p'),small=document.createElement('div');
+  small.className='tag';small.textContent=category;a.href=url;a.target='_blank';a.rel='noopener noreferrer';a.textContent=title+' ↗';p.textContent=desc;el.append(small,a,p);$('catalog').append(el);
+ }
+ $('count').textContent=$('catalog').children.length+' sources';
+ for(const b of $('filters').children)b.setAttribute('aria-pressed',String(b.textContent===group));
+}
+for(const group of ['All',...new Set(catalog.map(a=>a[0]))]){const b=document.createElement('button');b.textContent=group;b.onclick=()=>library(group);$('filters').append(b)}
+controls();library('All');
+</script></html>

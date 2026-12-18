@@ -1,0 +1,14 @@
+interface:
+  display_name: Power BI Motion
+  short_description: Design Power BI themes, SVG cards, 3D and editable reports
+  default_prompt: Use $powerbi-motion to create a branded Power BI design system with
+    light and dark themes, editable SVG measures, sourced imagery and an offline preview.
+  icon_small: assets/icon.svg
+  icon_large: assets/icon.svg
+policy:
+  products:
+  - chatgpt
+  - codex
+  - api
+  - atlas
+  allow_implicit_invocation: true

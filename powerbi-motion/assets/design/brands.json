@@ -1,0 +1,20 @@
+[
+  {
+    "name": "Atlas Operations",
+    "font": "Segoe UI", "grid": {"width":1440,"height":900,"columns":12,"margin":36,"gap":12,"radius":16}, "duration":900,
+    "Light":{"Canvas":"#EEF2F6","Card":"#FFFFFF","Ink":"#102B44","Muted":"#53667B","Line":"#D9E3EC","Accent":"#BF1239","Secondary":"#166785","Good":"#00776C","Warning":"#95510A","Bad":"#B1201F"},
+    "Dark":{"Canvas":"#061421","Card":"#10283C","Ink":"#F6FAFC","Muted":"#B6CBDD","Line":"#2E495C","Accent":"#FF899F","Secondary":"#8DCAFF","Good":"#58D9BE","Warning":"#FFBB62","Bad":"#FF9A87"}
+  },
+  {
+    "name":"Cedar Finance",
+    "font":"Georgia","grid":{"width":1440,"height":900,"columns":12,"margin":48,"gap":16,"radius":5},"duration":650,
+    "Light":{"Canvas":"#F3F1EB","Card":"#FFFDF9","Ink":"#153E39","Muted":"#54635A","Line":"#DFDFD4","Accent":"#006654","Secondary":"#8F571F","Good":"#167047","Warning":"#8F5614","Bad":"#AC3535"},
+    "Dark":{"Canvas":"#0E1B19","Card":"#162D29","Ink":"#FAF5E9","Muted":"#BACBC3","Line":"#36524A","Accent":"#F4C46C","Secondary":"#7CCEBA","Good":"#85E1A5","Warning":"#FFBE83","Bad":"#FF9E96"}
+  },
+  {
+    "name":"Relay Network",
+    "font":"Arial","grid":{"width":1440,"height":900,"columns":12,"margin":28,"gap":8,"radius":8},"duration":500,
+    "Light":{"Canvas":"#F1F1F9","Card":"#FFFFFF","Ink":"#181E40","Muted":"#545F79","Line":"#DFE1F2","Accent":"#5636BF","Secondary":"#00688F","Good":"#007454","Warning":"#90530B","Bad":"#BB2049"},
+    "Dark":{"Canvas":"#0B0D1B","Card":"#171A31","Ink":"#F3F3FF","Muted":"#C2C5E0","Line":"#383D5C","Accent":"#B8A3FF","Secondary":"#6AD8FF","Good":"#63DCC6","Warning":"#FFD174","Bad":"#FF91B8"}
+  }
+]

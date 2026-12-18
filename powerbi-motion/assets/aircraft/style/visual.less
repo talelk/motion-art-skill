@@ -1,0 +1,99 @@
+.ram3d {
+  background: radial-gradient(
+    ellipse at 54% 48%,
+    #254d6c 0,
+    #122c45 53%,
+    #08182c 100%
+  );
+  position: relative;
+  overflow: hidden;
+  width: 100%;
+  height: 100%;
+  font-family: "Segoe UI", Arial;
+  color: white;
+  border-radius: 16px;
+  user-select: none;
+  container-type: inline-size;
+}
+.ram3d .dots {
+  position: absolute;
+  inset: 0;
+  background-image: radial-gradient(#a7ceef30 0.7px, transparent 0.9px);
+  background-size: 18px 18px;
+}
+.ram3d canvas {
+  width: 100%;
+  height: 100%;
+  position: relative;
+  touch-action: none;
+  cursor: grab;
+  filter: drop-shadow(0 32px 14px #030e1b80);
+}
+.ram3d canvas:active {
+  cursor: grabbing;
+}
+.ram3d .toprow,
+.ram3d .base {
+  display: flex;
+  position: absolute;
+  align-items: center;
+  left: 4%;
+  right: 4%;
+  justify-content: space-between;
+}
+.ram3d .toprow {
+  top: 5%;
+  pointer-events: none;
+}
+.ram3d .base {
+  bottom: 5%;
+  gap: 5px;
+}
+.ram3d .toprow div {
+  font-size: 2.9cqw;
+  font-weight: 600;
+  letter-spacing: -0.03em;
+}
+.ram3d small {
+  display: block;
+  color: #a8cedf;
+  letter-spacing: 0.2em;
+  font-size: 1.42cqw;
+  font-weight: 600;
+  margin-bottom: 0.3em;
+}
+.ram3d .controls {
+  display: flex;
+  gap: 4px;
+}
+.ram3d button {
+  background: #143349;
+  border: 1px solid #658595;
+  border-radius: 6px;
+  padding: 0.46em 0.7em;
+  font: 600 1.55cqw "Segoe UI";
+  color: white;
+  cursor: pointer;
+}
+.ram3d button:hover,
+.ram3d button.on {
+  background: #d6fff4;
+  color: #0b2a3e;
+}
+.ram3d .base span {
+  font-size: 1.6cqw;
+  color: #bed5e3;
+}
+.ram3d .orbit {
+  width: 84%;
+  height: 38%;
+  border-radius: 50%;
+  border: 1px solid #a3cfd344;
+  position: absolute;
+  left: 8%;
+  top: 34%;
+  box-shadow:
+    0 0 0 2.8cqw #71a3b911,
+    0 0 0 6cqw #80b6df08;
+  transform: rotate(-9deg);
+}
