@@ -60,6 +60,7 @@ Text is Segoe UI, as in the native visuals. Lucide icons are under ISC; keep the
 - Let the product draw the data. In the Warda concept a hundred spaghetti strands are the flow chart, one for each percent of the tonnage, and each pasta shape is drawn at the size of its sales.
 - Give one mark one fixed unit and say it on the page. In the SMART report a box is one million dinars and a keyboard has exactly one hundred keys. When objects of different shapes carry a value by their size, bring them to the same drawn area first, or the comparison is false.
 - Let the drawing say the sign too. In the Magasin Général report a loss prints extra red bars after the hundredth dinar, and a debt tilts a scale. Keep the default choice of a scenario on a value that changes something: a first option of zero shows an empty answer.
+- Place an animated `<use>` with a translated group around it, never with `x` and `y`: a scale then starts from the wrong origin and the object flies across the page. Only a film or a frame taken during the entrance shows it.
 - Repeat a shape with `<use>` and `<defs>`. A hundred keys drawn in full pass the 32,767 character ceiling.
 - With published figures, keep one scope, name the document of each figure, and mark the ones computed by difference. Check off-balance commitments before stating a customer delay: discounted bills can double it.
 - Never name a measure like a column of the same table. Power BI refuses it and a preview does not show it.

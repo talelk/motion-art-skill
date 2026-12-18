@@ -88,6 +88,7 @@ class Panels(unittest.TestCase):
                     self.assertLessEqual(set(re.findall(r"var\(--([\w-]+)\)", text)), {*TOKENS})
                     for e in root.iter():  # a CSS transform animation would replace the attribute
                         self.assertFalse({"rise", "wide", "pop", "up", "ping", "print", "scan"} & set((e.get("class") or "").split()) and e.get("transform"), e.attrib)
+                        self.assertFalse(e.tag == NS + "use" and e.get("class") and (e.get("x") or e.get("y")), "an animated <use> placed by x and y flies in from afar")
                         for side in ("width", "height"):
                             self.assertGreaterEqual(float(e.get(side, 0)), 0)
 
