@@ -18,6 +18,7 @@ function validate(t){
   }
   if(t.grid.width-2*t.grid.margin-(t.grid.columns-1)*t.grid.gap<=0)throw Error('Grid has no space left.');
   if(!Number.isInteger(t.duration)||t.duration<0||t.duration>2000)throw Error('Use 0–2000 ms.');
+  if(t.locale!==undefined&&!/^[a-z]{2}-[A-Z]{2}$/.test(t.locale))throw Error('Use a locale such as fr-FR.');
   const warnings=[];
   for(const m of modes){
     const c=t[m];
@@ -48,26 +49,18 @@ function dax(t,initialMode='Light'){
     '// Create each formula below as a separate measure. Rename Design if needed.',
     'UI Mode = SELECTEDVALUE ( \'Design\'[Mode], "'+initialMode+'" )',
     ...roles.map(k=>'UI '+k+' = IF ( [UI Mode] = "Dark", "'+t.Dark[k]+'", "'+t.Light[k]+'" )'),
+    '// Theme string read by the KR functions. Order: card|ink|muted|line|accent|good|warning|bad|radius|duration ms|font|locale',
+    'UI Theme = '+['Card','Ink','Muted','Line','Accent','Good','Warning','Bad'].map(k=>'[UI '+k+']').join(' & "|" & ')+' & "|'+[t.grid.radius,t.duration,t.font,t.locale||'en-US'].join('|')+'"',
+    '// Apply KR-functions.tmdl in TMDL view first (model compatibility level 1702 or higher).',
     '// Supply [Completion] as a fraction. To test first, use Completion = 0.865',
     '// Set the following measure to Image URL. Bind it to an image visual.',
-    'UI Progress =\n'+[
-      'VAR __n = [Completion]',
-      'VAR __p = MAX ( 0, MIN ( 1, COALESCE ( __n, 0 ) ) )',
-      'VAR __value = IF ( ISBLANK ( __n ), "—", FORMAT ( __n, "0.0%", "en-US" ) )',
-      'VAR __w = FORMAT ( __p * 304, "0.00", "en-US" )',
-      'VAR __svg =',
-      '    "<svg xmlns=\'http://www.w3.org/2000/svg\' viewBox=\'0 0 344 124\' width=\'344\' height=\'124\' font-family=\'Segoe UI,Arial,sans-serif\'>" &',
-      '    "<rect width=\'344\' height=\'124\' rx=\''+t.grid.radius+'\' fill=\'" & [UI Card] & "\'/>" &',
-      '    "<text x=\'20\' y=\'29\' font-size=\'15\' font-weight=\'bold\' fill=\'" & [UI Muted] & "\'>PROGRESS</text>" &',
-      '    "<text x=\'18\' y=\'78\' font-size=\'36\' font-weight=\'bold\' fill=\'" & [UI Ink] & "\'>" & __value & "</text>" &',
-      '    "<rect x=\'20\' y=\'98\' width=\'304\' height=\'8\' rx=\'4\' fill=\'" & [UI Line] & "\'/>" &',
-      '    "<rect x=\'20\' y=\'98\' width=\'" & __w & "\' height=\'8\' rx=\'4\' fill=\'" & [UI Accent] & "\'>" &',
-      ...(t.duration?['    "<animate attributeName=\'width\' from=\'0\' to=\'" & __w & "\' dur=\''+t.duration+'ms\' fill=\'freeze\'/>" &']:[]),
-      '    "</rect></svg>"',
-      'RETURN "data:image/svg+xml;utf8," & SUBSTITUTE ( SUBSTITUTE ( __svg, "%", "%25" ), "#", "%23" )'
-    ].join('\n')
+    'UI Progress = KR.Progress ( "Progress", [Completion], "bar", "Current selection", [UI Theme] )'
   ];
   return lines.join('\n\n')+'\n';
+}
+// Wrap the functions.tmdl project file as a script for the TMDL view in Power BI Desktop.
+function applyScript(tmdl){
+  return 'createOrReplace\n\n'+tmdl.split('\n').map(l=>l?'\t'+l:l).join('\n');
 }
 function layout(t){
   validate(t);
@@ -79,7 +72,7 @@ function layout(t){
   })};
 }
 if(typeof module!=='undefined' && module.exports && typeof process!=='undefined' && process.versions?.node){
-  module.exports={validate,theme,dax,layout};
+  module.exports={validate,theme,dax,layout,applyScript};
   if(require.main===module){
     const fs=require('node:fs'),p=require('node:path');
     const [src,dest,index='0']=process.argv.slice(2);
@@ -87,7 +80,8 @@ if(typeof module!=='undefined' && module.exports && typeof process!=='undefined'
     const input=JSON.parse(fs.readFileSync(src,'utf8')),t=Array.isArray(input)?input[Number(index)]:input;
     const warnings=validate(t);
     if(warnings.length)throw Error(warnings.join('\n'));
-    const outputs={'tokens.json':t,'grid.json':layout(t),'UI.dax':dax(t)};
+    const tmdl=fs.readFileSync(p.join(__dirname,'../assets/dax/functions.tmdl'),'utf8');
+    const outputs={'functions.tmdl':tmdl,'KR-functions.tmdl':applyScript(tmdl),'tokens.json':t,'grid.json':layout(t),'UI.dax':dax(t)};
     for(const m of modes)outputs[m+'.theme.json']=theme(t,m);
     fs.mkdirSync(dest);
     for(const [name,data] of Object.entries(outputs))fs.writeFileSync(p.join(dest,name),typeof data==='string'?data:JSON.stringify(data,null,2)+'\n',{flag:'wx'});

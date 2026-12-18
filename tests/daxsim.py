@@ -1,0 +1,274 @@
+"""Tiny DAX evaluator covering only what the KR library and the sample use.
+
+It is a simulation for catching logic, syntax and SVG mistakes offline. It is not the Power BI engine.
+"""
+import datetime as dt
+import math
+import re
+
+TOKEN = re.compile(r"""\s+|//[^\n]*|(?P<str>"(?:[^"]|"")*")|(?P<num>\d+(?:\.\d+)?)|(?P<col>(?:'[^']+'|[A-Za-z_]\w*)\[[^\]]+\])
+ |(?P<meas>\[[^\]]+\])|(?P<tab>'[^']+')|(?P<id>[A-Za-z_][\w.]*)|(?P<op>&&|\|\||<=|>=|<>|=>|[-+*/&<>=(),:])""", re.X)
+PREC = {"||": 1, "&&": 2, "=": 4, "<": 4, ">": 4, "<=": 4, ">=": 4, "<>": 4, "&": 5, "+": 6, "-": 6, "*": 7, "/": 7}
+REFS = {"COLUMNREF", "ANYREF", "MEASUREREF", "TABLEREF"}
+
+
+def lex(text):
+    out, i = [], 0
+    while i < len(text):
+        m = TOKEN.match(text, i)
+        if not m:
+            raise SyntaxError(f"Unexpected text: {text[i:i + 40]!r}")
+        if m.lastgroup:
+            out.append((m.lastgroup, m[0]))
+        i = m.end()
+    return out + [("end", "")]
+
+
+class Parser:
+    def __init__(self, text):
+        self.t, self.i = lex(text), 0
+
+    def peek(self):
+        return self.t[self.i]
+
+    def take(self, value=None):
+        tok = self.t[self.i]
+        if value and tok[1].upper() != value:
+            raise SyntaxError(f"Expected {value}, got {tok} near {self.t[max(0, self.i - 6):self.i + 3]}")
+        self.i += 1
+        return tok
+
+    def whole(self):
+        e = self.expr()
+        if self.peek()[0] != "end":
+            raise SyntaxError(f"Trailing {self.peek()}")
+        return e
+
+    def expr(self):
+        if self.peek()[1].upper() != "VAR":
+            return self.binary(0)
+        vs = []
+        while self.peek()[1].upper() == "VAR":
+            self.take()
+            name = self.take()[1]
+            self.take("=")
+            vs.append((name, self.binary(0)))
+        self.take("RETURN")
+        return ("let", vs, self.expr())
+
+    def binary(self, floor):
+        if self.peek()[1].upper() == "NOT":
+            self.take()
+            left = ("not", self.binary(3))
+        else:
+            left = self.unary()
+        while self.peek()[0] == "op" and PREC.get(self.peek()[1], 0) > floor:
+            op = self.take()[1]
+            left = ("bin", op, left, self.binary(PREC[op]))
+        return left
+
+    def unary(self):
+        kind, v = self.take()
+        if v == "-":
+            return ("neg", self.unary())
+        if v == "(":
+            e = self.expr()
+            self.take(")")
+            return e
+        if kind == "str":
+            return ("lit", v[1:-1].replace('""', '"'))
+        if kind == "num":
+            return ("lit", float(v) if "." in v else int(v))
+        if kind == "col":
+            table, col = v[:-1].split("[")
+            return ("col", table.strip("'"), col)
+        if kind == "meas":
+            return ("meas", v[1:-1])
+        if kind == "id" and self.peek()[1] == "(":
+            self.take()
+            args = []
+            while self.peek()[1] != ")":
+                args.append(self.expr())
+                if self.peek()[1] != ")":
+                    self.take(",")
+            self.take(")")
+            return ("call", v, args)
+        if kind == "id":
+            return ("name", v)
+        raise SyntaxError(f"Unexpected {kind} {v!r}")
+
+
+def parse_functions(tmdl):
+    out = {}
+    for chunk in re.split(r"(?m)^function\s+", re.sub(r"(?m)^///.*\n", "", tmdl))[1:]:
+        name, body = re.match(r"'?([\w.]+)'?\s*=\s*(.*)", chunk, re.S).groups()
+        p = Parser(body)
+        p.take("(")
+        params = []
+        while p.peek()[1] != ")":
+            pname = p.take()[1]
+            p.take(":")
+            hints = []
+            while p.peek()[1] not in (",", ")"):
+                hints.append(p.take()[1].upper())
+            params.append((pname, hints))
+            if p.peek()[1] == ",":
+                p.take()
+        p.take(")")
+        p.take("=>")
+        out[name.upper()] = (params, p.whole())
+    return out
+
+
+def number(v):
+    if v is None:
+        return 0
+    if isinstance(v, dt.date):
+        return (v - dt.date(1899, 12, 30)).days
+    return v
+
+
+def fmt(v, pattern, locale="en-US"):
+    if v is None:
+        return ""
+    v = number(v)
+    parts = pattern.split(";")
+    if len(parts) > 1:
+        pattern = parts[0] if v > 0 else parts[1] if v < 0 else parts[-1]
+        v = abs(v)
+    m = re.search(r"#,0|0(\.0+)?", pattern)
+    scale = 100 if "%" in pattern else 1
+    places = len(m[1]) - 1 if m[1] else 0
+    n = v * scale
+    r = math.floor(abs(n) * 10 ** places + 0.5 + 1e-9) / 10 ** places
+    text = f"{r:,.{places}f}" if m[0] == "#,0" else f"{r:.{places}f}"
+    if locale.startswith("fr"):
+        text = text.replace(",", "\u202f").replace(".", ",")
+    return ("-" if n < 0 and r else "") + pattern[:m.start()] + text + pattern[m.end():]
+
+
+class Engine:
+    """facts: rows with every related dimension column already present under its own (table, column) key."""
+
+    def __init__(self, functions, measures=None, facts=()):
+        self.fn, self.facts = functions, list(facts)
+        self.measures = {k: Parser(v).whole() for k, v in (measures or {}).items()}
+
+    def run(self, dax, filters=None):
+        return self.ev(Parser(dax).whole(), {}, {}, filters or {})
+
+    def ev(self, e, env, row, flt):
+        k = e[0]
+        if k == "lit":
+            return e[1]
+        if k == "let":
+            env = dict(env)
+            for n, x in e[1]:
+                env[n.upper()] = ("val", self.ev(x, env, row, flt))
+            return self.ev(e[2], env, row, flt)
+        if k == "name":
+            kind, *v = env[e[1].upper()]
+            return v[0] if kind == "val" else self.ev(v[0], v[1], row, flt)
+        if k == "col":
+            return row[e[1:]]
+        if k == "meas":
+            if e[1].startswith("@"):
+                return row[e[1]]
+            return self.ev(self.measures[e[1]], {}, {}, self.transition(row, flt))
+        if k == "neg":
+            return -number(self.ev(e[1], env, row, flt))
+        if k == "not":
+            return not self.ev(e[1], env, row, flt)
+        if k == "bin":
+            return self.binary(e, env, row, flt)
+        return self.call(e[1].upper(), e[2], env, row, flt)
+
+    def transition(self, row, flt):
+        return {**flt, **{c: {v} for c, v in row.items() if isinstance(c, tuple)}}
+
+    def binary(self, e, env, row, flt):
+        op, a = e[1], self.ev(e[2], env, row, flt)
+        if op == "&&":
+            return bool(a) and bool(self.ev(e[3], env, row, flt))
+        if op == "||":
+            return bool(a) or bool(self.ev(e[3], env, row, flt))
+        b = self.ev(e[3], env, row, flt)
+        if op == "&":
+            return "".join("" if x is None else str(x) for x in (a, b))
+        if op in "+-" and a is None and b is None or op in "*/" and (a is None or b is None):
+            return None
+        if isinstance(a, str) or isinstance(b, str):
+            if op not in ("=", "<>") or not all(x is None or isinstance(x, str) for x in (a, b)):
+                raise TypeError(f"Text and number mixed in {op}: {a!r} {b!r}")
+            return (a or "").casefold() == (b or "").casefold() if op == "=" else (a or "").casefold() != (b or "").casefold()
+        a, b = number(a), number(b)
+        return {"+": lambda: a + b, "-": lambda: a - b, "*": lambda: a * b, "/": lambda: a / b, "=": lambda: a == b,
+                "<>": lambda: a != b, "<": lambda: a < b, ">": lambda: a > b, "<=": lambda: a <= b, ">=": lambda: a >= b}[op]()
+
+    def column(self, e, env):
+        while e[0] == "name":
+            _, e, env = env[e[1].upper()]
+        return e[1:]
+
+    def call(self, n, args, env, row, flt):
+        ev = lambda i, r=row, f=flt: self.ev(args[i], env, r, f)
+        if n in self.fn:
+            params, body = self.fn[n]
+            if len(params) != len(args):
+                raise TypeError(f"{n} takes {len(params)} arguments, got {len(args)}")
+            scope = {}
+            for (p, hints), a in zip(params, args):
+                if "EXPR" in hints or REFS & set(hints):
+                    scope[p.upper()] = ("expr", a, env)
+                    continue
+                v = self.ev(a, env, row, flt)
+                if "STRING" in hints and v is not None and not isinstance(v, str):
+                    raise TypeError(f"{n} {p} expects text, got {v!r}")
+                if "DOUBLE" in hints and isinstance(v, str):
+                    raise TypeError(f"{n} {p} expects a number, got {v!r}")
+                scope[p.upper()] = ("val", v)
+            return self.ev(body, scope, {}, flt)
+        if n == "IF":
+            return ev(1) if ev(0) else ev(2) if len(args) > 2 else None
+        if n == "SWITCH":
+            x = ev(0)
+            for i in range(1, len(args) - 1, 2):
+                if ev(i) == x:
+                    return ev(i + 1)
+            return ev(len(args) - 1) if len(args) % 2 == 0 else None
+        if n == "COALESCE":
+            return next((v for i in range(len(args)) if (v := ev(i)) is not None), None)
+        if n == "SUM":
+            c = self.column(args[0], env)
+            vals = [r[c] for r in self.facts if all(r[k] in v for k, v in flt.items())]
+            return sum(vals) if vals else None
+        if n == "VALUES":
+            c = self.column(args[0], env)
+            return [{c: v} for v in sorted({r[c] for r in self.facts if all(r[k] in s for k, s in flt.items())})]
+        if n == "CALCULATE":
+            return ev(0, {}, self.transition(row, flt))
+        if n in ("ADDCOLUMNS", "FILTER", "MINX", "MAXX", "CONCATENATEX"):
+            rows = [(r, {**row, **r}) for r in ev(0)]
+            if n == "ADDCOLUMNS":
+                return [{**r, **{self.ev(args[i], env, row, flt): ev(i + 1, s) for i in range(1, len(args), 2)}} for r, s in rows]
+            if n == "FILTER":
+                return [r for r, s in rows if ev(1, s)]
+            if n == "CONCATENATEX":
+                return ev(2).join(ev(1, s) for _, s in sorted(rows, key=lambda p: ev(3, p[1])))
+            vals = [v for _, s in rows if (v := ev(1, s)) is not None]
+            return (min if n == "MINX" else max)(vals) if vals else None
+        if n == "TOPN":
+            return sorted(ev(1), key=lambda r: ev(2, {**row, **r}), reverse=args[3][1].upper() == "DESC")[:ev(0)]
+        v = [ev(i) for i in range(len(args))]
+        if n == "DIVIDE":
+            return (v[2] if len(v) > 2 else None) if not v[1] else None if v[0] is None else number(v[0]) / number(v[1])
+        if n == "PATHITEM":
+            parts = v[0].split("|")
+            return parts[v[1] - 1] if 0 < v[1] <= len(parts) else None
+        simple = {"BLANK": lambda: None, "TRUE": lambda: True, "FALSE": lambda: False, "ISBLANK": lambda a: a is None,
+                  "ABS": lambda a: None if a is None else abs(a), "COUNTROWS": lambda t: len(t) or None,
+                  "MAX": lambda a, b: max(number(a), number(b)), "MIN": lambda a, b: min(number(a), number(b)),
+                  "FORMAT": fmt, "SUBSTITUTE": lambda t, a, b: (t or "").replace(a, b)}
+        if n not in simple:
+            raise NameError(f"Function not simulated: {n}")
+        return simple[n](*v)

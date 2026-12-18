@@ -1,3 +1,5 @@
+// Standalone fallback for models below compatibility level 1702.
+// Otherwise call KR.Progress from assets/dax/functions.tmdl.
 // Set the measure's data category to Image URL.
 // Replace [Completion] with a numeric measure returning a fraction.
 Progress card =

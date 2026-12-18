@@ -2,6 +2,7 @@
 import argparse
 import json
 import posixpath
+import re
 import stat
 import sys
 from contextlib import ExitStack
@@ -9,6 +10,7 @@ from pathlib import Path, PureWindowsPath
 from zipfile import BadZipFile, ZipFile
 
 LIMIT = 16 * 1024 * 1024
+UDF_LEVEL = 1702  # DAX user-defined functions need at least this model compatibility level
 
 
 def require(condition, message):
@@ -67,6 +69,30 @@ def check(target):
             require(isinstance(obj, dict), f"Expected object in {name}")
             return obj
 
+        def text(name):
+            need(name)
+            size, read = files[name]
+            require(size <= LIMIT, f"Metadata exceeds 16 MiB. Inspect separately: {name}")
+            return read().decode("utf-8-sig")
+
+        def check_functions(model):
+            """Reject DAX functions in a model whose compatibility level cannot hold them."""
+            if join(model, "model.bim") in files:
+                bim = load(join(model, "model.bim"))
+                count = len(bim.get("model", {}).get("functions", []))
+                level = bim.get("compatibilityLevel", 0)
+            else:
+                root = join(model, "definition") + "/"
+                count = sum(len(re.findall(r"^function\s", text(f), re.M))
+                            for f in files if f.startswith(root) and f.endswith(".tmdl"))
+                found = re.search(r"^\s*compatibilityLevel:\s*(\d+)", text(root + "database.tmdl"), re.M)
+                level = int(found[1]) if found else 0
+            require(not count or level >= UDF_LEVEL,
+                    f"{model} defines {count} DAX functions but has compatibility level {level or 'unset'}. "
+                    f"Functions need {UDF_LEVEL} or higher")
+            if count:
+                print(f"Functions {model} -> {count} at compatibility level {level}")
+
         def report(pbir):
             root = posixpath.dirname(pbir)
             ds = load(pbir)["datasetReference"]
@@ -78,6 +104,7 @@ def check(target):
                 else:
                     need(join(model, "definition/database.tmdl"))
                     need(join(model, "definition/model.tmdl"))
+                check_functions(model)
                 model_status = model
             elif "byConnection" in ds:
                 model_status = "external connection, access unverified"

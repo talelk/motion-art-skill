@@ -44,13 +44,13 @@ article p{margin:7px 0 0;font-size:14px}article b{color:#02796b}a{color:#075c80;
 <small>Text contrast is checked against the card background in both modes.</small>
 </aside>
 </div>
-<div id="export"><button class="cta" id="getTheme">Export theme</button><button id="getDax">DAX measures</button><button id="getSvg">Illustration.svg</button><button id="getGrid">Grid.json</button><button id="getTokens">Tokens.json</button><label class="upload">Load tokens<input type="file" accept=".json" id="load" hidden></label></div>
+<div id="export"><button class="cta" id="getTheme">Export theme</button><button id="getDax">DAX measures</button><button id="getFunctions">KR functions</button><button id="getSvg">Illustration.svg</button><button id="getGrid">Grid.json</button><button id="getTokens">Tokens.json</button><label class="upload">Load tokens<input type="file" accept=".json" id="load" hidden></label></div>
 <div id="message" role="status"></div>
 <div id="view">This is a browser preview. The native theme sets report defaults. The DAX file adds mode-aware colors and a progress card. Layout and sample artwork are separate exports.</div>
 <section id="apply"><h2>From a design to a report</h2><div class="steps">
 <article><b>01 &nbsp; / &nbsp; Native defaults</b><p>Export the selected theme. In Power BI Desktop, open View → Themes → Browse for themes. Test on a copy. Existing local formatting can win over the theme.</p></article>
 <article><b>02 &nbsp; / &nbsp; Runtime colors</b><p>Open the DAX file in a text editor. Create the Design table, then each measure separately. Add a single-select Mode slicer. Bind the UI measures to supported color properties through conditional formatting.</p></article>
-<article><b>03 &nbsp; / &nbsp; SVG and geometry</b><p>Define [Completion] as a fraction. Mark [UI Progress] as Image URL. Bind the image, change a filter and verify its final state. Use Grid.json to align visual positions. The illustration uses fixed sample values.</p></article>
+<article><b>03 &nbsp; / &nbsp; SVG and geometry</b><p>Run the KR functions file in TMDL view. Define [Completion] as a fraction. Mark [UI Progress] as Image URL. Bind the image, change a filter and verify its final state. Use Grid.json to align visual positions. The illustration uses fixed sample values.</p></article>
 </div><div class="links"><a href="https://learn.microsoft.com/en-us/power-bi/create-reports/report-themes-create-custom">Microsoft theme reference ↗</a><a href="https://chartcraft.io/blog/aurum-jet-free-power-bi-report">Aurum Jet walkthrough ↗</a><a href="https://chartcraft.io/docs/mcp">ChartCraft agent workflow ↗</a></div></section>
 <section id="sources"><h2>Asset library <span id="count" class="tag"></span></h2><p>Use these sources to find a starting point. Verify the specific license, attribution and client redistribution rights before reuse.</p>
 <nav id="filters"></nav><div class="cards" id="catalog"></div></section>
@@ -58,7 +58,7 @@ article p{margin:7px 0 0;font-size:14px}article b{color:#02796b}a{color:#075c80;
 </main>
 <script>
 /*EXTRACT*/
-const brands=/*BRANDS*/, catalog=/*CATALOG*/;
+const brands=/*BRANDS*/, catalog=/*CATALOG*/, functions=/*FUNCTIONS*/;
 const $=id=>document.getElementById(id);
 const cases=[
  ['Flight operations','Casablanca to New York',['Booked','288','of 302 seats'],['Load factor','95.4%','14 seats available'],['Flight time','8h 05','Scheduled duration'],'Flight progress','Scheduled route · CMN to JFK','Seats by cabin',['Business','Economy'],[92.3,95.7],'24 / 26 business seats · 264 / 276 economy seats'],
@@ -129,6 +129,7 @@ function save(suffix,data,mime='application/json'){
 }
 $('getTheme').onclick=()=>save(mode+'.theme.json',theme(t,mode));
 $('getDax').onclick=()=>save('UI.dax',dax(t,mode),'text/plain');
+$('getFunctions').onclick=()=>save('KR-functions.tmdl',applyScript(functions),'text/plain');
 $('getSvg').onclick=()=>save(mode+'.svg',svg,'image/svg+xml');
 $('getGrid').onclick=()=>save('grid.json',layout(t));
 $('getTokens').onclick=()=>save('tokens.json',t);

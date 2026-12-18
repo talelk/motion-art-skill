@@ -1,0 +1,26 @@
+table Route
+
+	column Route
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Route
+
+	column Region
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Region
+
+	partition Route = m
+		mode: import
+		source =
+				let
+					Source = #table(type table [#"Route" = text, #"Region" = text], {
+					{"CMN-CDG", "Europe"},
+					{"CMN-JFK", "Americas"},
+					{"CMN-DKR", "Africa"},
+					{"CMN-MAD", "Europe"},
+					{"CMN-RAK", "Domestic"},
+					{"CMN-DXB", "Middle East"}
+					})
+				in
+					Source
