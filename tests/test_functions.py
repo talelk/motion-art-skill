@@ -167,7 +167,7 @@ class Sample(unittest.TestCase):
             best = min(cost, key=lambda h: (cost[h], h))
             self.assertEqual(run("Lowest-cost hold"), best)
             self.assertEqual(run("Lowest cost"), cost[best])
-        head = lambda h: self.engine.run("[Hold headline]", {("Departures", "Departure"): {"JFK 15:30"}, ("Hold", "Minutes"): {h}})
+        head = lambda h: self.engine.run("[Hold headline]", {("Departures", "Departure"): {"JFK 17:45"}, ("Hold", "Minutes"): {h}})
         self.assertEqual(head(0), "Leaving on time costs 159,600 MAD. Lowest cost: 25 min.")
         self.assertIn("less than leaving on time", head(25))
         row = lambda inbound: {("Connections", "Inbound"): {inbound}, ("Hold", "Minutes"): {10}}
@@ -188,7 +188,7 @@ class Sample(unittest.TestCase):
         for theme in (DARK, ARABIC):
             engine = Engine(FUNCTIONS, {**self.measures, "UI Theme": f'"{theme}"'}, self.tables)
             for _, name in CARDS:
-                root = svg(engine.run(f"[{name}]", {("Departures", "Departure"): {"JFK 15:30"}, ("Hold", "Minutes"): {25}}))
+                root = svg(engine.run(f"[{name}]", {("Departures", "Departure"): {"JFK 17:45"}, ("Hold", "Minutes"): {25}}))
                 self.assertEqual(root.find(NS + "rect").get("fill"), theme.split("|")[0])
                 label = root.find(NS + "text")
                 self.assertEqual((label.get("x"), label.get("direction")), ("248", "rtl") if theme is ARABIC else ("16", None))

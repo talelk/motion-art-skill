@@ -1,0 +1,184 @@
+{
+  "dataRoles": [
+    {
+      "name": "Inbound",
+      "displayName": "Connecting flight",
+      "kind": "Grouping"
+    },
+    {
+      "name": "Departure",
+      "displayName": "Departure",
+      "kind": "Grouping"
+    },
+    {
+      "name": "People",
+      "displayName": "Connecting passengers",
+      "kind": "Measure"
+    },
+    {
+      "name": "MinutesShort",
+      "displayName": "Minutes short",
+      "kind": "Measure"
+    },
+    {
+      "name": "Booked",
+      "displayName": "Passengers booked",
+      "kind": "Measure"
+    },
+    {
+      "name": "NextFlight",
+      "displayName": "Passengers on the next flight",
+      "kind": "Measure"
+    },
+    {
+      "name": "Buffer",
+      "displayName": "Buffer before the next flight, minutes",
+      "kind": "Measure"
+    },
+    {
+      "name": "Rebooking",
+      "displayName": "Rebooking cost per passenger",
+      "kind": "Measure"
+    },
+    {
+      "name": "HoldPerMinute",
+      "displayName": "Hold cost per minute",
+      "kind": "Measure"
+    },
+    {
+      "name": "DelayPerPassenger",
+      "displayName": "Delay cost per passenger minute",
+      "kind": "Measure"
+    },
+    {
+      "name": "Hold",
+      "displayName": "Selected hold, minutes",
+      "kind": "Measure"
+    },
+    {
+      "name": "SeatPlan",
+      "displayName": "Seat plan text",
+      "kind": "Measure"
+    }
+  ],
+  "dataViewMappings": [
+    {
+      "conditions": [
+        {
+          "Inbound": {
+            "max": 1
+          },
+          "Departure": {
+            "max": 1
+          },
+          "People": {
+            "max": 1
+          },
+          "MinutesShort": {
+            "max": 1
+          },
+          "Booked": {
+            "max": 1
+          },
+          "NextFlight": {
+            "max": 1
+          },
+          "Buffer": {
+            "max": 1
+          },
+          "Rebooking": {
+            "max": 1
+          },
+          "HoldPerMinute": {
+            "max": 1
+          },
+          "DelayPerPassenger": {
+            "max": 1
+          },
+          "Hold": {
+            "max": 1
+          },
+          "SeatPlan": {
+            "max": 1
+          }
+        }
+      ],
+      "table": {
+        "rows": {
+          "select": [
+            {
+              "for": {
+                "in": "Inbound"
+              }
+            },
+            {
+              "for": {
+                "in": "Departure"
+              }
+            },
+            {
+              "for": {
+                "in": "People"
+              }
+            },
+            {
+              "for": {
+                "in": "MinutesShort"
+              }
+            },
+            {
+              "for": {
+                "in": "Booked"
+              }
+            },
+            {
+              "for": {
+                "in": "NextFlight"
+              }
+            },
+            {
+              "for": {
+                "in": "Buffer"
+              }
+            },
+            {
+              "for": {
+                "in": "Rebooking"
+              }
+            },
+            {
+              "for": {
+                "in": "HoldPerMinute"
+              }
+            },
+            {
+              "for": {
+                "in": "DelayPerPassenger"
+              }
+            },
+            {
+              "for": {
+                "in": "Hold"
+              }
+            },
+            {
+              "for": {
+                "in": "SeatPlan"
+              }
+            }
+          ],
+          "dataReductionAlgorithm": {
+            "top": {
+              "count": 500
+            }
+          }
+        }
+      }
+    }
+  ],
+  "objects": {},
+  "privileges": [],
+  "supportsKeyboardFocus": true,
+  "supportsLandingPage": true,
+  "supportsEmptyDataView": true
+}

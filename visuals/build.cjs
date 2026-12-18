@@ -10,6 +10,7 @@ const work = path.join(root, 'build/visuals'), out = path.join(root, 'build');
 const VISUALS = [
   { key: 'three', name: 'motionSites3D', label: 'Motion Sites 3D', guid: 'motionSites3D7C1E52A94B0D4F6E8A3350D1B9E7642F', description: 'Orbitable 3D comparison of up to twelve sites with a ranked list fallback.' },
   { key: 'aircraft', name: 'motionAircraft3D', label: 'Motion Aircraft 3D', guid: 'motionAircraft3D2F8B6D10C37E4A5991E4A7063CD85B1E', description: 'Schematic aircraft viewer driven by one flight key measure.' },
+  { key: 'flightdeck', name: 'motionFlightDeck', label: 'Motion Flight Deck', guid: 'motionFlightDeck5A0C7E31D84F4B6E9D2A61C3F7B8E024', description: 'Cinematic 3D view of a flight-hold decision: who boards, who misses and what it costs.' },
 ];
 
 const studioVisuals = Object.entries(manifest).map(([key, m]) => ({ key, name: m.guid.slice(0, -32), label: m.label, guid: m.guid, description: m.about + ' Uses ' + m.library + ' (' + m.license + ').', studio: m }));
@@ -58,7 +59,7 @@ async function build(v) {
     externalJS: null, style: 'style/visual.less', capabilities: 'capabilities.json', dependencies: null, stringResources: [],
   });
   return new Promise((resolve, reject) => {
-    const p = spawn(process.execPath, [path.join(__dirname, 'node_modules/powerbi-visuals-tools/bin/pbiviz.js'), 'package', '--no-stats', '--resources', v.key === 'three' ? '--certification-fix' : '--certification-audit', ...(v.studio ? ['--no-minify'] : [])] /* esbuild already minified these, and a second pass corrupted deck.gl */, { cwd: dir });
+    const p = spawn(process.execPath, [path.join(__dirname, 'node_modules/powerbi-visuals-tools/bin/pbiviz.js'), 'package', '--no-stats', '--resources', ['three', 'flightdeck'].includes(v.key) ? '--certification-fix' : '--certification-audit', ...(v.studio ? ['--no-minify'] : [])] /* esbuild already minified these, and a second pass corrupted deck.gl */, { cwd: dir });
     let log = '';
     p.stdout.on('data', d => (log += d)); p.stderr.on('data', d => (log += d));
     p.on('close', code => {

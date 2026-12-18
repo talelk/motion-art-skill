@@ -1,0 +1,93 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.9.0/schema.json",
+  "name": "1e9c9c6874a4602b5056",
+  "position": {
+    "x": 36,
+    "y": 252,
+    "z": 9000,
+    "width": 678,
+    "height": 612,
+    "tabOrder": 9000
+  },
+  "visual": {
+    "visualType": "columnChart",
+    "query": {
+      "queryState": {
+        "Category": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Hold"
+                    }
+                  },
+                  "Property": "Minutes"
+                }
+              },
+              "queryRef": "Hold.Minutes",
+              "nativeQueryRef": "Minutes",
+              "active": true
+            }
+          ]
+        },
+        "Y": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Departures"
+                    }
+                  },
+                  "Property": "Rebooking cost"
+                }
+              },
+              "queryRef": "Departures.Rebooking cost",
+              "nativeQueryRef": "Rebooking cost"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Departures"
+                    }
+                  },
+                  "Property": "Holding cost"
+                }
+              },
+              "queryRef": "Departures.Holding cost",
+              "nativeQueryRef": "Holding cost"
+            }
+          ]
+        }
+      }
+    },
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Disruption cost by hold in minutes (MAD)'"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "drillFilterOtherVisuals": true
+  }
+}

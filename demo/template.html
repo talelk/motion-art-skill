@@ -28,7 +28,7 @@ table{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:ta
 <div id="foot"><span>Browser preview of component output. Not Power BI Desktop. Charts, tables and map approximate the native visuals.</span><button data-p="1">Operations</button><button data-p="2">Hold decision</button><button data-p="3">Cabin</button><button data-p="4">Cards</button><button data-p="5">3D</button><button id="mode" aria-pressed="false">Dark</button><button id="play">Play tour</button></div>
 </div><script>
 const D=/*DATA*/,$=i=>document.getElementById(i),fmt=n=>Math.round(n).toLocaleString('en-US'),pct=n=>(100*n).toFixed(1)+'%';
-const state={page:1,route:'All',dep:'JFK 15:30',hold:0,cabin:'All',dark:false};let shown={},live=true;
+const state={page:1,route:'All',dep:'JFK 17:45',hold:0,cabin:'All',dark:false};let shown={},live=true;
 const C=()=>{const s=getComputedStyle($('stage'));return k=>s.getPropertyValue('--'+k).trim()};
 function cards(id,list){const key=list.join();if(shown[id]===key)return;shown[id]=key;$(id).innerHTML=list.map(i=>D.pool[i]).join('')}
 const path=(v,x,y)=>v.map((p,i)=>p==null?'':(i&&v[i-1]!=null?'L':'M')+x(i).toFixed(1)+' '+y(p).toFixed(1)).join('');
@@ -56,7 +56,7 @@ $('route').onchange=e=>set({route:e.target.value});$('dep').onchange=e=>set({dep
 $('steps').onclick=e=>e.target.dataset.h&&set({hold:+e.target.dataset.h});$('mode').onclick=()=>{shown={};set({dark:!state.dark})};
 document.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{stop();shown={};set({page:+b.dataset.p})});
 // Timeline in seconds. Each step changes the same state a reader can change by hand.
-const base={page:0,route:'All',dep:'JFK 15:30',hold:0,cabin:'All',dark:false};
+const base={page:0,route:'All',dep:'JFK 17:45',hold:0,cabin:'All',dark:false};
 const steps=[[0,{}],[4.5,{page:1}],[10,{route:'CMN-CDG'}],[15,{route:'CMN-DXB'}],[19,{page:2,route:'All'}],[24.5,{hold:10}],[29.5,{hold:25}],[35.5,{hold:40}],[40,{hold:25}],[44,{page:3}],[49,{cabin:'Economy'}],[53,{page:1,dark:true,cabin:'All'}],[58,{page:2}],[62,{page:4,dark:false}],[68,{page:5}],[74,{page:6}]];
 let at=-1,raf=0;
 function seek(t){

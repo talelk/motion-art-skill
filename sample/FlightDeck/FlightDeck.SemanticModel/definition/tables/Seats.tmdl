@@ -1,0 +1,392 @@
+table Seats
+
+	measure 'Seat count' = COUNTROWS ( Seats )
+		formatString: #,0
+
+	measure 'Seat occupancy' = DIVIDE ( SUM ( Seats[Days sold] ), SUM ( Seats[Days offered] ) )
+		formatString: 0.0%
+
+	measure 'Seat revenue' = SUM ( Seats[Revenue MAD] )
+		formatString: #,0
+
+	measure 'Seat revenue target' = SUM ( Seats[Target MAD] )
+		formatString: #,0
+
+	measure 'Revenue per day sold' = DIVIDE ( [Seat revenue], SUM ( Seats[Days sold] ) )
+		formatString: #,0
+
+	measure 'Revenue vs target' = DIVIDE ( [Seat revenue], [Seat revenue target] )
+		formatString: 0.0%
+
+	measure 'Weak seats' = IF ( ISBLANK ( [Seat count] ), BLANK (), COALESCE ( COUNTROWS ( FILTER ( Seats, Seats[Days sold] < 0.6 * Seats[Days offered] ) ), 0 ) )
+		formatString: #,0
+
+	measure 'Card seat occupancy' = KR.Progress ( "Seat occupancy", [Seat occupancy], "ring", "Days sold / days offered", [UI Theme] )
+		dataCategory: ImageUrl
+
+	measure 'Card seat revenue' = KR.TargetBar ( "Seat revenue (MAD)", [Seat revenue], [Seat revenue target], "#,0", TRUE (), "Tick marks the target", [UI Theme] )
+		dataCategory: ImageUrl
+
+	measure 'Card revenue per day' = KR.KpiVariance ( "Revenue per day sold (MAD)", [Revenue per day sold], DIVIDE ( [Seat revenue target], 0.8 * SUM ( Seats[Days offered] ) ), "#,0", TRUE (), "vs plan at 80% occupancy", [UI Theme] )
+		dataCategory: ImageUrl
+
+	measure 'Card occupancy by row' = KR.Sparkline ( "Occupancy by row", [Seat occupancy], Seats[Row], [Seat occupancy], "0.0%", "Front to back, scaled min to max", [UI Theme] )
+		dataCategory: ImageUrl
+
+	measure 'Card weak seats' = KR.Status ( "Weak seats", [Weak seats], 0.1 * [Seat count], 0.2 * [Seat count], "#,0", "Few|Watch|Many|No data", "Sold under 60% of days", [UI Theme] )
+		dataCategory: ImageUrl
+
+	column Seat
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Seat
+
+	column Cabin
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Cabin
+
+	column Row
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: Row
+
+	column Position
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Position
+
+	column 'Days offered'
+		dataType: int64
+		isHidden
+		summarizeBy: none
+		sourceColumn: Days offered
+
+	column 'Days sold'
+		dataType: int64
+		isHidden
+		summarizeBy: none
+		sourceColumn: Days sold
+
+	column 'Revenue MAD'
+		dataType: int64
+		isHidden
+		summarizeBy: none
+		sourceColumn: Revenue MAD
+
+	column 'Target MAD'
+		dataType: int64
+		isHidden
+		summarizeBy: none
+		sourceColumn: Target MAD
+
+	partition Seats = m
+		mode: import
+		source =
+				let
+					Source = #table(type table [#"Seat" = text, #"Cabin" = text, #"Row" = Int64.Type, #"Position" = text, #"Days offered" = Int64.Type, #"Days sold" = Int64.Type, #"Revenue MAD" = Int64.Type, #"Target MAD" = Int64.Type], {
+					{"1A", "Business", 1, "Window", 30, 25, 647746, 576000},
+					{"1E", "Business", 1, "Aisle", 30, 27, 691654, 576000},
+					{"1F", "Business", 1, "Aisle", 30, 25, 652559, 576000},
+					{"1K", "Business", 1, "Window", 30, 27, 605507, 576000},
+					{"2A", "Business", 2, "Window", 30, 25, 567723, 576000},
+					{"2E", "Business", 2, "Aisle", 30, 26, 624315, 576000},
+					{"2F", "Business", 2, "Aisle", 30, 23, 577553, 576000},
+					{"2K", "Business", 2, "Window", 30, 29, 644226, 576000},
+					{"3A", "Business", 3, "Window", 30, 26, 578412, 576000},
+					{"3E", "Business", 3, "Aisle", 30, 27, 632635, 576000},
+					{"3F", "Business", 3, "Aisle", 30, 24, 601489, 576000},
+					{"3K", "Business", 3, "Window", 30, 27, 645258, 576000},
+					{"4A", "Business", 4, "Window", 30, 22, 508784, 576000},
+					{"4E", "Business", 4, "Aisle", 30, 30, 728902, 576000},
+					{"4F", "Business", 4, "Aisle", 30, 30, 700389, 576000},
+					{"4K", "Business", 4, "Window", 30, 27, 623802, 576000},
+					{"5A", "Business", 5, "Window", 30, 28, 620050, 576000},
+					{"5E", "Business", 5, "Aisle", 30, 27, 609940, 576000},
+					{"5F", "Business", 5, "Aisle", 30, 26, 653508, 576000},
+					{"5K", "Business", 5, "Window", 30, 27, 640771, 576000},
+					{"6A", "Business", 6, "Window", 30, 26, 619993, 576000},
+					{"6E", "Business", 6, "Aisle", 30, 25, 630547, 576000},
+					{"6F", "Business", 6, "Aisle", 30, 25, 629094, 576000},
+					{"6K", "Business", 6, "Window", 30, 25, 603215, 576000},
+					{"7E", "Business", 7, "Aisle", 30, 29, 731150, 576000},
+					{"7F", "Business", 7, "Aisle", 30, 25, 515522, 576000},
+					{"10A", "Economy", 10, "Window", 30, 26, 127573, 110400},
+					{"10B", "Economy", 10, "Middle", 30, 23, 102285, 110400},
+					{"10C", "Economy", 10, "Aisle", 30, 26, 117798, 110400},
+					{"10D", "Economy", 10, "Aisle", 30, 23, 105390, 110400},
+					{"10E", "Economy", 10, "Middle", 30, 21, 89466, 110400},
+					{"10F", "Economy", 10, "Aisle", 30, 24, 108782, 110400},
+					{"10H", "Economy", 10, "Aisle", 30, 25, 110078, 110400},
+					{"10J", "Economy", 10, "Middle", 30, 17, 76819, 110400},
+					{"10K", "Economy", 10, "Window", 30, 26, 125713, 110400},
+					{"11A", "Economy", 11, "Window", 30, 27, 126418, 110400},
+					{"11B", "Economy", 11, "Middle", 30, 20, 99328, 110400},
+					{"11C", "Economy", 11, "Aisle", 30, 30, 144996, 110400},
+					{"11D", "Economy", 11, "Aisle", 30, 26, 113958, 110400},
+					{"11E", "Economy", 11, "Middle", 30, 21, 95509, 110400},
+					{"11F", "Economy", 11, "Aisle", 30, 30, 132579, 110400},
+					{"11H", "Economy", 11, "Aisle", 30, 29, 139167, 110400},
+					{"11J", "Economy", 11, "Middle", 30, 24, 120064, 110400},
+					{"11K", "Economy", 11, "Window", 30, 24, 107369, 110400},
+					{"12A", "Economy", 12, "Window", 30, 26, 112411, 110400},
+					{"12B", "Economy", 12, "Middle", 30, 23, 113509, 110400},
+					{"12C", "Economy", 12, "Aisle", 30, 26, 115307, 110400},
+					{"12D", "Economy", 12, "Aisle", 30, 25, 113201, 110400},
+					{"12E", "Economy", 12, "Middle", 30, 19, 88237, 110400},
+					{"12F", "Economy", 12, "Aisle", 30, 25, 107442, 110400},
+					{"12H", "Economy", 12, "Aisle", 30, 26, 113680, 110400},
+					{"12J", "Economy", 12, "Middle", 30, 25, 123301, 110400},
+					{"12K", "Economy", 12, "Window", 30, 27, 130777, 110400},
+					{"13A", "Economy", 13, "Window", 30, 27, 115327, 110400},
+					{"13B", "Economy", 13, "Middle", 30, 20, 94183, 110400},
+					{"13C", "Economy", 13, "Aisle", 30, 21, 99036, 110400},
+					{"13D", "Economy", 13, "Aisle", 30, 23, 100849, 110400},
+					{"13E", "Economy", 13, "Middle", 30, 20, 93019, 110400},
+					{"13F", "Economy", 13, "Aisle", 30, 27, 118457, 110400},
+					{"13H", "Economy", 13, "Aisle", 30, 23, 116237, 110400},
+					{"13J", "Economy", 13, "Middle", 30, 18, 76275, 110400},
+					{"13K", "Economy", 13, "Window", 30, 22, 106312, 110400},
+					{"14A", "Economy", 14, "Window", 30, 23, 112236, 110400},
+					{"14B", "Economy", 14, "Middle", 30, 21, 105033, 110400},
+					{"14C", "Economy", 14, "Aisle", 30, 24, 109913, 110400},
+					{"14D", "Economy", 14, "Aisle", 30, 25, 100291, 110400},
+					{"14E", "Economy", 14, "Middle", 30, 20, 92600, 110400},
+					{"14F", "Economy", 14, "Aisle", 30, 26, 117925, 110400},
+					{"14H", "Economy", 14, "Aisle", 30, 30, 139195, 110400},
+					{"14J", "Economy", 14, "Middle", 30, 18, 87903, 110400},
+					{"14K", "Economy", 14, "Window", 30, 25, 114130, 110400},
+					{"15A", "Economy", 15, "Window", 30, 23, 99832, 110400},
+					{"15B", "Economy", 15, "Middle", 30, 17, 73172, 110400},
+					{"15C", "Economy", 15, "Aisle", 30, 28, 116469, 110400},
+					{"15D", "Economy", 15, "Aisle", 30, 25, 124562, 110400},
+					{"15E", "Economy", 15, "Middle", 30, 20, 86434, 110400},
+					{"15F", "Economy", 15, "Aisle", 30, 26, 112869, 110400},
+					{"15H", "Economy", 15, "Aisle", 30, 25, 110117, 110400},
+					{"15J", "Economy", 15, "Middle", 30, 20, 83665, 110400},
+					{"15K", "Economy", 15, "Window", 30, 30, 136080, 110400},
+					{"16A", "Economy", 16, "Window", 30, 28, 123590, 110400},
+					{"16B", "Economy", 16, "Middle", 30, 23, 111089, 110400},
+					{"16C", "Economy", 16, "Aisle", 30, 22, 106107, 110400},
+					{"16D", "Economy", 16, "Aisle", 30, 24, 112841, 110400},
+					{"16E", "Economy", 16, "Middle", 30, 19, 91227, 110400},
+					{"16F", "Economy", 16, "Aisle", 30, 22, 102452, 110400},
+					{"16H", "Economy", 16, "Aisle", 30, 25, 107587, 110400},
+					{"16J", "Economy", 16, "Middle", 30, 21, 97850, 110400},
+					{"16K", "Economy", 16, "Window", 30, 26, 115985, 110400},
+					{"17A", "Economy", 17, "Window", 30, 29, 129545, 110400},
+					{"17B", "Economy", 17, "Middle", 30, 20, 93639, 110400},
+					{"17C", "Economy", 17, "Aisle", 30, 23, 112027, 110400},
+					{"17D", "Economy", 17, "Aisle", 30, 24, 117778, 110400},
+					{"17E", "Economy", 17, "Middle", 30, 20, 86603, 110400},
+					{"17F", "Economy", 17, "Aisle", 30, 27, 115073, 110400},
+					{"17H", "Economy", 17, "Aisle", 30, 30, 140456, 110400},
+					{"17J", "Economy", 17, "Middle", 30, 21, 92110, 110400},
+					{"17K", "Economy", 17, "Window", 30, 29, 133066, 110400},
+					{"18A", "Economy", 18, "Window", 30, 27, 115400, 110400},
+					{"18B", "Economy", 18, "Middle", 30, 19, 93206, 110400},
+					{"18C", "Economy", 18, "Aisle", 30, 21, 109978, 110400},
+					{"18D", "Economy", 18, "Aisle", 30, 27, 115630, 110400},
+					{"18E", "Economy", 18, "Middle", 30, 18, 81021, 110400},
+					{"18F", "Economy", 18, "Aisle", 30, 23, 108242, 110400},
+					{"18H", "Economy", 18, "Aisle", 30, 27, 126010, 110400},
+					{"18J", "Economy", 18, "Middle", 30, 22, 92483, 110400},
+					{"18K", "Economy", 18, "Window", 30, 24, 110605, 110400},
+					{"19A", "Economy", 19, "Window", 30, 25, 115682, 110400},
+					{"19B", "Economy", 19, "Middle", 30, 18, 80920, 110400},
+					{"19C", "Economy", 19, "Aisle", 30, 26, 117765, 110400},
+					{"19D", "Economy", 19, "Aisle", 30, 25, 114120, 110400},
+					{"19E", "Economy", 19, "Middle", 30, 21, 93239, 110400},
+					{"19F", "Economy", 19, "Aisle", 30, 27, 129087, 110400},
+					{"19H", "Economy", 19, "Aisle", 30, 23, 105061, 110400},
+					{"19J", "Economy", 19, "Middle", 30, 19, 80966, 110400},
+					{"19K", "Economy", 19, "Window", 30, 29, 130117, 110400},
+					{"20A", "Economy", 20, "Window", 30, 26, 118023, 110400},
+					{"20B", "Economy", 20, "Middle", 30, 23, 109856, 110400},
+					{"20C", "Economy", 20, "Aisle", 30, 24, 114227, 110400},
+					{"20D", "Economy", 20, "Aisle", 30, 25, 121102, 110400},
+					{"20E", "Economy", 20, "Middle", 30, 24, 119912, 110400},
+					{"20F", "Economy", 20, "Aisle", 30, 24, 105803, 110400},
+					{"20H", "Economy", 20, "Aisle", 30, 24, 112056, 110400},
+					{"20J", "Economy", 20, "Middle", 30, 19, 91005, 110400},
+					{"20K", "Economy", 20, "Window", 30, 27, 123368, 110400},
+					{"21A", "Economy", 21, "Window", 30, 26, 111211, 110400},
+					{"21B", "Economy", 21, "Middle", 30, 18, 84400, 110400},
+					{"21C", "Economy", 21, "Aisle", 30, 26, 108253, 110400},
+					{"21D", "Economy", 21, "Aisle", 30, 26, 109356, 110400},
+					{"21E", "Economy", 21, "Middle", 30, 16, 69284, 110400},
+					{"21F", "Economy", 21, "Aisle", 30, 25, 105448, 110400},
+					{"21H", "Economy", 21, "Aisle", 30, 26, 120323, 110400},
+					{"21J", "Economy", 21, "Middle", 30, 21, 104209, 110400},
+					{"21K", "Economy", 21, "Window", 30, 28, 125270, 110400},
+					{"22A", "Economy", 22, "Window", 30, 25, 108950, 110400},
+					{"22B", "Economy", 22, "Middle", 30, 23, 107150, 110400},
+					{"22C", "Economy", 22, "Aisle", 30, 26, 118155, 110400},
+					{"22D", "Economy", 22, "Aisle", 30, 24, 99348, 110400},
+					{"22E", "Economy", 22, "Middle", 30, 21, 91534, 110400},
+					{"22F", "Economy", 22, "Aisle", 30, 23, 101239, 110400},
+					{"22H", "Economy", 22, "Aisle", 30, 21, 92130, 110400},
+					{"22J", "Economy", 22, "Middle", 30, 20, 86272, 110400},
+					{"22K", "Economy", 22, "Window", 30, 28, 121633, 110400},
+					{"23A", "Economy", 23, "Window", 30, 28, 134433, 110400},
+					{"23B", "Economy", 23, "Middle", 30, 20, 96591, 110400},
+					{"23C", "Economy", 23, "Aisle", 30, 28, 132521, 110400},
+					{"23D", "Economy", 23, "Aisle", 30, 26, 127206, 110400},
+					{"23E", "Economy", 23, "Middle", 30, 21, 95055, 110400},
+					{"23F", "Economy", 23, "Aisle", 30, 27, 120458, 110400},
+					{"23H", "Economy", 23, "Aisle", 30, 27, 139286, 110400},
+					{"23J", "Economy", 23, "Middle", 30, 19, 91528, 110400},
+					{"23K", "Economy", 23, "Window", 30, 26, 111458, 110400},
+					{"24A", "Economy", 24, "Window", 30, 25, 116836, 110400},
+					{"24B", "Economy", 24, "Middle", 30, 18, 84191, 110400},
+					{"24C", "Economy", 24, "Aisle", 30, 22, 104589, 110400},
+					{"24D", "Economy", 24, "Aisle", 30, 22, 98982, 110400},
+					{"24E", "Economy", 24, "Middle", 30, 24, 111203, 110400},
+					{"24F", "Economy", 24, "Aisle", 30, 29, 127880, 110400},
+					{"24H", "Economy", 24, "Aisle", 30, 26, 124785, 110400},
+					{"24J", "Economy", 24, "Middle", 30, 24, 116144, 110400},
+					{"24K", "Economy", 24, "Window", 30, 26, 123598, 110400},
+					{"25A", "Economy", 25, "Window", 30, 22, 88307, 110400},
+					{"25B", "Economy", 25, "Middle", 30, 22, 115010, 110400},
+					{"25C", "Economy", 25, "Aisle", 30, 24, 103159, 110400},
+					{"25D", "Economy", 25, "Aisle", 30, 28, 139140, 110400},
+					{"25E", "Economy", 25, "Middle", 30, 21, 95165, 110400},
+					{"25F", "Economy", 25, "Aisle", 30, 23, 110236, 110400},
+					{"25H", "Economy", 25, "Aisle", 30, 25, 122770, 110400},
+					{"25J", "Economy", 25, "Middle", 30, 20, 90211, 110400},
+					{"25K", "Economy", 25, "Window", 30, 25, 114550, 110400},
+					{"26A", "Economy", 26, "Window", 30, 28, 139703, 110400},
+					{"26B", "Economy", 26, "Middle", 30, 22, 105409, 110400},
+					{"26C", "Economy", 26, "Aisle", 30, 26, 119045, 110400},
+					{"26D", "Economy", 26, "Aisle", 30, 26, 126723, 110400},
+					{"26E", "Economy", 26, "Middle", 30, 16, 71990, 110400},
+					{"26F", "Economy", 26, "Aisle", 30, 22, 107016, 110400},
+					{"26H", "Economy", 26, "Aisle", 30, 24, 119304, 110400},
+					{"26J", "Economy", 26, "Middle", 30, 23, 112199, 110400},
+					{"26K", "Economy", 26, "Window", 30, 26, 115382, 110400},
+					{"27A", "Economy", 27, "Window", 30, 28, 124609, 110400},
+					{"27B", "Economy", 27, "Middle", 30, 21, 86927, 110400},
+					{"27C", "Economy", 27, "Aisle", 30, 22, 100228, 110400},
+					{"27D", "Economy", 27, "Aisle", 30, 26, 110685, 110400},
+					{"27E", "Economy", 27, "Middle", 30, 17, 83994, 110400},
+					{"27F", "Economy", 27, "Aisle", 30, 25, 111038, 110400},
+					{"27H", "Economy", 27, "Aisle", 30, 24, 120300, 110400},
+					{"27J", "Economy", 27, "Middle", 30, 15, 63099, 110400},
+					{"27K", "Economy", 27, "Window", 30, 30, 142622, 110400},
+					{"28A", "Economy", 28, "Window", 30, 24, 110357, 110400},
+					{"28B", "Economy", 28, "Middle", 30, 18, 91322, 110400},
+					{"28C", "Economy", 28, "Aisle", 30, 25, 121178, 110400},
+					{"28D", "Economy", 28, "Aisle", 30, 21, 91980, 110400},
+					{"28E", "Economy", 28, "Middle", 30, 18, 90224, 110400},
+					{"28F", "Economy", 28, "Aisle", 30, 23, 98681, 110400},
+					{"28H", "Economy", 28, "Aisle", 30, 21, 96125, 110400},
+					{"28J", "Economy", 28, "Middle", 30, 20, 85037, 110400},
+					{"28K", "Economy", 28, "Window", 30, 29, 127581, 110400},
+					{"29A", "Economy", 29, "Window", 30, 23, 105505, 110400},
+					{"29B", "Economy", 29, "Middle", 30, 20, 90936, 110400},
+					{"29C", "Economy", 29, "Aisle", 30, 25, 107584, 110400},
+					{"29D", "Economy", 29, "Aisle", 30, 24, 111103, 110400},
+					{"29E", "Economy", 29, "Middle", 30, 16, 76927, 110400},
+					{"29F", "Economy", 29, "Aisle", 30, 24, 94280, 110400},
+					{"29H", "Economy", 29, "Aisle", 30, 25, 113145, 110400},
+					{"29J", "Economy", 29, "Middle", 30, 19, 96194, 110400},
+					{"29K", "Economy", 29, "Window", 30, 26, 129173, 110400},
+					{"30A", "Economy", 30, "Window", 30, 26, 118643, 110400},
+					{"30B", "Economy", 30, "Middle", 30, 22, 103790, 110400},
+					{"30C", "Economy", 30, "Aisle", 30, 25, 112745, 110400},
+					{"30D", "Economy", 30, "Aisle", 30, 26, 121349, 110400},
+					{"30E", "Economy", 30, "Middle", 30, 20, 99790, 110400},
+					{"30F", "Economy", 30, "Aisle", 30, 20, 94004, 110400},
+					{"30H", "Economy", 30, "Aisle", 30, 22, 110997, 110400},
+					{"30J", "Economy", 30, "Middle", 30, 19, 85049, 110400},
+					{"30K", "Economy", 30, "Window", 30, 29, 143003, 110400},
+					{"31A", "Economy", 31, "Window", 30, 29, 134467, 110400},
+					{"31B", "Economy", 31, "Middle", 30, 19, 85516, 110400},
+					{"31C", "Economy", 31, "Aisle", 30, 27, 127602, 110400},
+					{"31D", "Economy", 31, "Aisle", 30, 26, 127115, 110400},
+					{"31E", "Economy", 31, "Middle", 30, 20, 101722, 110400},
+					{"31F", "Economy", 31, "Aisle", 30, 26, 121458, 110400},
+					{"31H", "Economy", 31, "Aisle", 30, 26, 119523, 110400},
+					{"31J", "Economy", 31, "Middle", 30, 21, 92801, 110400},
+					{"31K", "Economy", 31, "Window", 30, 26, 116260, 110400},
+					{"32A", "Economy", 32, "Window", 30, 25, 108149, 110400},
+					{"32B", "Economy", 32, "Middle", 30, 22, 92308, 110400},
+					{"32C", "Economy", 32, "Aisle", 30, 26, 122649, 110400},
+					{"32D", "Economy", 32, "Aisle", 30, 25, 128566, 110400},
+					{"32E", "Economy", 32, "Middle", 30, 19, 87499, 110400},
+					{"32F", "Economy", 32, "Aisle", 30, 24, 112725, 110400},
+					{"32H", "Economy", 32, "Aisle", 30, 23, 102499, 110400},
+					{"32J", "Economy", 32, "Middle", 30, 19, 70535, 110400},
+					{"32K", "Economy", 32, "Window", 30, 25, 106115, 110400},
+					{"33A", "Economy", 33, "Window", 30, 26, 114508, 110400},
+					{"33B", "Economy", 33, "Middle", 30, 20, 90185, 110400},
+					{"33C", "Economy", 33, "Aisle", 30, 30, 144957, 110400},
+					{"33D", "Economy", 33, "Aisle", 30, 25, 107593, 110400},
+					{"33E", "Economy", 33, "Middle", 30, 24, 111976, 110400},
+					{"33F", "Economy", 33, "Aisle", 30, 22, 92784, 110400},
+					{"33H", "Economy", 33, "Aisle", 30, 23, 109769, 110400},
+					{"33J", "Economy", 33, "Middle", 30, 16, 71828, 110400},
+					{"33K", "Economy", 33, "Window", 30, 23, 113497, 110400},
+					{"34A", "Economy", 34, "Window", 30, 24, 115515, 110400},
+					{"34B", "Economy", 34, "Middle", 30, 18, 83538, 110400},
+					{"34C", "Economy", 34, "Aisle", 30, 23, 102551, 110400},
+					{"34D", "Economy", 34, "Aisle", 30, 26, 113423, 110400},
+					{"34E", "Economy", 34, "Middle", 30, 21, 99389, 110400},
+					{"34F", "Economy", 34, "Aisle", 30, 25, 123744, 110400},
+					{"34H", "Economy", 34, "Aisle", 30, 26, 120816, 110400},
+					{"34J", "Economy", 34, "Middle", 30, 22, 97796, 110400},
+					{"34K", "Economy", 34, "Window", 30, 26, 124334, 110400},
+					{"35A", "Economy", 35, "Window", 30, 27, 137562, 110400},
+					{"35B", "Economy", 35, "Middle", 30, 19, 86903, 110400},
+					{"35C", "Economy", 35, "Aisle", 30, 25, 114013, 110400},
+					{"35D", "Economy", 35, "Aisle", 30, 30, 159531, 110400},
+					{"35E", "Economy", 35, "Middle", 30, 19, 78714, 110400},
+					{"35F", "Economy", 35, "Aisle", 30, 27, 126279, 110400},
+					{"35H", "Economy", 35, "Aisle", 30, 25, 131399, 110400},
+					{"35J", "Economy", 35, "Middle", 30, 19, 87871, 110400},
+					{"35K", "Economy", 35, "Window", 30, 27, 130554, 110400},
+					{"36A", "Economy", 36, "Window", 30, 17, 79552, 110400},
+					{"36B", "Economy", 36, "Middle", 30, 17, 75057, 110400},
+					{"36C", "Economy", 36, "Aisle", 30, 20, 95639, 110400},
+					{"36D", "Economy", 36, "Aisle", 30, 22, 104070, 110400},
+					{"36E", "Economy", 36, "Middle", 30, 15, 64885, 110400},
+					{"36F", "Economy", 36, "Aisle", 30, 25, 108885, 110400},
+					{"36H", "Economy", 36, "Aisle", 30, 25, 109996, 110400},
+					{"36J", "Economy", 36, "Middle", 30, 18, 83014, 110400},
+					{"36K", "Economy", 36, "Window", 30, 21, 92063, 110400},
+					{"37A", "Economy", 37, "Window", 30, 24, 119826, 110400},
+					{"37B", "Economy", 37, "Middle", 30, 16, 66915, 110400},
+					{"37C", "Economy", 37, "Aisle", 30, 22, 105427, 110400},
+					{"37D", "Economy", 37, "Aisle", 30, 18, 86894, 110400},
+					{"37E", "Economy", 37, "Middle", 30, 16, 76782, 110400},
+					{"37F", "Economy", 37, "Aisle", 30, 25, 114898, 110400},
+					{"37H", "Economy", 37, "Aisle", 30, 21, 91350, 110400},
+					{"37J", "Economy", 37, "Middle", 30, 14, 62398, 110400},
+					{"37K", "Economy", 37, "Window", 30, 23, 108617, 110400},
+					{"38A", "Economy", 38, "Window", 30, 18, 68911, 110400},
+					{"38B", "Economy", 38, "Middle", 30, 13, 61623, 110400},
+					{"38C", "Economy", 38, "Aisle", 30, 22, 90325, 110400},
+					{"38D", "Economy", 38, "Aisle", 30, 20, 98503, 110400},
+					{"38E", "Economy", 38, "Middle", 30, 17, 85620, 110400},
+					{"38F", "Economy", 38, "Aisle", 30, 19, 88773, 110400},
+					{"38H", "Economy", 38, "Aisle", 30, 23, 97427, 110400},
+					{"38J", "Economy", 38, "Middle", 30, 21, 96020, 110400},
+					{"38K", "Economy", 38, "Window", 30, 23, 100840, 110400},
+					{"39A", "Economy", 39, "Window", 30, 22, 90408, 110400},
+					{"39B", "Economy", 39, "Middle", 30, 12, 57071, 110400},
+					{"39C", "Economy", 39, "Aisle", 30, 22, 90740, 110400},
+					{"39D", "Economy", 39, "Aisle", 30, 23, 95984, 110400},
+					{"39E", "Economy", 39, "Middle", 30, 16, 71979, 110400},
+					{"39F", "Economy", 39, "Aisle", 30, 21, 99622, 110400},
+					{"39H", "Economy", 39, "Aisle", 30, 22, 93375, 110400},
+					{"39J", "Economy", 39, "Middle", 30, 18, 89845, 110400},
+					{"39K", "Economy", 39, "Window", 30, 20, 92674, 110400},
+					{"40D", "Economy", 40, "Aisle", 30, 21, 96340, 110400},
+					{"40E", "Economy", 40, "Middle", 30, 17, 76540, 110400},
+					{"40F", "Economy", 40, "Aisle", 30, 21, 105848, 110400},
+					{"40H", "Economy", 40, "Aisle", 30, 18, 83229, 110400},
+					{"40J", "Economy", 40, "Middle", 30, 16, 74825, 110400},
+					{"40K", "Economy", 40, "Window", 30, 22, 102511, 110400}
+					})
+				in
+					Source

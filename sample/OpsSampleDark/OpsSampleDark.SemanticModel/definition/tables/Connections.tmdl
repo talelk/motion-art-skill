@@ -1,5 +1,31 @@
 table Connections
 
+	measure 'Deck booked' = MAXX ( Connections, RELATED ( Departures[Onboard] ) )
+		formatString: #,0
+
+	measure 'Deck next flight' = MAXX ( Connections, RELATED ( Departures[Downstream passengers] ) )
+		formatString: #,0
+
+	measure 'Deck buffer' = MAXX ( Connections, RELATED ( Departures[Buffer minutes] ) )
+		formatString: #,0
+
+	measure 'Deck rebooking' = MAXX ( Connections, RELATED ( Departures[Rebooking MAD] ) )
+		formatString: #,0
+
+	measure 'Deck hold per minute' = MAXX ( Connections, RELATED ( Departures[Hold MAD per minute] ) )
+		formatString: #,0
+
+	measure 'Deck delay per passenger' = MAXX ( Connections, RELATED ( Departures[Delay MAD per passenger minute] ) )
+		formatString: #,0
+
+	measure 'Deck minutes short' = MAXX ( Connections, Connections[Minutes short] )
+		formatString: #,0
+
+	measure 'Deck hold' = IF ( NOT ISBLANK ( [Connecting passengers] ), [Selected hold] )
+		formatString: 0
+
+	measure 'Deck seat plan' = IF ( NOT ISBLANK ( [Connecting passengers] ), CONCATENATEX ( ALL ( Seats ), Seats[Seat] & ":" & ROUND ( 100 * DIVIDE ( Seats[Days sold], Seats[Days offered] ), 0 ), " " ) )
+
 	column Inbound
 		dataType: string
 		summarizeBy: none
@@ -26,19 +52,19 @@ table Connections
 		source =
 				let
 					Source = #table(type table [#"Inbound" = text, #"Departure" = text, #"Connecting passengers" = Int64.Type, #"Minutes short" = Int64.Type], {
-					{"From CDG", "JFK 15:30", 14, 8},
-					{"From MAD", "JFK 15:30", 9, 12},
-					{"From RAK", "JFK 15:30", 6, 18},
-					{"From TUN", "JFK 15:30", 5, 24},
-					{"From LIS", "JFK 15:30", 4, 35},
-					{"From BCN", "DKR 16:10", 7, 5},
-					{"From FCO", "DKR 16:10", 5, 14},
-					{"From BRU", "DKR 16:10", 3, 28},
-					{"From AGA", "DXB 16:45", 11, 9},
-					{"From DKR", "DXB 16:45", 8, 22},
-					{"From ABJ", "DXB 16:45", 6, 33},
-					{"From NDR", "CDG 17:05", 4, 6},
-					{"From OUD", "CDG 17:05", 3, 16}
+					{"From CDG", "JFK 17:45", 14, 8},
+					{"From MAD", "JFK 17:45", 9, 12},
+					{"From RAK", "JFK 17:45", 6, 18},
+					{"From TUN", "JFK 17:45", 5, 24},
+					{"From LIS", "JFK 17:45", 4, 35},
+					{"From BCN", "DKR 18:20", 7, 5},
+					{"From FCO", "DKR 18:20", 5, 14},
+					{"From BRU", "DKR 18:20", 3, 28},
+					{"From AGA", "DXB 18:55", 11, 9},
+					{"From DKR", "DXB 18:55", 8, 22},
+					{"From ABJ", "DXB 18:55", 6, 33},
+					{"From NDR", "CDG 19:15", 4, 6},
+					{"From OUD", "CDG 19:15", 3, 16}
 					})
 				in
 					Source

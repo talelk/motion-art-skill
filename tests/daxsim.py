@@ -254,6 +254,8 @@ class Engine:
             c = self.column(args[0], env)
             return [{c: v} for v in sorted({r[c] for r in self.rows(c[0], flt)})]
         if n == "ALL":
+            if args[0][0] == "name" and args[0][1] in self.tables:
+                return self.tables[args[0][1]]
             c = self.column(args[0], env)
             return [{c: v} for v in sorted({r[c] for r in self.tables[c[0]]})]
         if n == "SELECTEDVALUE":

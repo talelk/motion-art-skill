@@ -4,6 +4,8 @@
 - `sample/` synthetic three-page report in light and dark editions. `python3 sample/build.py` regenerates both, overwriting edits made there.
 - `visuals/` builds the 3D custom visuals: `npm install`, then `npm run build`. `node harness.cjs three out.png` runs a packaged visual in Chrome with a mock host. The Power BI tool also creates a test certificate in `~/pbiviz-certs`.
 - `tests/` `python3 -m unittest discover -s tests`. Cards are run by a small DAX simulator, not the Power BI engine.
+- `sample/FlightDeck` report with the cinematic custom visual embedded. Build: `cd visuals && node build.cjs flightdeck`, then `python3 sample/build.py --deck`.
+- `demo/film/` directs the film: `python3 demo/film/build.py build/flightdeck-film.html film`, then record it with `make_video.cjs`.
 - `demo/` interactive browser preview. `python3 demo/build.py` rebuilds it. Record it with `PLAYWRIGHT_FROM=visuals node powerbi-motion/scripts/make_video.cjs demo/index.html new.mp4`.
 - `./package.sh` writes every deliverable to `build/`.
 - `evol.md` the original roadmap.
@@ -13,7 +15,7 @@
 Extract `build/OpsSample.zip` to a short local Windows path, open `OpsSample.pbip` and select Refresh.
 
 1. **Operations.** With no filter the cards read 81.2%, 86,601, 83.7% (Watch), 846 and 2,550,000. Select CMN-CDG: 80.2%, 25,998, 74.4% (Action needed), 415 and 1,073,000. Narrow the dates to one day: the sparkline becomes a single dot.
-2. **Hold decision.** Pick JFK 15:30.
+2. **Hold decision.** Pick JFK 17:45.
 
    | Hold | Protected | Missed | Delayed | Cost (MAD) | Above best |
    | --- | --- | --- | --- | --- | --- |

@@ -1,0 +1,29 @@
+{
+  "version": "1.0.0.0",
+  "author": {
+    "name": "Power BI Motion",
+    "email": "support@example.com"
+  },
+  "visual": {
+    "name": "motionFlightDeck",
+    "displayName": "Motion Flight Deck",
+    "guid": "motionFlightDeck5A0C7E31D84F4B6E9D2A61C3F7B8E024",
+    "visualClassName": "Visual",
+    "version": "1.0.0.0",
+    "description": "Cinematic 3D view of a flight-hold decision: who boards, who misses and what it costs.",
+    "supportUrl": "https://example.com/support",
+    "gitHubUrl": ""
+  },
+  "resources": [
+    {
+      "resourceId": "rId0",
+      "sourceType": 5,
+      "file": "resources/motionFlightDeck5A0C7E31D84F4B6E9D2A61C3F7B8E024.pbiviz.json"
+    }
+  ],
+  "metadata": {
+    "pbivizjson": {
+      "resourceId": "rId0"
+    }
+  }
+}

@@ -5,6 +5,7 @@ import json
 import random
 import shutil
 import subprocess
+import sys
 import tempfile
 from pathlib import Path
 
@@ -56,6 +57,17 @@ MEASURES = {
         "Card disruption cost": ('KR.KpiVariance ( "Disruption cost (MAD)", [Disruption cost], [Cost without hold], "#,0", FALSE (), "vs leaving on time", [UI Theme] )', None),
         "Card cost above best": ('KR.Status ( "Cost above best hold (MAD)", [Disruption cost] - [Lowest cost], 1, 25000, "#,0", "Lowest cost|Near the best|Costly|No data", "Costly from 25,000 MAD", [UI Theme] )', None),
     },
+    "Connections": {  # one value per connecting flight, for the Flight Deck visual
+        "Deck booked": ("MAXX ( Connections, RELATED ( Departures[Onboard] ) )", "#,0"),
+        "Deck next flight": ("MAXX ( Connections, RELATED ( Departures[Downstream passengers] ) )", "#,0"),
+        "Deck buffer": ("MAXX ( Connections, RELATED ( Departures[Buffer minutes] ) )", "#,0"),
+        "Deck rebooking": ("MAXX ( Connections, RELATED ( Departures[Rebooking MAD] ) )", "#,0"),
+        "Deck hold per minute": ("MAXX ( Connections, RELATED ( Departures[Hold MAD per minute] ) )", "#,0"),
+        "Deck delay per passenger": ("MAXX ( Connections, RELATED ( Departures[Delay MAD per passenger minute] ) )", "#,0"),
+        "Deck minutes short": ("MAXX ( Connections, Connections[Minutes short] )", "#,0"),
+        "Deck hold": ("IF ( NOT ISBLANK ( [Connecting passengers] ), [Selected hold] )", "0"),
+        "Deck seat plan": ('IF ( NOT ISBLANK ( [Connecting passengers] ), CONCATENATEX ( ALL ( Seats ), Seats[Seat] & ":" & ROUND ( 100 * DIVIDE ( Seats[Days sold], Seats[Days offered] ), 0 ), " " ) )', None),
+    },
     "Seats": {
         "Seat count": ("COUNTROWS ( Seats )", "#,0"),
         "Seat occupancy": ("DIVIDE ( SUM ( Seats[Days sold] ), SUM ( Seats[Days offered] ) )", "0.0%"),
@@ -74,15 +86,15 @@ MEASURES = {
 HOLDS = [(m,) for m in range(0, 45, 5)]
 DEPARTURE_COLUMNS = [("Departure", "string"), ("Onboard", "int64"), ("Downstream passengers", "int64"), ("Buffer minutes", "int64"),
                      ("Rebooking MAD", "int64"), ("Hold MAD per minute", "int64"), ("Delay MAD per passenger minute", "int64")]
-DEPARTURES = [("JFK 15:30", 266, 240, 15, 4200, 900, 2), ("DKR 16:10", 141, 160, 20, 2600, 450, 2),
-              ("DXB 16:45", 251, 0, 60, 3400, 900, 2), ("CDG 17:05", 152, 310, 10, 1500, 450, 2)]
+DEPARTURES = [("JFK 17:45", 266, 240, 15, 4200, 900, 2), ("DKR 18:20", 141, 160, 20, 2600, 450, 2),
+              ("DXB 18:55", 251, 0, 60, 3400, 900, 2), ("CDG 19:15", 152, 310, 10, 1500, 450, 2)]
 CONNECTION_COLUMNS = [("Inbound", "string"), ("Departure", "string"), ("Connecting passengers", "int64"), ("Minutes short", "int64")]
 CONNECTIONS = [
-    ("From CDG", "JFK 15:30", 14, 8), ("From MAD", "JFK 15:30", 9, 12), ("From RAK", "JFK 15:30", 6, 18),
-    ("From TUN", "JFK 15:30", 5, 24), ("From LIS", "JFK 15:30", 4, 35),
-    ("From BCN", "DKR 16:10", 7, 5), ("From FCO", "DKR 16:10", 5, 14), ("From BRU", "DKR 16:10", 3, 28),
-    ("From AGA", "DXB 16:45", 11, 9), ("From DKR", "DXB 16:45", 8, 22), ("From ABJ", "DXB 16:45", 6, 33),
-    ("From NDR", "CDG 17:05", 4, 6), ("From OUD", "CDG 17:05", 3, 16)]
+    ("From CDG", "JFK 17:45", 14, 8), ("From MAD", "JFK 17:45", 9, 12), ("From RAK", "JFK 17:45", 6, 18),
+    ("From TUN", "JFK 17:45", 5, 24), ("From LIS", "JFK 17:45", 4, 35),
+    ("From BCN", "DKR 18:20", 7, 5), ("From FCO", "DKR 18:20", 5, 14), ("From BRU", "DKR 18:20", 3, 28),
+    ("From AGA", "DXB 18:55", 11, 9), ("From DKR", "DXB 18:55", 8, 22), ("From ABJ", "DXB 18:55", 6, 33),
+    ("From NDR", "CDG 19:15", 4, 6), ("From OUD", "CDG 19:15", 3, 16)]
 SEAT_COLUMNS = [("Seat", "string"), ("Cabin", "string"), ("Row", "int64"), ("Position", "string"), ("Days offered", "int64"),
                 ("Days sold", "int64"), ("Revenue MAD", "int64"), ("Target MAD", "int64")]
 
@@ -287,6 +299,20 @@ def hold(grid):
 
 
 SEAT_MAP = "cabin787.topojson"
+DECK = HERE.parent / "build/visuals/flightdeck/dist/resources"
+DECK_ROLES = {"People": "Connecting passengers", "MinutesShort": "Deck minutes short", "Booked": "Deck booked", "NextFlight": "Deck next flight", "Buffer": "Deck buffer",
+              "Rebooking": "Deck rebooking", "HoldPerMinute": "Deck hold per minute", "DelayPerPassenger": "Deck delay per passenger", "Hold": "Deck hold", "SeatPlan": "Deck seat plan"}
+
+
+def flight_deck(grid, guid):
+    """Full-bleed page holding only the packaged custom visual."""
+    p = Page("Flight deck", grid, "", "")
+    p.visuals.clear()
+    state = {r: {"projections": [projection("Column", "Connections", c, True)]} for r, c in (("Inbound", "Inbound"), ("Departure", "Departure"))}
+    state.update({r: {"projections": [measure(m)]} for r, m in DECK_ROLES.items()})
+    p.add("deck", (0, 0, grid["width"], grid["height"]), {"visualType": guid, "query": {"queryState": state},
+          "visualContainerObjects": {"background": [{"properties": {"show": lit("false")}}], "title": [{"properties": {"show": lit("false")}}]}})
+    return p
 
 
 def seat_topology():
@@ -331,7 +357,7 @@ def cabin(grid, colors):
     return p
 
 
-def build_edition(name, mode):
+def build_edition(name, mode, deck=False):
     with tempfile.TemporaryDirectory() as tmp:
         pack = Path(tmp) / "pack"
         subprocess.run(["node", SKILL / "scripts/design.cjs", SKILL / "assets/design/brands.json", pack, "0"], check=True, stdout=subprocess.DEVNULL)
@@ -356,16 +382,27 @@ def build_edition(name, mode):
                                        "datasetReference": {"byPath": {"path": f"../{name}.SemanticModel"}}})
     write(report + "definition/version.json", {"$schema": SCHEMA + d + "versionMetadata/1.0.0/schema.json", "version": "2.0.0"})
     theme_file = f"Atlas{mode}.json"
+    packages = []
+    if deck:
+        source = next(DECK.glob("*.pbiviz.json"), None)
+        if not source:
+            raise SystemExit("Package the visual first: cd visuals && node build.cjs flightdeck")
+        plugin = json.loads(source.read_text(encoding="utf-8"))
+        guid, file = plugin["visual"]["guid"], source.name
+        write(report + f"CustomVisuals/{guid}/package.json", {"version": plugin["visual"]["version"], "author": plugin["author"], "visual": plugin["visual"],
+              "resources": [{"resourceId": "rId0", "sourceType": 5, "file": f"resources/{file}"}], "metadata": {"pbivizjson": {"resourceId": "rId0"}}})
+        write(report + f"CustomVisuals/{guid}/resources/{file}", source.read_text(encoding="utf-8"))
+        packages = [{"name": guid, "type": "CustomVisual", "items": [{"name": file, "path": file, "type": "CustomVisualMetadata"}]}]
     write(report + "definition/report.json", {
         "$schema": SCHEMA + d + "report/3.0.0/schema.json",
         "themeCollection": {"customTheme": {"name": theme_file, "type": "RegisteredResources",
                                             "reportVersionAtImport": {"visual": "2.9.0", "report": "3.0.0", "page": "2.0.0"}}},
         "resourcePackages": [{"name": "RegisteredResources", "type": "RegisteredResources",
                               "items": [{"name": theme_file, "path": theme_file, "type": "CustomTheme"},
-                                        {"name": SEAT_MAP, "path": SEAT_MAP, "type": "ShapeMap"}]}]})
+                                        {"name": SEAT_MAP, "path": SEAT_MAP, "type": "ShapeMap"}]}, *packages]})
     write(report + "StaticResources/RegisteredResources/" + theme_file, look)
     write(report + "StaticResources/RegisteredResources/" + SEAT_MAP, json.dumps(seat_topology(), separators=(",", ":")))
-    pages = [operations(grid), hold(grid), cabin(grid, c)]
+    pages = [*([flight_deck(grid, guid)] if deck else []), operations(grid), hold(grid), cabin(grid, c)]
     write(report + "definition/pages/pages.json", {"$schema": SCHEMA + d + "pagesMetadata/1.0.0/schema.json",
                                                    "pageOrder": [p.id for p in pages], "activePageName": pages[0].id})
     for p in pages:
@@ -401,6 +438,8 @@ VISIBLE_NUMBERS = {("Hold", "Minutes"), ("Connections", "Minutes short"), ("Seat
 def main():
     build_edition("OpsSample", "Light")
     build_edition("OpsSampleDark", "Dark")
+    if "--deck" in sys.argv:  # needs the packaged custom visual and a tenant that allows it
+        build_edition("FlightDeck", "Dark", deck=True)
 
 
 if __name__ == "__main__":

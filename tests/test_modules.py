@@ -143,17 +143,17 @@ class Action(unittest.TestCase):
     def test_rules(self):
         me = types.SimpleNamespace(executing_user={"PreferredUsername": "someone"})
         db, log = self.database()
-        self.assertIn("needs approval", self.run(db, me, "JFK 15:30", 25, "Protects 34 connections"))
+        self.assertIn("needs approval", self.run(db, me, "JFK 17:45", 25, "Protects 34 connections"))
         self.assertIn("commit", log)
         self.assertEqual(log[1][1][4], "someone")
-        for args in (("JFK 15:30", 90, "Protects 34 connections"), ("", 10, "Protects 34 connections"), ("JFK 15:30", 10, "ok")):
+        for args in (("JFK 17:45", 90, "Protects 34 connections"), ("", 10, "Protects 34 connections"), ("JFK 17:45", 10, "ok")):
             db, log = self.database()
             with self.assertRaises(self.Thrown):
                 self.run(db, me, *args)
             self.assertEqual(log, [])
         db, log = self.database(waiting=1)
         with self.assertRaises(self.Thrown):
-            self.run(db, me, "JFK 15:30", 25, "Protects 34 connections")
+            self.run(db, me, "JFK 17:45", 25, "Protects 34 connections")
         self.assertNotIn("commit", log)
         self.assertIn("closed", log)
 
