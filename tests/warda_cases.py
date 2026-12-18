@@ -170,6 +170,12 @@ class Native(unittest.TestCase):
         columns = {c[0] for t in report.TABLES.values() for c in t[0]}
         self.assertLessEqual(used, {*MEASURES, *columns})
 
+    def test_dates_have_a_format(self):
+        """Power BI shows the format of the model, so a raw yyyy-mm-dd would appear on the axes."""
+        for table, column, form in (("Mois", "Mois", "mmm"), ("Semaine", "Semaine", "d mmm")):
+            text = (Path(report.__file__).parents[1] / f"WardaDesk/WardaDesk.SemanticModel/definition/tables/{table}.tmdl").read_text()
+            self.assertIn(f"\tcolumn {column}\n\t\tdataType: dateTime\n\t\tformatString: {form}\n", text)
+
     def test_names_differ(self):
         for table, ms in report.MEASURES.items():
             self.assertFalse({m.casefold() for m in ms} & {c[0].casefold() for c in report.TABLES[table][0]}, table)

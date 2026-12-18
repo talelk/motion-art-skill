@@ -2,7 +2,7 @@ table Semaine
 
 	column Semaine
 		dataType: dateTime
-		formatString: yyyy-mm-dd
+		formatString: d mmm
 		summarizeBy: none
 		sourceColumn: Semaine
 

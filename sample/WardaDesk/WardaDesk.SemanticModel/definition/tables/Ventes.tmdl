@@ -20,7 +20,7 @@ table Ventes
 
 	column Mois
 		dataType: dateTime
-		formatString: yyyy-mm-dd
+		formatString: mmm
 		summarizeBy: none
 		sourceColumn: Mois
 

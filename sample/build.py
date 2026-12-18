@@ -178,6 +178,11 @@ def check_names():
         seen |= {m.casefold() for m in ms}
 
 
+def date_format(column):
+    """Format of a date column in the model. The browser preview reads it here too, so both show the same text."""
+    return "mmm" if column in ("Mois", "Month") else "d mmm"
+
+
 def tmdl_table(name, columns, rows, measures=""):
     q = lambda n: f"'{n}'" if not n.isalnum() else n
     out = [f"table {q(name)}", ""]
@@ -185,7 +190,7 @@ def tmdl_table(name, columns, rows, measures=""):
     for c, t in columns:
         out += [f"\tcolumn {q(c)}", f"\t\tdataType: {t}"]
         if t == "dateTime":
-            out.append("\t\tformatString: yyyy-mm-dd")
+            out.append(f"\t\tformatString: {date_format(c)}")
         if t in ("int64", "double") and (name, c) not in VISIBLE_NUMBERS or c == "Shape":
             out.append("\t\tisHidden")
         out += ["\t\tsummarizeBy: none", f"\t\tsourceColumn: {c}", ""]

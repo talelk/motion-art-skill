@@ -44,7 +44,7 @@ table Operations
 
 	column Date
 		dataType: dateTime
-		formatString: yyyy-mm-dd
+		formatString: d mmm
 		summarizeBy: none
 		sourceColumn: Date
 

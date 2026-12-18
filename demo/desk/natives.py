@@ -6,6 +6,8 @@ import datetime as dt
 import html as H
 import re
 
+from build import date_format  # sample/build.py, already loaded by the page builder
+
 lit = lambda e: e["expr"]["Literal"]["Value"]
 value = lambda e: lit(e).strip("'")
 number = lambda e: float(re.sub(r"[DL]$", "", value(e)))
@@ -47,7 +49,7 @@ class Draw:
 
     def show(self, p, x):
         if isinstance(x, (dt.date, dt.datetime)):
-            return self.fmt(x, "mmm" if self.column(p)[1] in ("Mois", "Month") else "d mmm")
+            return self.fmt(x, date_format(self.column(p)[1]))
         f = None if self.column(p) else self.formats.get(p["field"]["Measure"]["Property"])
         return "" if x is None else self.fmt(x, f) if f else str(x)
 
