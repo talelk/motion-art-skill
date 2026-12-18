@@ -1,0 +1,3 @@
+relationship postes_comptes
+	fromColumn: Postes.Année
+	toColumn: Comptes.Année

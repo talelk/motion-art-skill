@@ -9,10 +9,11 @@ from pathlib import Path
 
 import system
 from frame import picture, slicer
+from kit import blank as page, color, open_table
 from native import Native
-from system import I, N, RADIUS, S, T, TOKENS, after, box, each, line, role, svg, tone, when, words
+from system import I, N, RADIUS, S, T, after, box, each, line, role, svg, tone, when, words
 
-from data import LOST, MAP, OVERTIME, STORAGE
+from data import LOST, OVERTIME, STORAGE
 
 LOGO = json.loads((Path(__file__).parent / "logo.json").read_text())
 W, M = 1440, 40
@@ -24,19 +25,6 @@ one = lambda e: f'SUBSTITUTE ( FORMAT ( {e}, "0.0", "en-US" ), ".", "," )'
 pct = lambda e: f'FORMAT ( 100 * ( {e} ), "0", "en-US" ) & "{NB}%"'
 signed = lambda e: f'IF ( {e} < 0, "−", "+" ) & ' + one(f"ABS ( 100 * ( {e} ) )") + f' & "{NB}%"'
 system.MOTION = system.MOTION.replace("@media(", "@keyframes sway{from{transform:rotate(-3deg)}to{transform:rotate(3deg)}}@keyframes shine{from{stroke-dashoffset:120}to{stroke-dashoffset:0}}.sway{transform-box:fill-box;transform-origin:50% 50%;animation:sway 3.6s ease-in-out infinite alternate}.shine{animation:shine 6s linear infinite}@media(", 1).replace(".fly,.flow,.ping{", ".fly,.flow,.ping,.shine{")
-
-
-def style():
-    sheet = "svg{" + "".join(f"--{k}:{v};" for k, v in TOKENS["Light"].items()) + "}text{font-family:'Segoe UI',Selawik,Arial,sans-serif;fill:var(--ink)}.num,.head,.hero{letter-spacing:-.02em}.num,.hero{font-variant-numeric:tabular-nums}"
-    sheet += "".join(f".{k}{{font-size:{s}px;font-weight:{w}}}" for k, (s, w) in TOKENS["type"].items()) + ".b{font-weight:600}" + system.MOTION
-    return f'"<style>{sheet}</style>"'
-
-
-def color(tests, last):
-    out = f'"{TOKENS["Light"][last]}"'
-    for test, name in reversed(tests):
-        out = f'IF ( {test}, "{TOKENS["Light"][name]}", {out} )'
-    return out
 
 
 COLORS = {"Ui surface": color([], "surface"), "Ui ink": color([], "ink"), "Ui muted": color([], "muted"), "Color line": color([], "red"),
@@ -230,13 +218,6 @@ CARDS = {"Card logo": emblem(), "Card ventes": VENTES, "Card ventes bas": B1, "C
 
 
 # Pages ------------------------------------------------------------------------
-def page(b, name, grid):
-    p = b.Page(name, grid, "", "")
-    p.visuals.clear()
-    p.background = TOKENS["Light"]["surface"]
-    return p
-
-
 def top(b, p, x=658):
     """Logo in the middle, native tabs on the left."""
     picture(b, p, "Card logo", (x, 2, 124, 124), "Logo Warda", 0)
@@ -249,12 +230,6 @@ def top(b, p, x=658):
         if part.get("selector", {}).get("id") == "selected":
             part["properties"]["fontColor"] = n.fixed("red")
     return n
-
-
-def open_table(b, p):
-    o, n = p.visuals[-1]["visual"]["objects"], Native(b, p)
-    o["columnHeaders"][0]["properties"].update(fontColor=n.fixed("muted"), backColor=n.fixed("surface"))
-    o["grid"][0]["properties"].update(gridHorizontal=b.lit("true"), gridHorizontalColor=n.fixed("line"), gridHorizontalWeight=b.lit("1D"))
 
 
 def pages(b, grid, guids):

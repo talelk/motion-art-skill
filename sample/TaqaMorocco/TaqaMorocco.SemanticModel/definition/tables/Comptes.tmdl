@@ -1,0 +1,184 @@
+table Comptes
+
+	measure 'An' = SELECTEDVALUE ( Comptes[Année], 2025 )
+		formatString: 0
+
+	measure 'Frais de puissance' = DIVIDE ( SUM ( Comptes[Puissance kDH] ), 1000 )
+		formatString: #,0
+
+	measure 'Frais énergie' = DIVIDE ( SUM ( Comptes[Énergie kDH] ), 1000 )
+		formatString: #,0
+
+	measure 'Autres ventes' = DIVIDE ( SUM ( Comptes[Autres revenus kDH] ), 1000 )
+		formatString: #,0
+
+	measure 'CA' = DIVIDE ( SUM ( Comptes[Chiffre affaires kDH] ), 1000 )
+		formatString: #,0
+
+	measure 'Reprises et divers' = DIVIDE ( SUM ( Comptes[Reprises kDH] ) + SUM ( Comptes[Autres produits kDH] ), 1000 )
+		formatString: #,0
+
+	measure 'Achats et charges' = DIVIDE ( SUM ( Comptes[Achats kDH] ), 1000 )
+		formatString: #,0
+
+	measure 'Salaires' = DIVIDE ( SUM ( Comptes[Personnel kDH] ), 1000 )
+		formatString: #,0
+
+	measure 'Amortissements' = DIVIDE ( SUM ( Comptes[Dotations kDH] ), 1000 )
+		formatString: #,0
+
+	measure 'Impôts et taxes' = DIVIDE ( SUM ( Comptes[Impots kDH] ) + SUM ( Comptes[Taxes kDH] ), 1000 )
+		formatString: #,0
+
+	measure 'Frais financiers' = DIVIDE ( 0 - SUM ( Comptes[Financier kDH] ) - SUM ( Comptes[Non courant kDH] ), 1000 )
+		formatString: #,0
+
+	measure 'Part des minoritaires' = DIVIDE ( SUM ( Comptes[Minoritaires kDH] ), 1000 )
+		formatString: #,0
+
+	measure 'Résultat net' = DIVIDE ( SUM ( Comptes[Part groupe kDH] ), 1000 )
+		formatString: #,0
+
+	measure 'EBITDA' = DIVIDE ( SUM ( Comptes[Ebitda kDH] ), 1000 )
+		formatString: #,0
+
+	measure 'Résultat exploitation' = DIVIDE ( SUM ( Comptes[Exploitation kDH] ), 1000 )
+		formatString: #,0
+
+	measure 'Marge exploitation' = DIVIDE ( [Résultat exploitation], [CA] )
+		formatString: 0.0%
+
+	measure 'CA avant' = VAR __a = [An] RETURN CALCULATE ( [CA], Comptes[Année] = __a - 1 )
+		formatString: #,0
+
+	measure 'EBITDA avant' = VAR __a = [An] RETURN CALCULATE ( [EBITDA], Comptes[Année] = __a - 1 )
+		formatString: #,0
+
+	measure 'Marge avant' = VAR __a = [An] RETURN CALCULATE ( [Marge exploitation], Comptes[Année] = __a - 1 )
+		formatString: #,0
+
+	column Année
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: Année
+
+	column 'Puissance kDH'
+		dataType: int64
+		isHidden
+		summarizeBy: none
+		sourceColumn: Puissance kDH
+
+	column 'Énergie kDH'
+		dataType: int64
+		isHidden
+		summarizeBy: none
+		sourceColumn: Énergie kDH
+
+	column 'Autres revenus kDH'
+		dataType: int64
+		isHidden
+		summarizeBy: none
+		sourceColumn: Autres revenus kDH
+
+	column 'Chiffre affaires kDH'
+		dataType: int64
+		isHidden
+		summarizeBy: none
+		sourceColumn: Chiffre affaires kDH
+
+	column 'Autres produits kDH'
+		dataType: int64
+		isHidden
+		summarizeBy: none
+		sourceColumn: Autres produits kDH
+
+	column 'Reprises kDH'
+		dataType: int64
+		isHidden
+		summarizeBy: none
+		sourceColumn: Reprises kDH
+
+	column 'Achats kDH'
+		dataType: int64
+		isHidden
+		summarizeBy: none
+		sourceColumn: Achats kDH
+
+	column 'Taxes kDH'
+		dataType: int64
+		isHidden
+		summarizeBy: none
+		sourceColumn: Taxes kDH
+
+	column 'Personnel kDH'
+		dataType: int64
+		isHidden
+		summarizeBy: none
+		sourceColumn: Personnel kDH
+
+	column 'Dotations kDH'
+		dataType: int64
+		isHidden
+		summarizeBy: none
+		sourceColumn: Dotations kDH
+
+	column 'Exploitation kDH'
+		dataType: int64
+		isHidden
+		summarizeBy: none
+		sourceColumn: Exploitation kDH
+
+	column 'Financier kDH'
+		dataType: int64
+		isHidden
+		summarizeBy: none
+		sourceColumn: Financier kDH
+
+	column 'Non courant kDH'
+		dataType: int64
+		isHidden
+		summarizeBy: none
+		sourceColumn: Non courant kDH
+
+	column 'Impots kDH'
+		dataType: int64
+		isHidden
+		summarizeBy: none
+		sourceColumn: Impots kDH
+
+	column 'Consolidé kDH'
+		dataType: int64
+		isHidden
+		summarizeBy: none
+		sourceColumn: Consolidé kDH
+
+	column 'Minoritaires kDH'
+		dataType: int64
+		isHidden
+		summarizeBy: none
+		sourceColumn: Minoritaires kDH
+
+	column 'Part groupe kDH'
+		dataType: int64
+		isHidden
+		summarizeBy: none
+		sourceColumn: Part groupe kDH
+
+	column 'Ebitda kDH'
+		dataType: int64
+		isHidden
+		summarizeBy: none
+		sourceColumn: Ebitda kDH
+
+	partition Comptes = m
+		mode: import
+		source =
+				let
+					Source = #table(type table [#"Année" = Int64.Type, #"Puissance kDH" = Int64.Type, #"Énergie kDH" = Int64.Type, #"Autres revenus kDH" = Int64.Type, #"Chiffre affaires kDH" = Int64.Type, #"Autres produits kDH" = Int64.Type, #"Reprises kDH" = Int64.Type, #"Achats kDH" = Int64.Type, #"Taxes kDH" = Int64.Type, #"Personnel kDH" = Int64.Type, #"Dotations kDH" = Int64.Type, #"Exploitation kDH" = Int64.Type, #"Financier kDH" = Int64.Type, #"Non courant kDH" = Int64.Type, #"Impots kDH" = Int64.Type, #"Consolidé kDH" = Int64.Type, #"Minoritaires kDH" = Int64.Type, #"Part groupe kDH" = Int64.Type, #"Ebitda kDH" = Int64.Type], {
+					{2022, 4305345, 8989049, 309167, 13603562, 3037, 23903, 9552546, 24061, 300565, 840487, 2912844, -380910, -85003, 770293, 1676638, 373919, 1302719, 3730000},
+					{2023, 4251741, 8579307, 359623, 13190671, 132, 6711, 9315550, 24548, 295334, 854496, 2707587, -583606, -98029, 676729, 1349223, 311896, 1037327, 3559000},
+					{2024, 4253642, 6210959, 413477, 10878079, 7709, 9144, 7118616, 23828, 285956, 833918, 2632614, -404313, -131140, 720085, 1377076, 324252, 1052824, 3454000},
+					{2025, 4004855, 6240372, 392414, 10637640, 11, 61066, 7125379, 24204, 293653, 812770, 2442711, -371286, -86771, 709819, 1274835, 294114, 980722, 3199000}
+					})
+				in
+					Source

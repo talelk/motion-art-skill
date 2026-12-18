@@ -4,6 +4,10 @@ Run from the skill directory. Every generator refuses to overwrite existing outp
 
 | Need | Command | Notes |
 | --- | --- | --- |
+| Company report | `python3 scripts/new_report.py folder Name --title "Company, concept" --locale fr-FR` | Builds at once. Then `report.py preview` or `report.py film`. See [company reports](company.md) |
+| Look at every state | `node scripts/check_preview.cjs preview.html out/ --states 12` | Text over text, clipped text, cut cells, page errors, one capture per state. Set `PLAYWRIGHT_FROM`. Add `--flat` to leave 3D visuals out |
+| Country or region outline | `python3 -I scripts/make_map.py config.json shapes.shp out.json` | Shapefile to short SVG paths, with `merge` for one outline |
+| Logo shapes | `python3 -I scripts/extract_logo.py logo.svg out.json --source "address, owner"` | Vector shapes only. Reports what it ignored |
 | What-if scenario | `python3 scripts/make_scenario.py assets/scenarios/price.json out/` | Needs a benefit and a cost. Templates: price, staffing, discount, capacity |
 | Floor plan or twin | `python3 scripts/make_plan.py assets/plans/branch.json out/` | TopoJSON plus key table. Templates: branch, datacenter, store, terminal, hospital |
 | Routes with coordinates | `python3 scripts/make_routes.py places.csv routes.csv out.csv` | Adds great-circle distance |

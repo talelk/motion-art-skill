@@ -2,21 +2,15 @@
 
 It reuses the sample generator with its own tables, measures, tokens and pages.
 """
-import json
 import sys
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 sys.path[:0] = [str(HERE.parent), str(HERE)]
 import build as base  # noqa: E402
-import system  # noqa: E402
+import kit  # noqa: E402
 
-tokens = json.loads((HERE / "tokens.json").read_text())
-system.TOKENS["type"], system.TOKENS["Light"], system.TOKENS["Dark"] = tokens["type"], tokens["colors"], tokens["colors"]
-system.RADIUS.clear(); system.RADIUS.update(tokens["radius"])  # noqa: E702
-import native  # noqa: E402
-
-native.FIXED = tokens["colors"]
+kit.dress(HERE, "en-US")  # before data and pages, which read the colours
 import data  # noqa: E402
 import pages  # noqa: E402
 
@@ -36,7 +30,7 @@ base.MEASURES = MEASURES = {
         "Seat revenue": ("SUM ( Seats[Revenue TND] )", "#,0"), "Revenue gap": ("[Seat revenue] - SUM ( Seats[Target TND] )", "#,0"),
         "Weak seats": ("IF ( ISBLANK ( [Seat count] ), BLANK (), COALESCE ( COUNTROWS ( FILTER ( Seats, Seats[Days sold] < 0.6 * Seats[Days offered] ) ), 0 ) )", "#,0"),
         "Cabin plan": ('IF ( SELECTEDVALUE ( Seats[Plan order] ) = CALCULATE ( MIN ( Seats[Plan order] ), ALLSELECTED ( Seats ) ), CONCATENATEX ( ALL ( Seats ), Seats[Seat] & ":" & ROUND ( 100 * DIVIDE ( Seats[Days sold], Seats[Days offered] ), 0 ), " " ) )', None)},
-    "Desk": {**{k: (v, None) for k, v in {**pages.CARDS, **pages.COLORS}.items()}, "Desk style": (pages.style(), None)},
+    "Desk": {**{k: (v, None) for k, v in {**pages.CARDS, **pages.COLORS}.items()}, "Desk style": (kit.style(), None)},
 }
 base.TABLES, base.RELATIONSHIPS = TABLES, RELATIONSHIPS = data.TABLES, data.RELATIONSHIPS
 base.VISIBLE_NUMBERS = {("Delay", "Minutes"), ("Legs", "Leg"), ("Seats", "Row")}

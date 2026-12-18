@@ -1,0 +1,16 @@
+{"duration": 73, "cursor": "#002C5D", "steps": [
+  [0, "Synthèse", [2025]],
+  [8, "Synthèse", [2021], "2021"],
+  [13, "Synthèse", [2025], "2025"],
+  [18, "Réseau", [null], "Réseau"],
+  [25, "Réseau", ["Centre-Est"], "Centre-Est"],
+  [29, "Réseau", ["Grand Tunis"], "Grand Tunis"],
+  [33.5, "Croissance", ["Dépôts"], "Croissance"],
+  [39, "Croissance", ["Crédits"], "Crédits"],
+  [43.5, "Croissance", ["Paiements"], "Paiements"],
+  [48, "Simulateur", [-5, 6], "Simulateur"],
+  [54, "Simulateur", [5, 6], "5"],
+  [58, "Simulateur", [5, 12], "12"],
+  [62, "Simulateur", [10, 12], "10"],
+  [67, "Synthèse", [2025], "Synthèse"]
+]}

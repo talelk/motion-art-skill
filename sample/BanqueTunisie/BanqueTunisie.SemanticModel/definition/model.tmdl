@@ -1,0 +1,14 @@
+model Model
+	culture: fr-FR
+	defaultPowerBIDataSourceVersion: powerBI_V3
+	sourceQueryCulture: fr-FR
+
+annotation __PBI_TimeIntelligenceEnabled = 0
+
+ref table Comptes
+ref table Postes
+ref table Agences
+ref table Marge
+ref table Frais
+ref table Lignes
+ref table Desk

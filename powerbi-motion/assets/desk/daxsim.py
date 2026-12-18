@@ -1,4 +1,4 @@
-"""Tiny DAX evaluator covering only what the KR library and the sample use.
+"""Tiny DAX evaluator covering only what the KR library and the reports use.
 
 It is a simulation for catching logic, syntax and SVG mistakes offline. It is not the Power BI engine.
 """
@@ -318,3 +318,13 @@ class Engine:
         if n not in simple:
             raise NameError(f"Function not simulated: {n}")
         return simple[n](*v)
+
+
+def tables(model):
+    """Expand each fact row with its related dimension rows, as the model relationships would. `model` has TABLES and RELATIONSHIPS."""
+    out = {t: [{(t, c): v for (c, _), v in zip(cols, r)} for r in rows] for t, (cols, rows) in model.TABLES.items()}
+    for many, one, key in model.RELATIONSHIPS:
+        index = {r[(one, key)]: r for r in out[one]}
+        assert len(index) == len(out[one]), f"{one}[{key}] must be unique"
+        out[many] = [{**r, **index[r[(many, key)]]} for r in out[many]]
+    return out

@@ -6,7 +6,7 @@ import datetime as dt
 import html as H
 import re
 
-from build import date_format  # sample/build.py, already loaded by the page builder
+from generator import date_format
 
 lit = lambda e: e["expr"]["Literal"]["Value"]
 value = lambda e: lit(e).strip("'")
@@ -23,6 +23,12 @@ def prop(v, part, name, where=None, kind="objects", default=None):
 class Draw:
     def __init__(self, run, fmt, tables, formats):
         self.run, self.fmt, self.tables, self.formats = run, fmt, tables, formats
+        self.asked, self.shown = {}, {}  # rows each table was asked for and rows it showed, over every state
+
+    @property
+    def hidden(self):
+        """Table description: (rows never shown, rows). Power BI drops a row when all its measures are blank."""
+        return {k: (len(v - self.shown[k]), len(v)) for k, v in self.asked.items()}
 
     def color(self, c, flt):
         e = c["solid"]["color"]["expr"]
@@ -57,6 +63,10 @@ class Draw:
         """HTML table. `art` stores a cell picture and returns its number."""
         ps, o = v["query"]["queryState"]["Values"]["projections"], v["objects"]
         rows, sort = self.rows(ps, flt), v["query"]["sortDefinition"]["sort"][0]
+        keys = [self.column(p) for p in ps if self.column(p)]
+        name, pick = value(v["visualContainerObjects"]["general"][0]["properties"]["altText"]), lambda r: tuple(r[k] for k in keys)
+        self.asked.setdefault(name, set()).update(pick(r) for r in self.tables[keys[0][0]] if all(k in r for k in keys))
+        self.shown.setdefault(name, set()).update(tuple(next(iter(here[k])) for k in keys) for here, _ in rows)
         at = next(i for i, p in enumerate(ps) if p["field"] == sort["field"])
         rows.sort(key=lambda r: r[1][at], reverse=sort["direction"] == "Descending")
         widths = [number(prop(v, "columnWidth", "value", p["queryRef"])) for p in ps]
@@ -76,7 +86,7 @@ class Draw:
                     continue
                 if ref in tops:
                     bar = prop(v, "columnFormatting", "dataBars", ref)
-                    look += f";background-image:linear-gradient({(c := self.color(bar['positiveColor'], here))},{c});background-repeat:no-repeat;background-origin:content-box;background-size:{100 * abs(x or 0) / (tops[ref] or 1):.1f}% 100%"
+                    look += f";background-image:linear-gradient({(c := self.color(bar['positiveColor'], here))},{c});background-repeat:no-repeat;background-origin:content-box;{'background-position:right;' if value(bar['reverseDirection']) == 'true' else ''}background-size:{100 * abs(x or 0) / (tops[ref] or 1):.1f}% 100%"
                     x = None if value(bar["hideText"]) == "true" else x
                 out += f"<td style='{look}'>{H.escape(self.show(p, x))}</td>"
             out += "</tr>"

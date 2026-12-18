@@ -16,13 +16,13 @@ table Famille
 		source =
 				let
 					Source = #table(type table [#"Nom" = text, #"Ordre" = Int64.Type], {
-					{"P\u00e2tes longues", 1},
-					{"Int\u00e9grales", 2},
-					{"P\u00e2tes courtes", 3},
-					{"Sp\u00e9ciales", 4},
+					{"Pâtes longues", 1},
+					{"Intégrales", 2},
+					{"Pâtes courtes", 3},
+					{"Spéciales", 4},
 					{"Couscous", 5},
 					{"Traditionnelles", 6},
-					{"P\u00e2tes \u00e0 soupe", 7}
+					{"Pâtes à soupe", 7}
 					})
 				in
 					Source

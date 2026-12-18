@@ -1,0 +1,35 @@
+table Lignes
+
+	measure 'Ligne 2025' = SWITCH ( SELECTEDVALUE ( Lignes[N] ), 1, CALCULATE ( [Marge intérêts], Comptes[Année] = 2025 ), 2, CALCULATE ( [PNB], Comptes[Année] = 2025 ), 3, CALCULATE ( [Frais généraux], Comptes[Année] = 2025 ), 4, CALCULATE ( [Provisions], Comptes[Année] = 2025 ), 5, CALCULATE ( [Impôts], Comptes[Année] = 2025 ), 6, [Résultat 2025] )
+		formatString: 0.0
+
+	measure 'Ligne écart' = SWITCH ( SELECTEDVALUE ( Lignes[N] ), 1, [Effet marge], 2, [Effet marge], 3, 0 - [Effet frais], 4, 0, 5, ( [Effet marge] + [Effet frais] ) * [Taux impôt], 6, [Écart résultat] )
+		formatString: +0.0;-0.0;0.0
+
+	measure 'Ligne simulée' = [Ligne 2025] + [Ligne écart]
+		formatString: 0.0
+
+	column N
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: N
+
+	column Ligne
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Ligne
+
+	partition Lignes = m
+		mode: import
+		source =
+				let
+					Source = #table(type table [#"N" = Int64.Type, #"Ligne" = text], {
+					{1, "Marge d'intérêts"},
+					{2, "Produit net bancaire"},
+					{3, "Frais généraux"},
+					{4, "Provisions"},
+					{5, "Impôts"},
+					{6, "Résultat net"}
+					})
+				in
+					Source

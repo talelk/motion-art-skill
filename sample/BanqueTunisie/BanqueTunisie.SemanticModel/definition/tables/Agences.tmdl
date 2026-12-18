@@ -1,0 +1,199 @@
+table Agences
+
+	measure 'Points' = COUNTROWS ( Agences )
+		formatString: #,0
+
+	measure 'Part réseau' = DIVIDE ( [Points], COUNTROWS ( ALL ( Agences ) ) )
+		formatString: 0.0%
+
+	measure 'Barre points' = [Points]
+		formatString: #,0
+
+	measure 'Km moyen' = DIVIDE ( SUM ( Agences[Km du siège] ), [Points] )
+		formatString: 0.0
+
+	column Agence
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Agence
+
+	column Gouvernorat
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Gouvernorat
+
+	column Région
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Région
+
+	column 'Carte x'
+		dataType: double
+		isHidden
+		summarizeBy: none
+		sourceColumn: Carte x
+
+	column 'Carte y'
+		dataType: double
+		isHidden
+		summarizeBy: none
+		sourceColumn: Carte y
+
+	column 'Radar x'
+		dataType: double
+		isHidden
+		summarizeBy: none
+		sourceColumn: Radar x
+
+	column 'Radar y'
+		dataType: double
+		isHidden
+		summarizeBy: none
+		sourceColumn: Radar y
+
+	column 'Km du siège'
+		dataType: double
+		summarizeBy: none
+		sourceColumn: Km du siège
+
+	column Rang
+		dataType: int64
+		isHidden
+		summarizeBy: none
+		sourceColumn: Rang
+
+	partition Agences = m
+		mode: import
+		source =
+				let
+					Source = #table(type table [#"Agence" = text, #"Gouvernorat" = text, #"Région" = text, #"Carte x" = number, #"Carte y" = number, #"Radar x" = number, #"Radar y" = number, #"Km du siège" = number, #"Rang" = Int64.Type], {
+					{"Siège", "Tunis", "Grand Tunis", 759.4, 150.7, 1169.9, 306.0, 0.0, 1},
+					{"Place du 14 Janvier", "Tunis", "Grand Tunis", 759.4, 150.7, 1169.7, 305.2, 0.1, 2},
+					{"Succursale Rue de Rome", "Tunis", "Grand Tunis", 758.7, 150.7, 1163.2, 305.5, 0.8, 3},
+					{"Succursale Avenue de France", "Tunis", "Grand Tunis", 758.6, 150.7, 1162.1, 305.9, 0.9, 4},
+					{"Liberté", "Tunis", "Grand Tunis", 758.8, 149.8, 1164.6, 297.5, 1.1, 5},
+					{"Bab El Khadra", "Tunis", "Grand Tunis", 758.4, 149.7, 1160.6, 296.5, 1.5, 6},
+					{"Bab Menara", "Tunis", "Grand Tunis", 758.0, 151.3, 1156.6, 311.6, 1.6, 7},
+					{"Montplaisir", "Tunis", "Grand Tunis", 759.6, 148.8, 1171.5, 287.9, 2.0, 8},
+					{"Mohamed V", "Tunis", "Grand Tunis", 759.1, 148.7, 1167.4, 287.0, 2.1, 9},
+					{"Kheireddine Pacha", "Tunis", "Grand Tunis", 759.7, 148.4, 1172.9, 283.9, 2.5, 10},
+					{"Bab Saadoun", "Tunis", "Grand Tunis", 756.8, 149.7, 1145.5, 296.0, 2.9, 11},
+					{"Mutuelleville", "Tunis", "Grand Tunis", 758.2, 147.5, 1158.6, 274.8, 3.7, 12},
+					{"El Menzah", "Ariana", "Grand Tunis", 759.0, 146.9, 1165.7, 269.4, 4.1, 13},
+					{"Charguia I", "Ariana", "Grand Tunis", 760.8, 146.7, 1183.0, 267.8, 4.5, 14},
+					{"Le Bardo", "Tunis", "Grand Tunis", 755.2, 149.9, 1130.5, 297.8, 4.5, 15},
+					{"Mégrine", "Ben Arous", "Grand Tunis", 762.2, 154.1, 1196.3, 338.5, 4.6, 16},
+					{"Mégrine Centre", "Ben Arous", "Grand Tunis", 762.3, 154.0, 1196.8, 337.0, 4.6, 17},
+					{"Centre Urbain Nord", "Tunis", "Grand Tunis", 760.3, 146.1, 1178.7, 261.7, 5.0, 18},
+					{"El Manar El Saoud", "Tunis", "Grand Tunis", 757.4, 146.4, 1151.1, 264.3, 5.1, 19},
+					{"Ariana", "Ariana", "Grand Tunis", 759.1, 145.4, 1166.9, 255.3, 5.6, 20},
+					{"El Manar II", "Tunis", "Grand Tunis", 756.6, 146.2, 1143.5, 263.1, 5.6, 21},
+					{"Ben Arous", "Ben Arous", "Grand Tunis", 763.2, 155.4, 1205.8, 350.6, 6.4, 22},
+					{"Charguia II", "Ariana", "Grand Tunis", 761.0, 144.9, 1184.4, 250.1, 6.4, 23},
+					{"Ariana Centre", "Ariana", "Grand Tunis", 759.9, 144.6, 1174.3, 247.0, 6.6, 24},
+					{"Change 2 Aéroport Tunis-Carthage", "Ariana", "Grand Tunis", 762.9, 145.3, 1202.2, 253.9, 6.8, 25},
+					{"El Hrairia", "Tunis", "Grand Tunis", 753.0, 152.5, 1109.6, 322.9, 7.0, 26},
+					{"Denden", "Manouba", "Grand Tunis", 752.7, 150.7, 1106.5, 305.5, 7.1, 27},
+					{"Borj Louzir", "Ariana", "Grand Tunis", 760.6, 143.9, 1180.9, 240.6, 7.4, 28},
+					{"Ennasr II", "Ariana", "Grand Tunis", 757.9, 143.8, 1155.4, 240.1, 7.5, 29},
+					{"Ksar Said", "Manouba", "Grand Tunis", 752.3, 149.0, 1103.1, 289.4, 7.7, 30},
+					{"Radès", "Ben Arous", "Grand Tunis", 766.7, 154.0, 1238.8, 337.4, 8.4, 31},
+					{"El Mourouj 4", "Ben Arous", "Grand Tunis", 761.5, 158.5, 1189.7, 379.7, 8.5, 32},
+					{"Ibn Khaldoun", "Tunis", "Grand Tunis", 751.3, 149.7, 1093.5, 296.3, 8.6, 33},
+					{"Riadh Al Andalous", "Ariana", "Grand Tunis", 758.8, 142.7, 1164.1, 229.1, 8.6, 34},
+					{"Les Berges du Lac II", "Tunis", "Grand Tunis", 766.1, 145.1, 1233.0, 252.4, 9.2, 35},
+					{"El Ghazela", "Ariana", "Grand Tunis", 759.2, 141.9, 1168.2, 221.5, 9.4, 36},
+					{"Ain Zaghouan", "Tunis", "Grand Tunis", 766.4, 144.7, 1236.0, 248.2, 9.7, 37},
+					{"Mnihla", "Ariana", "Grand Tunis", 753.5, 143.5, 1113.9, 236.7, 9.9, 38},
+					{"La Goulette", "Tunis", "Grand Tunis", 769.5, 149.0, 1264.4, 289.6, 10.6, 39},
+					{"Ain Zaghouan Nord", "Tunis", "Grand Tunis", 768.4, 144.0, 1254.7, 241.8, 11.8, 40},
+					{"Jardins de Carthage", "Tunis", "Grand Tunis", 769.3, 145.0, 1262.4, 251.6, 11.9, 41},
+					{"Le Kram", "Tunis", "Grand Tunis", 770.4, 147.4, 1273.2, 274.0, 12.0, 42},
+					{"Ezzahra", "Ben Arous", "Grand Tunis", 769.8, 156.2, 1267.8, 358.6, 12.3, 43},
+					{"Carthage Salammbô", "Tunis", "Grand Tunis", 770.9, 146.4, 1277.4, 264.8, 12.8, 44},
+					{"Mhamdia", "Ben Arous", "Grand Tunis", 757.0, 162.9, 1147.6, 421.9, 13.1, 45},
+					{"Boumhel", "Ben Arous", "Grand Tunis", 769.9, 158.0, 1268.3, 375.1, 13.3, 46},
+					{"Manouba", "Manouba", "Grand Tunis", 747.1, 147.4, 1054.0, 274.3, 13.4, 47},
+					{"Oued Ellil", "Manouba", "Grand Tunis", 747.1, 147.4, 1053.9, 274.3, 13.4, 48},
+					{"Carthage Présidence", "Tunis", "Grand Tunis", 772.1, 144.3, 1289.4, 244.1, 14.9, 49},
+					{"Hammam Lif II", "Ben Arous", "Grand Tunis", 772.2, 157.9, 1289.7, 374.8, 15.3, 50},
+					{"Hammam-Lif", "Ben Arous", "Grand Tunis", 772.2, 158.3, 1290.3, 378.3, 15.6, 51},
+					{"Mornag", "Ben Arous", "Grand Tunis", 768.0, 163.0, 1250.1, 423.6, 15.8, 52},
+					{"La Marsa", "Tunis", "Grand Tunis", 771.9, 142.0, 1287.4, 222.2, 16.0, 53},
+					{"Borj Cedria", "Ben Arous", "Grand Tunis", 777.7, 159.7, 1341.4, 392.0, 21.3, 54},
+					{"Grombalia", "Nabeul", "Nord-Est", 786.0, 171.6, 1419.4, 505.2, 35.5, 55},
+					{"Menzel Bouzelfa", "Nabeul", "Nord-Est", 792.9, 162.9, 1484.8, 421.8, 37.3, 56},
+					{"Beni Khalled", "Nabeul", "Nord-Est", 794.0, 166.5, 1495.0, 456.4, 39.8, 57},
+					{"Zaghouan", "Zaghouan", "Nord-Est", 755.9, 192.5, 1137.4, 705.3, 44.5, 58},
+					{"Hammam Zriba", "Zaghouan", "Nord-Est", 761.5, 197.1, 1189.6, 748.9, 49.3, 59},
+					{"Menzel Bourguiba", "Bizerte", "Nord-Est", 726.1, 113.7, 856.9, -47.8, 52.5, 60},
+					{"Mateur", "Bizerte", "Nord-Est", 714.7, 125.8, 749.6, 67.7, 53.7, 61},
+					{"Menzel Jemil", "Bizerte", "Nord-Est", 736.2, 104.9, 951.4, -132.1, 54.4, 62},
+					{"Yasmine Hammamet", "Nabeul", "Nord-Est", 789.7, 195.2, 1454.0, 730.5, 56.7, 63},
+					{"Hammamet", "Nabeul", "Nord-Est", 795.8, 192.8, 1511.8, 708.2, 58.6, 64},
+					{"Bizerte", "Bizerte", "Nord-Est", 732.7, 101.4, 918.7, -165.8, 59.4, 65},
+					{"Bizerte II", "Bizerte", "Nord-Est", 731.2, 101.4, 905.3, -165.8, 60.1, 66},
+					{"El Mrezga", "Nabeul", "Nord-Est", 802.6, 188.8, 1575.6, 669.7, 60.5, 67},
+					{"Nabeul", "Nabeul", "Nord-Est", 806.2, 186.9, 1609.1, 651.2, 62.1, 68},
+					{"Korba", "Nabeul", "Nord-Est", 817.0, 174.0, 1710.5, 528.4, 64.9, 69},
+					{"Menzel Temim", "Nabeul", "Nord-Est", 828.3, 152.9, 1816.7, 326.6, 71.9, 70},
+					{"Enfidha", "Sousse", "Centre-Est", 762.7, 225.9, 1200.8, 1023.9, 79.8, 71},
+					{"Change Enfidha", "Sousse", "Centre-Est", 780.3, 226.9, 1366.2, 1034.0, 83.8, 72},
+					{"Béja", "Béja", "Nord-Ouest", 674.2, 158.6, 369.2, 381.3, 89.4, 73},
+					{"Mejez El Bab", "Béja", "Nord-Ouest", 673.5, 155.2, 362.8, 349.1, 89.8, 74},
+					{"Hergla", "Sousse", "Centre-Est", 786.9, 231.2, 1427.8, 1074.4, 90.1, 75},
+					{"Kalaa Kebira", "Sousse", "Centre-Est", 789.2, 247.7, 1449.6, 1232.6, 107.5, 76},
+					{"Siliana", "Siliana", "Nord-Ouest", 689.6, 225.2, 514.2, 1017.4, 107.5, 77},
+					{"Akouda", "Sousse", "Centre-Est", 791.8, 247.6, 1474.5, 1231.3, 108.2, 78},
+					{"Kantaoui Hammam Sousse", "Sousse", "Centre-Est", 795.3, 248.2, 1506.8, 1237.7, 110.1, 79},
+					{"Bousalem", "Jendouba", "Nord-Ouest", 655.5, 170.7, 194.1, 496.9, 110.5, 80},
+					{"Sahloul", "Sousse", "Centre-Est", 793.9, 251.7, 1493.8, 1270.4, 113.0, 81},
+					{"Succursale de Sousse", "Sousse", "Centre-Est", 798.4, 252.2, 1536.1, 1275.3, 115.1, 82},
+					{"Centre d'affaires Sousse", "Sousse", "Centre-Est", 798.1, 252.8, 1533.8, 1281.0, 115.6, 83},
+					{"Sousse Bab Jedid", "Sousse", "Centre-Est", 798.1, 252.8, 1533.8, 1281.1, 115.6, 84},
+					{"Msaken", "Sousse", "Centre-Est", 794.6, 259.7, 1500.1, 1347.1, 121.3, 85},
+					{"Kairouan", "Kairouan", "Centre-Ouest", 752.2, 268.5, 1102.0, 1430.9, 125.2, 86},
+					{"Sahline", "Monastir", "Centre-Est", 804.3, 260.3, 1591.3, 1352.9, 125.4, 87},
+					{"Monastir", "Monastir", "Centre-Est", 814.5, 257.9, 1687.9, 1330.4, 127.5, 88},
+					{"Tabarka", "Jendouba", "Nord-Ouest", 637.6, 134.5, 25.2, 151.2, 128.4, 89},
+					{"Monastir Foire", "Monastir", "Centre-Est", 814.1, 259.4, 1683.6, 1344.2, 128.7, 90},
+					{"Jendouba", "Jendouba", "Nord-Ouest", 639.2, 182.0, 40.5, 605.1, 129.8, 91},
+					{"Bennane", "Monastir", "Centre-Est", 814.8, 268.1, 1690.6, 1427.0, 137.3, 92},
+					{"Jemmal", "Monastir", "Centre-Est", 808.4, 273.5, 1630.2, 1479.1, 140.0, 93},
+					{"Sayada", "Monastir", "Centre-Est", 819.6, 269.1, 1735.6, 1436.6, 140.5, 94},
+					{"Ksar Hellal", "Monastir", "Centre-Est", 819.4, 271.5, 1733.1, 1460.0, 142.7, 95},
+					{"Moknine", "Monastir", "Centre-Est", 820.2, 272.6, 1741.1, 1470.7, 144.1, 96},
+					{"Teboulba", "Monastir", "Centre-Est", 826.0, 271.7, 1795.4, 1461.5, 146.0, 97},
+					{"Le Kef", "Le Kef", "Nord-Ouest", 633.2, 215.6, -15.6, 925.3, 148.6, 98},
+					{"Bekalta", "Monastir", "Centre-Est", 828.1, 274.4, 1814.8, 1487.5, 149.6, 99},
+					{"Oued Mliz", "Jendouba", "Nord-Ouest", 619.9, 185.5, -141.2, 638.3, 150.3, 100},
+					{"Dahmani", "Le Kef", "Nord-Ouest", 643.4, 240.3, 80.1, 1161.8, 154.0, 101},
+					{"Sidi Amor Bouhajla", "Kairouan", "Centre-Ouest", 747.7, 297.2, 1059.6, 1705.7, 156.0, 102},
+					{"Ghardimaou", "Jendouba", "Nord-Ouest", 610.4, 187.4, -229.9, 656.2, 160.3, 103},
+					{"Mahdia", "Mahdia", "Centre-Est", 834.8, 286.2, 1878.0, 1600.9, 164.0, 104},
+					{"Rejich", "Mahdia", "Centre-Est", 832.5, 290.1, 1856.2, 1637.6, 166.4, 105},
+					{"Ksour Essaf", "Mahdia", "Centre-Est", 828.7, 294.6, 1820.6, 1680.6, 169.0, 106},
+					{"Sidi Bouzid", "Sidi Bouzid", "Centre-Ouest", 683.7, 337.1, 458.7, 2087.1, 213.1, 107},
+					{"Sakiet Ezzit", "Sfax", "Centre-Est", 808.4, 359.1, 1630.3, 2297.3, 227.1, 108},
+					{"Sakiet Eddaier", "Sfax", "Centre-Est", 810.4, 359.8, 1648.7, 2303.5, 228.2, 109},
+					{"Sfax Nasria", "Sfax", "Centre-Est", 805.7, 361.9, 1605.1, 2323.4, 229.3, 110},
+					{"Sfax Gremda", "Sfax", "Centre-Est", 806.1, 362.5, 1608.7, 2329.9, 230.1, 111},
+					{"Sfax Bab Jebli", "Sfax", "Centre-Est", 808.6, 365.7, 1632.0, 2359.9, 233.9, 112},
+					{"Centre d'affaires Sfax", "Sfax", "Centre-Est", 807.8, 365.9, 1624.4, 2362.1, 234.0, 113},
+					{"Succursale de Sfax", "Sfax", "Centre-Est", 808.0, 366.1, 1626.6, 2363.4, 234.2, 114},
+					{"Sfax Ariana", "Sfax", "Centre-Est", 808.8, 366.3, 1633.7, 2365.6, 234.6, 115},
+					{"Sfax Bab Bhar", "Sfax", "Centre-Est", 808.8, 366.7, 1634.3, 2369.4, 235.0, 116},
+					{"Kasserine", "Kasserine", "Centre-Ouest", 615.0, 328.8, -186.8, 2007.6, 241.8, 117},
+					{"Gafsa", "Gafsa", "Sud", 640.2, 399.4, 49.7, 2682.5, 291.9, 118},
+					{"Gabès", "Gabès", "Sud", 752.3, 455.0, 1103.4, 3213.6, 323.1, 119},
+					{"Gabès Elmanara", "Gabès", "Sud", 752.6, 458.5, 1106.0, 3246.8, 326.8, 120},
+					{"Jerba Houmt Souk", "Médenine", "Sud", 816.7, 456.3, 1708.0, 3226.0, 329.9, 121},
+					{"Jerba Midoun", "Médenine", "Sud", 828.1, 463.2, 1815.2, 3291.7, 339.4, 122},
+					{"Tozeur", "Tozeur", "Sud", 584.2, 451.5, -475.7, 3179.7, 368.0, 123},
+					{"El Hamma", "Gabès", "Sud", 698.6, 492.3, 598.4, 3569.7, 368.2, 124},
+					{"Zarzis", "Médenine", "Sud", 838.2, 495.4, 1910.4, 3599.1, 375.0, 125},
+					{"Médenine", "Médenine", "Sud", 785.4, 511.9, 1413.8, 3756.6, 384.4, 126},
+					{"Ben Guerdane", "Médenine", "Sud", 847.7, 533.4, 1999.5, 3963.0, 416.7, 127}
+					})
+				in
+					Source

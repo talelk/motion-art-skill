@@ -1,0 +1,767 @@
+{
+"source": "https://www.bt.com.tn/agences-2, lu le 18 décembre 2026. Cinq rattachements corrigés : MOKNINE, ZARZIS, JERBA HOUMET SOUK, HAMMAM LIF II, EL MOUROUJ 4",
+"agences": [
+[
+"Ain Zaghouan",
+"Tunis",
+36.857527,
+10.268977
+],
+[
+"Ain Zaghouan Nord",
+"Tunis",
+36.863967,
+10.292209
+],
+[
+"Akouda",
+"Sousse",
+35.8730011,
+10.56630039
+],
+[
+"Ariana",
+"Ariana",
+36.850395,
+10.182848
+],
+[
+"Ariana Centre",
+"Ariana",
+36.858728,
+10.192062
+],
+[
+"Bab El Khadra",
+"Tunis",
+36.80920029,
+10.17500019
+],
+[
+"Bab Menara",
+"Tunis",
+36.79399872,
+10.17000008
+],
+[
+"Bab Saadoun",
+"Tunis",
+36.80970001,
+10.1561002731323
+],
+[
+"Béja",
+"Béja",
+36.724284,
+9.188433
+],
+[
+"Bekalta",
+"Monastir",
+35.61640167,
+10.99040031
+],
+[
+"Ben Arous",
+"Ben Arous",
+36.7549694,
+10.231280555555555
+],
+[
+"Ben Guerdane",
+"Médenine",
+33.1373809831478,
+11.2207124554764
+],
+[
+"Beni Khalled",
+"Nabeul",
+36.64899826,
+10.59179974
+],
+[
+"Bennane",
+"Monastir",
+35.676978,
+10.835652
+],
+[
+"Bizerte",
+"Bizerte",
+37.272114,
+9.873426
+],
+[
+"Bizerte II",
+"Bizerte",
+37.272113,
+9.856688
+],
+[
+"Borj Cedria",
+"Ben Arous",
+36.713568,
+10.400276
+],
+[
+"Borj Louzir",
+"Ariana",
+36.86509,
+10.20028
+],
+[
+"Boumhel",
+"Ben Arous",
+36.73044,
+10.309199
+],
+[
+"Bousalem",
+"Jendouba",
+36.6084592703235,
+8.97023386805655
+],
+[
+"Carthage Présidence",
+"Tunis",
+36.86159897,
+10.33549976
+],
+[
+"Carthage Salammbô",
+"Tunis",
+36.84090042,
+10.32059956
+],
+[
+"Centre Urbain Nord",
+"Tunis",
+36.844023,
+10.19749
+],
+[
+"Centre d'affaires Sfax",
+"Sfax",
+34.740555,
+10.75306
+],
+[
+"Centre d'affaires Sousse",
+"Sousse",
+35.82325,
+10.640125
+],
+[
+"Change 2 Aéroport Tunis-Carthage",
+"Ariana",
+36.851793,
+10.226877
+],
+[
+"Change Enfidha",
+"Sousse",
+36.070626,
+10.431261
+],
+[
+"Charguia I",
+"Ariana",
+36.83789825,
+10.20289993
+],
+[
+"Charguia II",
+"Ariana",
+36.855639,
+10.20469
+],
+[
+"Dahmani",
+"Le Kef",
+35.94260025,
+8.828149796
+],
+[
+"Denden",
+"Manouba",
+36.8001835530199,
+10.1075537799615
+],
+[
+"El Ghazela",
+"Ariana",
+36.884289,
+10.184498
+],
+[
+"El Hamma",
+"Gabès",
+33.531157,
+9.474208
+],
+[
+"El Hrairia",
+"Tunis",
+36.7827169828239,
+10.1113575794575
+],
+[
+"El Manar El Saoud",
+"Tunis",
+36.84140015,
+10.16310024
+],
+[
+"El Manar II",
+"Tunis",
+36.84260178,
+10.15359974
+],
+[
+"El Menzah",
+"Ariana",
+36.8362999,
+10.18130016
+],
+[
+"El Mourouj 4",
+"Ben Arous",
+36.725814,
+10.211277
+],
+[
+"El Mrezga",
+"Nabeul",
+36.43537,
+10.69231
+],
+[
+"Enfidha",
+"Sousse",
+36.080666,
+10.225091
+],
+[
+"Ennasr II",
+"Ariana",
+36.8656328277566,
+10.1684886198661
+],
+[
+"Ezzahra",
+"Ben Arous",
+36.747,
+10.30862
+],
+[
+"Gabès",
+"Gabès",
+33.8878518597413,
+10.1036463936678
+],
+[
+"Gabès Elmanara",
+"Gabès",
+33.8545889,
+10.1069
+],
+[
+"Gafsa",
+"Gafsa",
+34.419700412814,
+8.79023856049713
+],
+[
+"Ghardimaou",
+"Jendouba",
+36.44889832,
+8.441729546
+],
+[
+"Grombalia",
+"Nabeul",
+36.6002006530761,
+10.4975996017456
+],
+[
+"Hammam Lif II",
+"Ben Arous",
+36.7307556,
+10.335902777777779
+],
+[
+"Hammam Zriba",
+"Zaghouan",
+36.356057,
+10.211105
+],
+[
+"Hammam-Lif",
+"Ben Arous",
+36.72719955,
+10.3366003
+],
+[
+"Hammamet",
+"Nabeul",
+36.39690018,
+10.6127004623413
+],
+[
+"Hergla",
+"Sousse",
+36.03010178,
+10.50800037
+],
+[
+"Ibn Khaldoun",
+"Tunis",
+36.80939865,
+10.09130001
+],
+[
+"Jardins de Carthage",
+"Tunis",
+36.8540960574871,
+10.301902224949
+],
+[
+"Jemmal",
+"Monastir",
+35.62480164,
+10.76029968
+],
+[
+"Jendouba",
+"Jendouba",
+36.50009918,
+8.778699875
+],
+[
+"Jerba Houmt Souk",
+"Médenine",
+33.87540054,
+10.8572998
+],
+[
+"Jerba Midoun",
+"Médenine",
+33.80960083,
+10.99090004
+],
+[
+"Kairouan",
+"Kairouan",
+35.6730619019245,
+10.1019552802072
+],
+[
+"Kalaa Kebira",
+"Sousse",
+35.87170029,
+10.53520012
+],
+[
+"Kantaoui Hammam Sousse",
+"Sousse",
+35.8666,
+10.606489999999
+],
+[
+"Kasserine",
+"Kasserine",
+35.095524,
+8.495376
+],
+[
+"Kheireddine Pacha",
+"Tunis",
+36.82180023,
+10.19029999
+],
+[
+"Korba",
+"Nabeul",
+36.57690048,
+10.8604002
+],
+[
+"Ksar Hellal",
+"Monastir",
+35.64400100708,
+10.8886003494262
+],
+[
+"Ksar Said",
+"Manouba",
+36.81626511,
+10.1033535
+],
+[
+"Ksour Essaf",
+"Mahdia",
+35.42300034,
+10.99769974
+],
+[
+"La Goulette",
+"Tunis",
+36.81610107,
+10.30430031
+],
+[
+"La Marsa",
+"Tunis",
+36.88359833,
+10.33300018
+],
+[
+"Le Bardo",
+"Tunis",
+36.807842,
+10.137463
+],
+[
+"Le Kef",
+"Le Kef",
+36.179401397705,
+8.70878982543945
+],
+[
+"Le Kram",
+"Tunis",
+36.8316472,
+10.315308333333334
+],
+[
+"Les Berges du Lac II",
+"Tunis",
+36.853325,
+10.26527
+],
+[
+"Liberté",
+"Tunis",
+36.80820084,
+10.18000031
+],
+[
+"Mahdia",
+"Mahdia",
+35.50289917,
+11.06919956
+],
+[
+"Manouba",
+"Manouba",
+36.83138275,
+10.04203796
+],
+[
+"Mateur",
+"Bizerte",
+37.03829956,
+9.662690163
+],
+[
+"Médenine",
+"Médenine",
+33.34400177,
+10.49059963
+],
+[
+"Mejez El Bab",
+"Béja",
+36.75649,
+9.18045
+],
+[
+"Mégrine",
+"Ben Arous",
+36.76710129,
+10.21949959
+],
+[
+"Mégrine Centre",
+"Ben Arous",
+36.76860046,
+10.2201004
+],
+[
+"Menzel Bourguiba",
+"Bizerte",
+37.15399933,
+9.796369553
+],
+[
+"Menzel Bouzelfa",
+"Nabeul",
+36.683660816200536,
+10.57905936244424
+],
+[
+"Menzel Jemil",
+"Bizerte",
+37.2383889,
+9.914252777777778
+],
+[
+"Menzel Temim",
+"Nabeul",
+36.77899933,
+10.99279976
+],
+[
+"Mhamdia",
+"Ben Arous",
+36.6835639,
+10.158708333333333
+],
+[
+"Mnihla",
+"Ariana",
+36.8690333,
+10.11678888888889
+],
+[
+"Mohamed V",
+"Tunis",
+36.81869888,
+10.18340015
+],
+[
+"Moknine",
+"Monastir",
+35.633237,
+10.898539
+],
+[
+"Monastir",
+"Monastir",
+35.7737998962402,
+10.832200050354
+],
+[
+"Monastir Foire",
+"Monastir",
+35.75993,
+10.82694
+],
+[
+"Montplaisir",
+"Tunis",
+36.8177445911453,
+10.1885043121483
+],
+[
+"Mornag",
+"Ben Arous",
+36.6818969,
+10.286581
+],
+[
+"Msaken",
+"Sousse",
+35.757074,
+10.59818
+],
+[
+"Mutuelleville",
+"Tunis",
+36.8308982849121,
+10.17249966
+],
+[
+"Nabeul",
+"Nabeul",
+36.45389938,
+10.73400021
+],
+[
+"Oued Ellil",
+"Manouba",
+36.83140182,
+10.04199982
+],
+[
+"Oued Mliz",
+"Jendouba",
+36.46687,
+8.55226
+],
+[
+"Place du 14 Janvier",
+"Tunis",
+36.800454,
+10.186279
+],
+[
+"Radès",
+"Ben Arous",
+36.76819992,
+10.27250004
+],
+[
+"Rejich",
+"Mahdia",
+35.46609879,
+11.04199982
+],
+[
+"Riadh Al Andalous",
+"Ariana",
+36.876691,
+10.17936
+],
+[
+"Sahline",
+"Monastir",
+35.75120163,
+10.71189976
+],
+[
+"Sahloul",
+"Sousse",
+35.83380127,
+10.59029961
+],
+[
+"Sakiet Eddaier",
+"Sfax",
+34.7992278,
+10.783441666666667
+],
+[
+"Sakiet Ezzit",
+"Sfax",
+34.805488,
+10.760422
+],
+[
+"Sayada",
+"Monastir",
+35.66740036,
+10.89169979
+],
+[
+"Sfax Ariana",
+"Sfax",
+34.737098,
+10.764713
+],
+[
+"Sfax Bab Bhar",
+"Sfax",
+34.733201,
+10.765486
+],
+[
+"Sfax Bab Jebli",
+"Sfax",
+34.742794,
+10.762589
+],
+[
+"Sfax Gremda",
+"Sfax",
+34.772781,
+10.733471
+],
+[
+"Sfax Nasria",
+"Sfax",
+34.779267,
+10.729008
+],
+[
+"Sidi Amor Bouhajla",
+"Kairouan",
+35.3979093614806,
+10.049068333717
+],
+[
+"Sidi Bouzid",
+"Sidi Bouzid",
+35.015993,
+9.300017
+],
+[
+"Siliana",
+"Siliana",
+36.087257,
+9.369171
+],
+[
+"Siège",
+"Tunis",
+36.799663,
+10.186601
+],
+[
+"Sousse Bab Jedid",
+"Sousse",
+35.82312,
+10.640109
+],
+[
+"Succursale Avenue de France",
+"Tunis",
+36.799767,
+10.176795
+],
+[
+"Succursale Rue de Rome",
+"Tunis",
+36.800183,
+10.178259
+],
+[
+"Succursale de Sfax",
+"Sfax",
+34.739232,
+10.755808
+],
+[
+"Succursale de Sousse",
+"Sousse",
+35.8289697128438,
+10.6430602142496
+],
+[
+"Tabarka",
+"Jendouba",
+36.95470047,
+8.759739876
+],
+[
+"Teboulba",
+"Monastir",
+35.6425018310546,
+10.9663000106811
+],
+[
+"Tozeur",
+"Tozeur",
+33.921798,
+8.135268
+],
+[
+"Yasmine Hammamet",
+"Nabeul",
+36.3745722,
+10.540755555555556
+],
+[
+"Zaghouan",
+"Zaghouan",
+36.39979935,
+10.14599991
+],
+[
+"Zarzis",
+"Médenine",
+33.501726,
+11.109645
+]
+]
+}

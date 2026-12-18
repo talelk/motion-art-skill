@@ -29,9 +29,9 @@ table Client
 				let
 					Source = #table(type table [#"Client" = text, #"Rang client" = Int64.Type, #"Part client" = Int64.Type], {
 					{"Revendeurs", 0, 42},
-					{"Cha\u00eenes de magasins", 1, 23},
-					{"Int\u00e9grateurs", 2, 20},
-					{"Op\u00e9rateurs", 3, 13},
+					{"Chaînes de magasins", 1, 23},
+					{"Intégrateurs", 2, 20},
+					{"Opérateurs", 3, 13},
 					{"Grandes surfaces", 4, 2}
 					})
 				in

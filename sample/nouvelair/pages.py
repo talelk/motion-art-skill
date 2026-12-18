@@ -7,8 +7,9 @@ from pathlib import Path
 
 import system
 from frame import picture, slicer
+from kit import blank as page, color, open_table
 from native import Native
-from system import I, N, RADIUS, S, T, TOKENS, after, box, each, line, role, svg, tone, when, words
+from system import I, N, RADIUS, S, T, after, box, each, line, role, svg, tone, when, words
 
 from data import MAP
 
@@ -21,19 +22,6 @@ num = lambda e: f'FORMAT ( {e}, "#,0", "en-US" )'
 
 # Motion the desk does not have: a drifting sea and bars that slide from plan to reality.
 system.MOTION = system.MOTION.replace("@media(", "@keyframes drift{to{transform:translateX(720px)}}@keyframes slide{from{transform:translateX(var(--from))}}.drift{animation:drift 24s linear infinite}.back{animation:drift 38s linear infinite reverse}.slide{animation:slide 1.1s cubic-bezier(.3,.9,.25,1) both}@media(", 1)
-
-
-def style():
-    sheet = "svg{" + "".join(f"--{k}:{v};" for k, v in TOKENS["Light"].items()) + "}text{font-family:'Segoe UI',Selawik,Arial,sans-serif;fill:var(--ink)}.num,.head,.hero{letter-spacing:-.02em}.num,.hero{font-variant-numeric:tabular-nums}"
-    sheet += "".join(f".{k}{{font-size:{s}px;font-weight:{w}}}" for k, (s, w) in TOKENS["type"].items()) + ".b{font-weight:600}" + system.MOTION
-    return f'"<style>{sheet}</style>"'
-
-
-def color(tests, last):
-    out = f'"{TOKENS["Light"][last]}"'
-    for test, name in reversed(tests):
-        out = f'IF ( {test}, "{TOKENS["Light"][name]}", {out} )'
-    return out
 
 
 COLORS = {"Ui surface": color([], "surface"), "Ui ink": color([], "ink"), "Ui muted": color([], "muted"), "Color line": color([], "blue"),
@@ -215,13 +203,6 @@ LIVERY = {"accent": "#0A2550", "white": True, "tail": _art(("sun", "wave"), {"su
 PALETTE = {"teal": "#1E86D6", "soft": "#A9D2F2", "amber": "#FECA3A", "red": "#F0563F", "quiet": "#D5E1EE", "ink": "#0A2550", "plate": "#FFFFFF", "muted": "#566982", "edge": "#DCE5F0", "wire": "#C9DDF3"}
 
 
-def page(b, name, grid):
-    p = b.Page(name, grid, "", "")
-    p.visuals.clear()
-    p.background = TOKENS["Light"]["surface"]
-    return p
-
-
 def waves(b, p, edge):
     picture(b, p, "Card sea", (0, edge - 50, W, 100), "", 0)
 
@@ -236,13 +217,6 @@ def chrome_tabs(b, p):
         if part.get("selector", {}).get("id") == "selected":
             part["properties"].update({"fillColor": n.fixed("white")} if "fillColor" in part["properties"] else {"fontColor": n.fixed("blue")})
     return n
-
-
-def open_table(b, p):
-    """Restyle the last table: no band, a thin rule under each row."""
-    o, n = p.visuals[-1]["visual"]["objects"], Native(b, p)
-    o["columnHeaders"][0]["properties"].update(fontColor=n.fixed("muted"), backColor=n.fixed("surface"))
-    o["grid"][0]["properties"].update(gridHorizontal=b.lit("true"), gridHorizontalColor=n.fixed("line"), gridHorizontalWeight=b.lit("1D"))
 
 
 def aircraft(b, p, key, at, guid, view, alt):

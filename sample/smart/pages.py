@@ -8,8 +8,9 @@ from pathlib import Path
 
 import system
 from frame import picture, slicer
+from kit import color, open_table as thin_table, style as base_style
 from native import Native
-from system import I, N, RADIUS, S, T, TOKENS, after, box, each, line, role, svg, tone, when, words
+from system import N, RADIUS, S, T, TOKENS, after, box, each, line, role, svg, tone, when, words
 
 from data import DAYS, keys
 
@@ -27,16 +28,7 @@ if ".truck" not in system.MOTION:
 
 
 def style():
-    sheet = "svg{" + "".join(f"--{k}:{v};" for k, v in TOKENS["Light"].items()) + "}text{font-family:'Segoe UI',Selawik,Arial,sans-serif;fill:var(--ink)}.num,.head,.hero{letter-spacing:-.02em}.num,.hero{font-variant-numeric:tabular-nums}"
-    sheet += "".join(f".{k}{{font-size:{s}px;font-weight:{w}}}" for k, (s, w) in TOKENS["type"].items()) + ".b{font-weight:600}.keys text{fill:var(--white)}.keys .dark{fill:var(--ink)}" + system.MOTION
-    return f'"<style>{sheet}</style>"'
-
-
-def color(tests, last):
-    out = f'"{TOKENS["Light"][last]}"'
-    for test, name in reversed(tests):
-        out = f'IF ( {test}, "{TOKENS["Light"][name]}", {out} )'
-    return out
+    return base_style(".keys text{fill:var(--white)}.keys .dark{fill:var(--ink)}")
 
 
 COLORS = {"Ui surface": color([], "surface"), "Ui ink": color([], "ink"), "Ui muted": color([], "muted"), "Color line": color([], "blue"), "Color croissance": color([("[Sur un an] < 0", "red-strong")], "lime-strong"),
@@ -209,10 +201,7 @@ def start(b, name, grid, bar, hero, alt, low, low_alt):
     return p, n
 
 
-def open_table(b, p, padding=4):
-    o, n = p.visuals[-1]["visual"]["objects"], Native(b, p)
-    o["columnHeaders"][0]["properties"].update(fontColor=n.fixed("muted"), backColor=n.fixed("surface"))
-    o["grid"][0]["properties"].update(gridHorizontal=b.lit("true"), gridHorizontalColor=n.fixed("line"), gridHorizontalWeight=b.lit("1D"), rowPadding=b.lit(f"{padding}D"))
+open_table = lambda b, p, padding=4: thin_table(b, p, padding)
 
 
 def pages(b, grid, guids):

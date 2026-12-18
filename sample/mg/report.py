@@ -1,20 +1,15 @@
 """Build the Magasin Général report as an editable PBIP, in French, from published figures and without custom visuals. Run: python3 sample/mg/report.py"""
-import json
 import sys
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 sys.path[:0] = [str(HERE.parent), str(HERE)]
 import build as base  # noqa: E402
+import kit  # noqa: E402
 import system  # noqa: E402
 
-tokens = json.loads((HERE / "tokens.json").read_text())
-system.TOKENS["type"], system.TOKENS["Light"], system.TOKENS["Dark"] = tokens["type"], tokens["colors"], tokens["colors"]
-system.RADIUS.clear(); system.RADIUS.update(tokens["radius"])  # noqa: E702
+kit.dress(HERE, "en-US")  # before data and pages, which read the colours
 system.WRAP["i"] = 'SUBSTITUTE ( FORMAT ( 0 + ( {} ), "#,0", "en-US" ), ",", "\u00a0" )'
-import native  # noqa: E402
-
-native.FIXED = tokens["colors"]
 import data  # noqa: E402
 import pages  # noqa: E402
 
@@ -30,7 +25,7 @@ base.MEASURES = MEASURES = {
     # Hypothesis on the year 2025: suppliers give a few days less. Purchases include tax at the published TTC / HT ratio of the sales.
     "Jours": {"Jours de délai perdus": ("SELECTEDVALUE ( Jours[Jours perdus], 10 )", "0"), "Achats par jour": (f"{data.COST} * 1255691 / 1161085 / 360", "#,0"),
               "Coût de la dette": (f'DIVIDE ( {data.CHARGES}, SUMX ( FILTER ( ALL ( Dette ), Dette[Fin] = "2024" || Dette[Fin] = "2025" ), Dette[Banques] ) / 2 )', "0.0 %")},
-    "Desk": {**{k: (v, None) for k, v in {**pages.CARDS, **pages.COLORS}.items()}, "Desk style": (pages.style(), None)},
+    "Desk": {**{k: (v, None) for k, v in {**pages.CARDS, **pages.COLORS}.items()}, "Desk style": (kit.style(), None)},
 }
 base.TABLES, base.RELATIONSHIPS = TABLES, RELATIONSHIPS = data.TABLES, data.RELATIONSHIPS
 base.VISIBLE_NUMBERS = {("Jours", "Jours perdus"), ("Ligne", "Rang ligne"), ("Bilan", "Rang bilan"), ("Mouvement", "Rang mouvement")}

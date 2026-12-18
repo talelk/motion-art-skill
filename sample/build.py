@@ -1,26 +1,22 @@
 """Generate the synthetic operations sample as an editable PBIP. Run: python3 sample/build.py"""
 import datetime as dt
-import hashlib
 import json
-import re
 import random
-import shutil
-import subprocess
 import sys
-import tempfile
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "powerbi-motion/assets/desk"))
 import desk  # noqa: E402
 import desk_pages  # noqa: E402
 import frame  # noqa: E402
+import generator  # noqa: E402
 import native  # noqa: E402
 import system  # noqa: E402
+from generator import SCHEMA, date_format, field, lit, literal, projection, q  # noqa: E402,F401  reports reach them through this module
 
 HERE = Path(__file__).resolve().parent
 SKILL = HERE.parent / "powerbi-motion"
 OUT = HERE / "OpsSample"
-SCHEMA = "https://developer.microsoft.com/json-schemas/fabric/"
 ROUTES = [("CMN-CDG", "Europe", 6, 180), ("CMN-JFK", "Americas", 2, 302), ("CMN-DKR", "Africa", 3, 174),
           ("CMN-MAD", "Europe", 4, 174), ("CMN-RAK", "Domestic", 5, 70), ("CMN-DXB", "Middle East", 1, 302)]
 # City, bend of its curve and label position on the map. Cities and country outlines come from land.json, so they match the projection.
@@ -144,7 +140,6 @@ def seats():
 COLUMNS = [("Date", "dateTime"), ("Route", "string"), ("Flights operated", "int64"), ("Flights on time", "int64"),
            ("Seats", "int64"), ("Passengers carried", "int64"), ("Passengers last year", "int64"),
            ("Connections missed", "int64"), ("Delay cost MAD", "int64"), ("Delay budget MAD", "int64")]
-M_TYPES = {"double": "number", "dateTime": "date", "string": "text", "int64": "Int64.Type"}
 
 
 def facts():
@@ -161,77 +156,12 @@ def facts():
     return rows
 
 
-q = lambda n: f"'{n}'" if not n.isalnum() else n
-
-
-def literal(v):
-    if isinstance(v, dt.date):
-        return f"#date({v.year}, {v.month}, {v.day})"
-    return json.dumps(v)
-
-
 def check_names():
-    """Power BI refuses a measure named like a column of its table, two measures with one name, and a measure used directly as a CALCULATE filter value."""
-    seen = set()
-    for table, ms in MEASURES.items():
-        clash = {m.casefold() for m in ms} & {c.casefold() for c, _ in TABLES.get(table, ([], []))[0]} | {m.casefold() for m in ms} & seen
-        bad = [m for m, (dax, _) in ms.items() if re.search(r"CALCULATE \((?:[^()]|\([^()]*\))*?\w+\[[^\]]+\] = \[[^\]@]+\]", dax)]
-        if clash or bad:
-            raise SystemExit(f"{table}: names used twice {sorted(clash)}, measures used as a filter value {bad}")
-        seen |= {m.casefold() for m in ms}
-
-
-def date_format(column):
-    """Format of a date column in the model. The browser preview reads it here too, so both show the same text."""
-    return "mmm" if column in ("Mois", "Month") else "d mmm"
-
-
-def tmdl_table(name, columns, rows, measures=""):
-    out = [f"table {q(name)}", ""]
-    out += [measures] if measures else []
-    for c, t in columns:
-        out += [f"\tcolumn {q(c)}", f"\t\tdataType: {t}"]
-        if t == "dateTime":
-            out.append(f"\t\tformatString: {date_format(c)}")
-        if t in ("int64", "double") and (name, c) not in VISIBLE_NUMBERS or c == "Shape":
-            out.append("\t\tisHidden")
-        out += ["\t\tsummarizeBy: none", f"\t\tsourceColumn: {c}", ""]
-    types = ", ".join(f'#"{c}" = {M_TYPES[t]}' for c, t in columns)
-    body = ",\n".join("\t\t\t\t\t{" + ", ".join(map(literal, r)) + "}" for r in rows)
-    out += [f"\tpartition {q(name)} = m", "\t\tmode: import", "\t\tsource =", "\t\t\t\tlet",
-            f"\t\t\t\t\tSource = #table(type table [{types}], {{", body, "\t\t\t\t\t})", "\t\t\t\tin", "\t\t\t\t\tSource", ""]
-    return "\n".join(out)
-
-
-def measures_tmdl(items):
-    out = []
-    for name, (dax, fmt) in items.items():
-        out.append(f"\tmeasure '{name}' = {dax}")
-        if fmt:
-            out.append(f"\t\tformatString: {fmt}")
-        if name.startswith("Card "):
-            out.append("\t\tdataCategory: ImageUrl")
-        if name == "UI Theme":
-            out.append("\t\tisHidden")
-        out.append("")
-    return "\n".join(out)
-
-
-def lit(v):
-    return {"expr": {"Literal": {"Value": v}}}
-
-
-def field(kind, entity, prop):
-    return {kind: {"Expression": {"SourceRef": {"Entity": entity}}, "Property": prop}}
-
-
-def projection(kind, entity, prop, active=False):
-    p = {"field": field(kind, entity, prop), "queryRef": f"{entity}.{prop}", "nativeQueryRef": prop}
-    return {**p, "active": True} if active else p
+    generator.check_model(sys.modules[__name__])
 
 
 def measure(name):
-    return projection("Measure", next(t for t, ms in MEASURES.items() if name in ms), name)
+    return generator.measure(sys.modules[__name__], name)
 
 
 def title(text=None, bound=None):
@@ -239,29 +169,8 @@ def title(text=None, bound=None):
     return {"title": [{"properties": {"show": lit("true"), "text": value}}]}
 
 
-class Page:
-    """One report page. Every page shares the same header, selector and card positions."""
-
-    def __init__(self, name, grid, question, caption):
-        self.name, self.grid = name, grid
-        self.id = hashlib.sha1(f"page {name}".encode()).hexdigest()[:20]
-        self.m, self.gap = grid["margin"], grid["gap"]
-        self.inner = grid["width"] - 2 * self.m
-        self.visuals, self.interactions, self.background = [], [], None
-        run = lambda t, size, weight: {"textRuns": [{"value": t, "textStyle": {"fontSize": size, "fontWeight": weight}}]}
-        self.add("title", (self.m, 20, 780, 72), {
-            "visualType": "textbox",
-            "objects": {"general": [{"properties": {"paragraphs": [run(question, "18pt", "bold"), run(caption, "11pt", "normal")]}}]},
-            "visualContainerObjects": {"background": [{"properties": {"show": lit("false")}}]}})
-
-    def add(self, key, box, visual):
-        z = 1000 * (len(self.visuals) + 1)
-        x, y, w, h = box
-        name = hashlib.sha1(f"{self.name} {key}".encode()).hexdigest()[:20]
-        self.visuals.append({"$schema": SCHEMA + "item/report/definition/visualContainer/2.9.0/schema.json", "name": name,
-                             "position": {"x": x, "y": y, "z": z, "width": w, "height": h, "tabOrder": z},
-                             "visual": {**visual, "drillFilterOtherVisuals": True}})
-        return name
+class Page(generator.Page):
+    """The shared page with this sample's header, selector and card positions."""
 
     def slicer(self, right, entity, prop, mode="Dropdown", single=False):
         """right = 0 is the last slot, 1 the slot before it."""
@@ -299,17 +208,6 @@ class Page:
     def halves(self):
         left = (self.inner - self.gap) // 2
         return (self.m, 252, left, 612), (self.m + left + self.gap, 252, self.inner - left - self.gap, 612)
-
-    def files(self):
-        page = {"$schema": SCHEMA + "item/report/definition/page/2.0.0/schema.json", "name": self.id, "displayName": self.name,
-                "displayOption": "FitToPage", "height": self.grid["height"], "width": self.grid["width"]}
-        if self.interactions:
-            page["visualInteractions"] = [{"source": a, "target": b, "type": "NoFilter"} for a, b in self.interactions]
-        if self.background:
-            page["objects"] = {"background": [{"properties": {"color": {"solid": {"color": lit(f"'{self.background}'")}}, "transparency": lit("0D")}}]}
-        yield f"{self.id}/page.json", page
-        for v in self.visuals:
-            yield f"{self.id}/visuals/{v['name']}/visual.json", v
 
 
 def operations(grid):
@@ -398,82 +296,25 @@ def cabin(grid, colors):
 def build_edition(name, mode, deck=False, design=None, visuals=("cabin",), culture="en-US", data=("blue", "yellow", "sky", "red", "subtle", "ice")):
     """design: function (generator, grid, GUID of each custom visual) that returns the pages of a report with its own tables and measures.
     visuals are the custom visuals it embeds, possibly none. culture is the language of the model. data are the colour roles of the theme."""
-    check_names()
-    with tempfile.TemporaryDirectory() as tmp:
-        pack = Path(tmp) / "pack"
-        subprocess.run(["node", SKILL / "scripts/design.cjs", SKILL / "assets/design/brands.json", pack, "3" if deck == "desk" or design else "0"], check=True, stdout=subprocess.DEVNULL)
-        tokens, grid, look = (json.loads((pack / f).read_text()) for f in ("tokens.json", "grid.json", f"{mode}.theme.json"))
-        functions = (pack / "functions.tmdl").read_text()
-    c = tokens[mode]
-    theme = "|".join([c[k] for k in ("Card", "Ink", "Muted", "Line", "Accent", "Good", "Warning", "Bad")]
-                     + [str(tokens["grid"]["radius"]), str(tokens["duration"]), tokens["font"], "en-US", "ltr"])
-    target = HERE / name
-    if target.exists():
-        shutil.rmtree(target)
+    here = sys.modules[__name__]
+    tokens, grid, look, functions = generator.compile_tokens(mode, "3" if deck == "desk" or design else "0")
+    keys = (visuals if design else ("flightdeck", "cabin") if deck == "desk" else ("flightdeck",)) if deck else ()
+    packed = {key: next((PACKED / key / "dist/resources").glob("*.pbiviz.json"), None) for key in keys}
+    if missing := [k for k, v in packed.items() if not v]:
+        raise SystemExit(f"Package the visual first: cd visuals && node build.cjs {missing[0]}")
 
-    def write(path, data):
-        p = target / path
-        p.parent.mkdir(parents=True, exist_ok=True)
-        p.write_text(data if isinstance(data, str) else json.dumps(data, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
-
-    report, model, d = f"{name}.Report/", f"{name}.SemanticModel/", "item/report/definition/"
-    write(f"{name}.pbip", {"$schema": SCHEMA + "pbip/pbipProperties/1.0.0/schema.json", "version": "1.0",
-                           "artifacts": [{"report": {"path": f"{name}.Report"}}], "settings": {"enableAutoRecovery": True}})
-    write(report + "definition.pbir", {"$schema": SCHEMA + "item/report/definitionProperties/2.0.0/schema.json", "version": "4.0",
-                                       "datasetReference": {"byPath": {"path": f"../{name}.SemanticModel"}}})
-    write(report + "definition/version.json", {"$schema": SCHEMA + d + "versionMetadata/1.0.0/schema.json", "version": "2.0.0"})
-    if design:  # native visuals fall back to the theme, so it carries the report's own colours
-        own = system.TOKENS["Light"]
-        look = look | {"name": name, "dataColors": [own[k] for k in data], "foreground": own["ink"], "background": own["surface"], "tableAccent": own["blue"]}
-    theme_file = f"{name if design else 'Desk' if deck == 'desk' else 'Atlas'}{mode}.json"
-    packages, guids = [], {}
-    if deck:
-        for key in visuals if design else ("flightdeck", "cabin") if deck == "desk" else ("flightdeck",):
-            source = next((PACKED / key / "dist/resources").glob("*.pbiviz.json"), None)
-            if not source:
-                raise SystemExit(f"Package the visual first: cd visuals && node build.cjs {key}")
-            plugin = json.loads(source.read_text(encoding="utf-8"))
-            guid, file = plugin["visual"]["guid"], source.name
-            guids[key] = guid
-            write(report + f"CustomVisuals/{guid}/package.json", {"version": plugin["visual"]["version"], "author": plugin["author"], "visual": plugin["visual"],
-                  "resources": [{"resourceId": "rId0", "sourceType": 5, "file": f"resources/{file}"}], "metadata": {"pbivizjson": {"resourceId": "rId0"}}})
-            write(report + f"CustomVisuals/{guid}/resources/{file}", source.read_text(encoding="utf-8"))
-            packages.append({"name": guid, "type": "CustomVisual", "items": [{"name": file, "path": file, "type": "CustomVisualMetadata"}]})
-    write(report + "definition/report.json", {
-        "$schema": SCHEMA + d + "report/3.0.0/schema.json",
-        "themeCollection": {"customTheme": {"name": theme_file, "type": "RegisteredResources",
-                                            "reportVersionAtImport": {"visual": "2.9.0", "report": "3.0.0", "page": "2.0.0"}}},
-        "resourcePackages": [{"name": "RegisteredResources", "type": "RegisteredResources",
-                              "items": [{"name": theme_file, "path": theme_file, "type": "CustomTheme"},
-                                        *([] if design else [{"name": SEAT_MAP, "path": SEAT_MAP, "type": "ShapeMap"}])]}, *packages]})
-    write(report + "StaticResources/RegisteredResources/" + theme_file, look)
-    if not design:
-        write(report + "StaticResources/RegisteredResources/" + SEAT_MAP, json.dumps(seat_topology(), separators=(",", ":")))
-    if design:
-        pages = design(sys.modules[__name__], grid, guids)
-    elif deck == "desk":
-        here = sys.modules[__name__]
-        pages = [desk.wait_page(here, grid, guids["flightdeck"]), *desk_pages.pages(here, grid, guids["cabin"])]
-    else:
-        pages = [*([flight_deck(grid, guids["flightdeck"])] if deck else []), operations(grid), hold(grid), cabin(grid, c)]
-    write(report + "definition/pages/pages.json", {"$schema": SCHEMA + d + "pagesMetadata/1.0.0/schema.json",
-                                                   "pageOrder": [p.id for p in pages], "activePageName": pages[0].id})
-    for p in pages:
-        for path, data in p.files():
-            write(report + "definition/pages/" + path, data)
-
-    used = {t: v for t, v in TABLES.items() if t not in ("Desk", "Theme") or design or deck == "desk"}
-    write(model + "definition.pbism", {"$schema": SCHEMA + "item/semanticModel/definitionProperties/1.0.0/schema.json", "version": "4.2", "settings": {}})
-    write(model + "definition/database.tmdl", "database\n\tcompatibilityLevel: 1702\n")
-    write(model + "definition/model.tmdl", f"model Model\n\tculture: {culture}\n\tdefaultPowerBIDataSourceVersion: powerBI_V3\n\tsourceQueryCulture: {culture}\n\n"
-          "annotation __PBI_TimeIntelligenceEnabled = 0\n\n" + "".join(f"ref table {t}\n" for t in used))
-    write(model + "definition/functions.tmdl", functions)
-    write(model + "definition/relationships.tmdl", "\n".join(
-        f"relationship {a.lower()}_{b.lower()}\n\tfromColumn: {q(a)}.{q(k)}\n\ttoColumn: {q(b)}.{q(k)}\n" for a, b, k in RELATIONSHIPS))
-    for table, (columns, rows) in used.items():
-        items = {**MEASURES.get(table, {}), **({"UI Theme": (json.dumps(theme), None)} if table == "Operations" else {})}
-        write(model + f"definition/tables/{table}.tmdl", tmdl_table(table, columns, rows, measures_tmdl(items)))
-    print(f"Wrote {target}")
+    def pages(guids):
+        if design:
+            return design(here, grid, guids)
+        if deck == "desk":
+            return [desk.wait_page(here, grid, guids["flightdeck"]), *desk_pages.pages(here, grid, guids["cabin"])]
+        return [*([flight_deck(grid, guids["flightdeck"])] if deck else []), operations(grid), hold(grid), cabin(grid, tokens[mode])]
+    generator.write_project(
+        here, HERE / name, pages, generator.own_look(look, name, data) if design else look,
+        f"{name if design else 'Desk' if deck == 'desk' else 'Atlas'}{mode}.json", functions, culture, packed,
+        None if design else {SEAT_MAP: ("ShapeMap", json.dumps(seat_topology(), separators=(",", ":")))},
+        None if design or deck == "desk" else [t for t in TABLES if t not in ("Desk", "Theme")],
+        {"Operations": {"UI Theme": (json.dumps(generator.theme_text(tokens, mode)), None)}})
 
 
 TABLES = {

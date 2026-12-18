@@ -1,0 +1,15 @@
+{"duration": 78, "cursor": "#000F37", "steps": [
+  [0, "Transformation", ["1. Charbon"]],
+  [6, "Transformation", ["2. Gaz"], "2. Gaz"],
+  [11, "Transformation", ["3. Renouvelable"], "3. Renouvelable"],
+  [17, "Transformation", ["4. Eau et réseau"], "4. Eau et réseau"],
+  [25, "Projets", [null], "Projets"],
+  [32, "Projets", ["Dessalement"], "Dessalement"],
+  [37, "Projets", ["Renouvelable"], "Renouvelable"],
+  [42, "Projets", ["Réseau"], "Réseau"],
+  [47, "Centrale", ["2025"], "Centrale"],
+  [54, "Centrale", ["S1 2026"], "S1 2026"],
+  [60, "Résultats", [2025], "Résultats"],
+  [67, "Résultats", [2022], "2022"],
+  [72, "Transformation", ["4. Eau et réseau"], "Transformation"]
+]}

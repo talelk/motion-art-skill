@@ -1,0 +1,34 @@
+table Renouvelables
+
+	measure 'GW prévus' = DIVIDE ( SUM ( Renouvelables[MW prévus] ), 1000 )
+		formatString: 0.00
+
+	measure 'Barre GW' = [GW prévus]
+		formatString: 0.00
+
+	measure 'Part du renouvelable' = DIVIDE ( [GW prévus], SUMX ( ALL ( Renouvelables ), [GW prévus] ) )
+		formatString: 0%
+
+	column Usage
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Usage
+
+	column 'MW prévus'
+		dataType: int64
+		isHidden
+		summarizeBy: none
+		sourceColumn: MW prévus
+
+	partition Renouvelables = m
+		mode: import
+		source =
+				let
+					Source = #table(type table [#"Usage" = text, #"MW prévus" = Int64.Type], {
+					{"Hydrogène vert", 2000},
+					{"Ligne HVDC", 1200},
+					{"Dessalement et transfert d'eau", 800},
+					{"Projets loi 13-09", 840}
+					})
+				in
+					Source

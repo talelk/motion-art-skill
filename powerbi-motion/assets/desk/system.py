@@ -23,6 +23,8 @@ WRAP = {"n": "KR.Svg.Num ( 0 + ( {} ) )", "i": 'FORMAT ( 0 + ( {} ), "#,0", "en-
 def text(template):
     """Turn a template into a DAX text expression."""
     template, out, at = template.replace("\n", ""), [], 0
+    if bare := re.search(r"&(?!#?\w+;).{0,12}", TAG.sub("", template)):
+        raise ValueError(f"Write &amp; in SVG text, near {bare[0]!r}: a bare & breaks the whole picture")
     for m in TAG.finditer(template):
         out += [f'"{template[at:m.start()]}"'] if m.start() > at else []
         out.append(WRAP[m[1]].format(m[2].strip()))

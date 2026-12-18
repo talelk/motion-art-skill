@@ -1,0 +1,27 @@
+table Etapes
+
+	measure 'Pas' = SELECTEDVALUE ( Etapes[N], 4 )
+		formatString: 0
+
+	column Étape
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Étape
+
+	column N
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: N
+
+	partition Etapes = m
+		mode: import
+		source =
+				let
+					Source = #table(type table [#"Étape" = text, #"N" = Int64.Type], {
+					{"1. Charbon", 1},
+					{"2. Gaz", 2},
+					{"3. Renouvelable", 3},
+					{"4. Eau et réseau", 4}
+					})
+				in
+					Source

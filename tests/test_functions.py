@@ -17,6 +17,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(ROOT / "tests"), str(ROOT / "sample"), str(ROOT / "powerbi-motion/scripts")]
 import build  # noqa: E402
 import check_pbip  # noqa: E402
+import daxsim  # noqa: E402  build puts assets/desk on the path
 from daxsim import Engine, parse_functions  # noqa: E402
 
 FUNCTIONS = parse_functions((ROOT / "powerbi-motion/assets/dax/functions.tmdl").read_text())
@@ -32,13 +33,7 @@ CARDS = [(t, n) for t in build.MEASURES if t != "Desk" for n in build.card_names
 
 
 def tables(build=build):
-    """Expand each fact row with its related dimension rows, as the model relationships would."""
-    out = {t: [{(t, c): v for (c, _), v in zip(cols, r)} for r in rows] for t, (cols, rows) in build.TABLES.items()}
-    for many, one, key in build.RELATIONSHIPS:
-        index = {r[(one, key)]: r for r in out[one]}
-        assert len(index) == len(out[one]), f"{one}[{key}] must be unique"
-        out[many] = [{**r, **index[r[(many, key)]]} for r in out[many]]
-    return out
+    return daxsim.tables(build)
 
 
 def svg(uri):

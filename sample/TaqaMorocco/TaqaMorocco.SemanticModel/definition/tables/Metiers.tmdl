@@ -1,0 +1,35 @@
+table Metiers
+
+	measure 'Investissement' = SUM ( Metiers[Md DH] )
+		formatString: 0.0
+
+	column Métier
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Métier
+
+	column 'Md DH'
+		dataType: double
+		isHidden
+		summarizeBy: none
+		sourceColumn: Md DH
+
+	column Unité
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Unité
+
+	partition Metiers = m
+		mode: import
+		source =
+				let
+					Source = #table(type table [#"Métier" = text, #"Md DH" = number, #"Unité" = text], {
+					{"Dessalement", 24.8, "Mm³ par an"},
+					{"Gaz", 15.5, "MW"},
+					{"Hydrogène", null, "MW"},
+					{"Renouvelable", 23.7, "MW"},
+					{"Réseau", 43.5, "MW"},
+					{"Transfert d'eau", 35.6, "Mm³ par an"}
+					})
+				in
+					Source

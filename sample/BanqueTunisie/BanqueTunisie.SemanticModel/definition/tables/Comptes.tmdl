@@ -1,0 +1,188 @@
+table Comptes
+
+	measure 'An' = SELECTEDVALUE ( Comptes[Année], 2025 )
+		formatString: 0
+
+	measure 'PNB' = DIVIDE ( SUM ( Comptes[PNB kTND] ), 1000 )
+		formatString: #,0
+
+	measure 'Marge intérêts' = DIVIDE ( SUM ( Comptes[Marge kTND] ), 1000 )
+		formatString: #,0
+
+	measure 'Commissions nettes' = DIVIDE ( SUM ( Comptes[Commissions kTND] ), 1000 )
+		formatString: #,0
+
+	measure 'Portefeuille commercial' = DIVIDE ( SUM ( Comptes[Commercial kTND] ), 1000 )
+		formatString: #,0
+
+	measure 'Portefeuille titres' = DIVIDE ( SUM ( Comptes[Titres kTND] ), 1000 )
+		formatString: #,0
+
+	measure 'Personnel' = DIVIDE ( SUM ( Comptes[Personnel kTND] ), 1000 )
+		formatString: #,0
+
+	measure 'Amortissements' = DIVIDE ( SUM ( Comptes[Amortissements kTND] ), 1000 )
+		formatString: #,0
+
+	measure 'Provisions' = DIVIDE ( SUM ( Comptes[Provisions kTND] ), 1000 )
+		formatString: #,0
+
+	measure 'Impôts' = DIVIDE ( SUM ( Comptes[Impots kTND] ), 1000 )
+		formatString: #,0
+
+	measure 'Résultat net' = DIVIDE ( SUM ( Comptes[Resultat kTND] ), 1000 )
+		formatString: #,0
+
+	measure 'Retraits DAB' = DIVIDE ( SUM ( Comptes[DAB kTND] ), 1000 )
+		formatString: #,0
+
+	measure 'Paiements carte' = DIVIDE ( SUM ( Comptes[Cartes kTND] ), 1000 )
+		formatString: #,0
+
+	measure 'Frais généraux' = DIVIDE ( SUM ( Comptes[Personnel kTND] ) + SUM ( Comptes[Exploitation kTND] ), 1000 )
+		formatString: #,0
+
+	measure 'Fonctionnement' = DIVIDE ( SUM ( Comptes[Exploitation kTND] ) + SUM ( Comptes[Amortissements kTND] ), 1000 )
+		formatString: #,0
+
+	measure 'Autres gains' = DIVIDE ( SUM ( Comptes[Autres produits kTND] ) + MAX ( 0, SUM ( Comptes[Gains ordinaires kTND] ) ), 1000 )
+		formatString: 0.0
+
+	measure 'Autres pertes' = DIVIDE ( MAX ( 0, 0 - SUM ( Comptes[Gains ordinaires kTND] ) ) + MAX ( 0, 0 - SUM ( Comptes[Extraordinaire kTND] ) ), 1000 )
+		formatString: 0.0
+
+	measure 'Part résultat' = DIVIDE ( [Résultat net], [PNB] )
+		formatString: 0.0%
+
+	measure 'Coefficient exploitation' = DIVIDE ( [Frais généraux] + [Amortissements], [PNB] )
+		formatString: 0.0%
+
+	measure 'Part carte' = DIVIDE ( [Paiements carte], [Paiements carte] + [Retraits DAB] )
+		formatString: 0.0%
+
+	measure 'PNB avant' = VAR __a = [An] RETURN CALCULATE ( [PNB], Comptes[Année] = __a - 1 )
+		formatString: #,0
+
+	measure 'Résultat avant' = VAR __a = [An] RETURN CALCULATE ( [Résultat net], Comptes[Année] = __a - 1 )
+		formatString: #,0
+
+	measure 'Coefficient avant' = VAR __a = [An] RETURN CALCULATE ( [Coefficient exploitation], Comptes[Année] = __a - 1 )
+		formatString: #,0
+
+	measure 'Cartes avant' = VAR __a = [An] RETURN CALCULATE ( [Paiements carte], Comptes[Année] = __a - 1 )
+		formatString: #,0
+
+	column Année
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: Année
+
+	column 'Marge kTND'
+		dataType: int64
+		isHidden
+		summarizeBy: none
+		sourceColumn: Marge kTND
+
+	column 'Commissions kTND'
+		dataType: int64
+		isHidden
+		summarizeBy: none
+		sourceColumn: Commissions kTND
+
+	column 'Commercial kTND'
+		dataType: int64
+		isHidden
+		summarizeBy: none
+		sourceColumn: Commercial kTND
+
+	column 'Titres kTND'
+		dataType: int64
+		isHidden
+		summarizeBy: none
+		sourceColumn: Titres kTND
+
+	column 'PNB kTND'
+		dataType: int64
+		isHidden
+		summarizeBy: none
+		sourceColumn: PNB kTND
+
+	column 'Personnel kTND'
+		dataType: int64
+		isHidden
+		summarizeBy: none
+		sourceColumn: Personnel kTND
+
+	column 'Exploitation kTND'
+		dataType: int64
+		isHidden
+		summarizeBy: none
+		sourceColumn: Exploitation kTND
+
+	column 'Amortissements kTND'
+		dataType: int64
+		isHidden
+		summarizeBy: none
+		sourceColumn: Amortissements kTND
+
+	column 'Autres produits kTND'
+		dataType: int64
+		isHidden
+		summarizeBy: none
+		sourceColumn: Autres produits kTND
+
+	column 'Provisions kTND'
+		dataType: int64
+		isHidden
+		summarizeBy: none
+		sourceColumn: Provisions kTND
+
+	column 'Gains ordinaires kTND'
+		dataType: int64
+		isHidden
+		summarizeBy: none
+		sourceColumn: Gains ordinaires kTND
+
+	column 'Impots kTND'
+		dataType: int64
+		isHidden
+		summarizeBy: none
+		sourceColumn: Impots kTND
+
+	column 'Extraordinaire kTND'
+		dataType: int64
+		isHidden
+		summarizeBy: none
+		sourceColumn: Extraordinaire kTND
+
+	column 'Resultat kTND'
+		dataType: int64
+		isHidden
+		summarizeBy: none
+		sourceColumn: Resultat kTND
+
+	column 'DAB kTND'
+		dataType: int64
+		isHidden
+		summarizeBy: none
+		sourceColumn: DAB kTND
+
+	column 'Cartes kTND'
+		dataType: int64
+		isHidden
+		summarizeBy: none
+		sourceColumn: Cartes kTND
+
+	partition Comptes = m
+		mode: import
+		source =
+				let
+					Source = #table(type table [#"Année" = Int64.Type, #"Marge kTND" = Int64.Type, #"Commissions kTND" = Int64.Type, #"Commercial kTND" = Int64.Type, #"Titres kTND" = Int64.Type, #"PNB kTND" = Int64.Type, #"Personnel kTND" = Int64.Type, #"Exploitation kTND" = Int64.Type, #"Amortissements kTND" = Int64.Type, #"Autres produits kTND" = Int64.Type, #"Provisions kTND" = Int64.Type, #"Gains ordinaires kTND" = Int64.Type, #"Impots kTND" = Int64.Type, #"Extraordinaire kTND" = Int64.Type, #"Resultat kTND" = Int64.Type, #"DAB kTND" = Int64.Type, #"Cartes kTND" = Int64.Type], {
+					{2021, 218533, 66177, 21581, 71330, 377621, 92671, 33030, 8395, 1147, 17205, -5230, 60874, 0, 161362, 887027, 264587},
+					{2022, 230481, 69245, 31252, 92880, 423857, 99437, 37430, 8098, 1204, 49173, 193, 64799, 0, 166317, 979480, 386868},
+					{2023, 274954, 76603, 24181, 102211, 477950, 102455, 42816, 7960, 1476, 69826, 1833, 79748, -8127, 170327, 1030167, 521665},
+					{2024, 306060, 77452, 22521, 103952, 509985, 110758, 45219, 8808, 1526, 39842, -38, 108613, -9818, 188415, 1092496, 654857},
+					{2025, 293553, 83997, 33009, 121127, 531686, 118011, 48356, 9876, 1677, 56069, 2867, 113653, 0, 190265, 1185407, 839235}
+					})
+				in
+					Source

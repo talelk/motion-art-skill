@@ -41,9 +41,9 @@ table Segment
 					{"2018", "Solutions et logiciels", "server", 2, 44755},
 					{"2019", "Solutions et logiciels", "server", 2, 53610},
 					{"2020", "Solutions et logiciels", "server", 2, 42073},
-					{"2018", "T\u00e9l\u00e9phonie mobile", "phone", 3, 16650},
-					{"2019", "T\u00e9l\u00e9phonie mobile", "phone", 3, 53043},
-					{"2020", "T\u00e9l\u00e9phonie mobile", "phone", 3, 67985}
+					{"2018", "Téléphonie mobile", "phone", 3, 16650},
+					{"2019", "Téléphonie mobile", "phone", 3, 53043},
+					{"2020", "Téléphonie mobile", "phone", 3, 67985}
 					})
 				in
 					Source

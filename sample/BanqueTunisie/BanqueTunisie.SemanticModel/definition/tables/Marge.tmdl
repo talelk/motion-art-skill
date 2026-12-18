@@ -1,0 +1,26 @@
+table Marge
+
+	measure 'Choix marge' = SELECTEDVALUE ( Marge[Variation], -5 )
+		formatString: +0;-0;0
+
+	measure 'Choix frais' = SELECTEDVALUE ( Frais[Variation], 6 )
+		formatString: +0;-0;0
+
+	column Variation
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: Variation
+
+	partition Marge = m
+		mode: import
+		source =
+				let
+					Source = #table(type table [#"Variation" = Int64.Type], {
+					{-10},
+					{-5},
+					{0},
+					{5},
+					{10}
+					})
+				in
+					Source

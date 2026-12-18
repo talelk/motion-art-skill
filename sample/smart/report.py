@@ -1,20 +1,15 @@
 """Build the SMART Tunisie report as an editable PBIP, in French, from published figures and without custom visuals. Run: python3 sample/smart/report.py"""
-import json
 import sys
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 sys.path[:0] = [str(HERE.parent), str(HERE)]
 import build as base  # noqa: E402
+import kit  # noqa: E402
 import system  # noqa: E402
 
-tokens = json.loads((HERE / "tokens.json").read_text())
-system.TOKENS["type"], system.TOKENS["Light"], system.TOKENS["Dark"] = tokens["type"], tokens["colors"], tokens["colors"]
-system.RADIUS.clear(); system.RADIUS.update(tokens["radius"])  # noqa: E702
+kit.dress(HERE, "en-US")  # before data and pages, which read the colours
 system.WRAP["i"] = 'SUBSTITUTE ( FORMAT ( 0 + ( {} ), "#,0", "en-US" ), ",", "\u00a0" )'
-import native  # noqa: E402
-
-native.FIXED = tokens["colors"]
 import data  # noqa: E402
 import pages  # noqa: E402
 

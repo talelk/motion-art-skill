@@ -1,0 +1,89 @@
+table Projets
+
+	measure 'Nombre de projets' = COUNTROWS ( Projets )
+		formatString: 0
+
+	measure 'Capacité projet' = SUM ( Projets[Taille] )
+		formatString: #,0
+
+	measure 'Étape atteinte' = SUM ( Projets[Niveau] )
+		formatString: 0
+
+	column Métier
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Métier
+
+	column Projet
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Projet
+
+	column Taille
+		dataType: int64
+		isHidden
+		summarizeBy: none
+		sourceColumn: Taille
+
+	column Niveau
+		dataType: int64
+		isHidden
+		summarizeBy: none
+		sourceColumn: Niveau
+
+	column Avancement
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Avancement
+
+	column 'Carte x'
+		dataType: double
+		isHidden
+		summarizeBy: none
+		sourceColumn: Carte x
+
+	column 'Carte y'
+		dataType: double
+		isHidden
+		summarizeBy: none
+		sourceColumn: Carte y
+
+	column 'Loupe x'
+		dataType: double
+		isHidden
+		summarizeBy: none
+		sourceColumn: Loupe x
+
+	column 'Loupe y'
+		dataType: double
+		isHidden
+		summarizeBy: none
+		sourceColumn: Loupe y
+
+	column Ordre
+		dataType: int64
+		isHidden
+		summarizeBy: none
+		sourceColumn: Ordre
+
+	partition Projets = m
+		mode: import
+		source =
+				let
+					Source = #table(type table [#"Métier" = text, #"Projet" = text, #"Taille" = Int64.Type, #"Niveau" = Int64.Type, #"Avancement" = text, #"Carte x" = number, #"Carte y" = number, #"Loupe x" = number, #"Loupe y" = number, #"Ordre" = Int64.Type], {
+					{"Dessalement", "Station de l'Oriental", 300, 3, "Offres de construction reçues", 955.9, 99.9, null, null, 1},
+					{"Dessalement", "Station de Tanger", 150, 3, "Offres de construction reçues", 875.0, 79.3, 1161.0, 241.0, 2},
+					{"Dessalement", "Station de Souss-Massa", 350, 2, "Études finalisées", 763.8, 271.1, null, null, 3},
+					{"Dessalement", "Station de Guelmim", 50, 2, "Études finalisées", 752.7, 290.7, null, null, 4},
+					{"Dessalement", "Station de Tan-Tan", 50, 2, "Études finalisées", 725.5, 310.4, null, null, 5},
+					{"Gaz", "Tahaddart 1, reprise", 400, 1, "Acquisition à finaliser", 873.9, 85.0, 1151.2, 295.0, 6},
+					{"Gaz", "Tahaddart 2 et 3", 1400, 3, "Offres de construction reçues", 873.6, 87.8, 1148.8, 322.0, 7},
+					{"Hydrogène", "La Copa, renouvelable dédié", 2000, 1, "Foncier réservé", null, null, null, null, 8},
+					{"Renouvelable", "Parc éolien de Boujmil, phase 1", 96, 5, "En construction", 886.6, 82.8, 1263.4, 274.0, 9},
+					{"Renouvelable", "Éolien lié à la ligne HVDC", 1200, 0, "Accord en finalisation (avril 2026)", 621.0, 423.9, null, null, 10},
+					{"Renouvelable", "Lié au dessalement, phase 1", 300, 3, "Premières offres reçues", null, null, null, null, 11},
+					{"Réseau", "Ligne HVDC Sud-Centre, 1 400 km", 3000, 2, "Études finalisées", 790.1, 249.5, null, null, 12},
+					{"Transfert d'eau", "Du Sebou à l'Oum Er-Rbia", 800, 3, "Offres préliminaires reçues", 848.3, 154.4, null, null, 13}
+					})
+				in
+					Source

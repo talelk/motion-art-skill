@@ -1,20 +1,15 @@
 """Build the Warda concept report as an editable PBIP, in French and without custom visuals. Run: python3 sample/warda/report.py"""
-import json
 import sys
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 sys.path[:0] = [str(HERE.parent), str(HERE)]
 import build as base  # noqa: E402
+import kit  # noqa: E402
 import system  # noqa: E402
 
-tokens = json.loads((HERE / "tokens.json").read_text())
-system.TOKENS["type"], system.TOKENS["Light"], system.TOKENS["Dark"] = tokens["type"], tokens["colors"], tokens["colors"]
-system.RADIUS.clear(); system.RADIUS.update(tokens["radius"])  # noqa: E702
+kit.dress(HERE, "en-US")  # before data and pages, which read the colours
 system.WRAP["i"] = 'SUBSTITUTE ( FORMAT ( 0 + ( {} ), "#,0", "en-US" ), ",", "\u00a0" )'
-import native  # noqa: E402
-
-native.FIXED = tokens["colors"]
 import data  # noqa: E402
 import pages  # noqa: E402
 
@@ -32,7 +27,7 @@ base.MEASURES = MEASURES = {
         "Choix": ("SELECTEDVALUE ( Renfort[Renfort], 0 )", "0"), **{k: (PICKED.format(c), "#,0") for k, c in (("Demande", "Besoin"), ("Production", "Fabrication"), ("Stock", "Reste"), ("Manque", "Rupture"), ("Renfort produit", "Renfort tonnes"))},
         "Coût ventes perdues": (f"[Manque] * {data.LOST} / 1000", "#,0"), "Coût heures": (f"[Renfort produit] * {data.OVERTIME} / 1000", "#,0"),
         "Coût stockage": (f"[Stock] * {data.STORAGE} / 1000", "#,0"), "Coût total": ("[Coût ventes perdues] + [Coût heures] + [Coût stockage]", "#,0")},
-    "Desk": {**{k: (v, None) for k, v in {**pages.CARDS, **pages.COLORS}.items()}, "Desk style": (pages.style(), None)},
+    "Desk": {**{k: (v, None) for k, v in {**pages.CARDS, **pages.COLORS}.items()}, "Desk style": (kit.style(), None)},
 }
 base.TABLES, base.RELATIONSHIPS = TABLES, RELATIONSHIPS = data.TABLES, data.RELATIONSHIPS
 base.VISIBLE_NUMBERS = {("Renfort", "Renfort")}

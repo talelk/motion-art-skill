@@ -59,8 +59,8 @@ table Ligne
 					{"Autres charges d'exploitation", 6, -74986, -77395, -79388, null},
 					{"Banque, nette des placements", 7, -22862, -18980, -11380, -4845},
 					{"Autres gains et pertes", 8, 30091, 697, -275, null},
-					{"Imp\u00f4t", 9, -2085, -2204, -2251, null},
-					{"R\u00e9sultat net", 10, 4177, -34009, -3743, 5270}
+					{"Impôt", 9, -2085, -2204, -2251, null},
+					{"Résultat net", 10, 4177, -34009, -3743, 5270}
 					})
 				in
 					Source

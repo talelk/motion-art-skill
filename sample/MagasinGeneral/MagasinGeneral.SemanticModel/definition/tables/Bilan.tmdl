@@ -53,7 +53,7 @@ table Bilan
 					Source = #table(type table [#"Bilan" = text, #"Rang bilan" = Int64.Type, #"Fin 2022" = Int64.Type, #"Fin 2023" = Int64.Type, #"Fin 2024" = Int64.Type, #"Fin 2025" = Int64.Type], {
 					{"Dette fournisseurs", 1, 285110, 309402, 372011, 423271},
 					{"Concours bancaires", 2, 170167, 144103, 128651, 101529},
-					{"Emprunts \u00e0 plus d'un an", 3, 133657, 82752, 46174, 26206},
+					{"Emprunts à plus d'un an", 3, 133657, 82752, 46174, 26206},
 					{"Stocks, bruts", 4, 115014, 98739, 109501, 124092},
 					{"Capitaux propres", 5, 76959, 85981, 82272, 87982}
 					})

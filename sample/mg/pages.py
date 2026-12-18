@@ -8,6 +8,7 @@ from pathlib import Path
 
 import system
 from frame import picture, slicer
+from kit import color, open_table as thin_table
 from native import Native
 from system import N, RADIUS, S, T, TOKENS, after, box, each, line, role, svg, tone, when, words
 
@@ -23,19 +24,6 @@ two = lambda e: f'SUBSTITUTE ( FORMAT ( {e}, "0.00", "en-US" ), ".", "," )'
 if ".print" not in system.MOTION:
     system.MOTION = system.MOTION.replace("@media(", "@keyframes print{from{transform:translateY(-430px)}}@keyframes scan{0%{transform:translateX(0)}50%{transform:translateX(888px)}100%{transform:translateX(0)}}@keyframes bob{50%{transform:translateY(-4px)}}"
                                           ".print{animation:print 2.2s steps(22) both}.scan{animation:scan 7s ease-in-out infinite}.bob{animation:bob 2.4s ease-in-out infinite}@media(", 1)
-
-
-def style():
-    sheet = "svg{" + "".join(f"--{k}:{v};" for k, v in TOKENS["Light"].items()) + "}text{font-family:'Segoe UI',Selawik,Arial,sans-serif;fill:var(--ink)}.num,.head,.hero{letter-spacing:-.02em}.num,.hero{font-variant-numeric:tabular-nums}"
-    sheet += "".join(f".{k}{{font-size:{s}px;font-weight:{w}}}" for k, (s, w) in TOKENS["type"].items()) + ".b{font-weight:600}" + system.MOTION
-    return f'"<style>{sheet}</style>"'
-
-
-def color(tests, last):
-    out = f'"{TOKENS["Light"][last]}"'
-    for test, name in reversed(tests):
-        out = f'IF ( {test}, "{TOKENS["Light"][name]}", {out} )'
-    return out
 
 
 COLORS = {"Ui surface": color([], "surface"), "Ui ink": color([], "ink"), "Ui muted": color([], "muted"), "Color line": color([], "blue"), "Color line red": color([], "red"),
@@ -219,10 +207,7 @@ def start(b, name, grid, top, hero, alt, low, low_alt):
     return p, n
 
 
-def open_table(b, p, padding=3):
-    o, n = p.visuals[-1]["visual"]["objects"], Native(b, p)
-    o["columnHeaders"][0]["properties"].update(fontColor=n.fixed("muted"), backColor=n.fixed("surface"))
-    o["grid"][0]["properties"].update(gridHorizontal=b.lit("true"), gridHorizontalColor=n.fixed("line"), gridHorizontalWeight=b.lit("1D"), rowPadding=b.lit(f"{padding}D"))
+open_table = lambda b, p, padding=3: thin_table(b, p, padding)
 
 
 def pages(b, grid, guids):

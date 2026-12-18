@@ -1,0 +1,17 @@
+model Model
+	culture: fr-FR
+	defaultPowerBIDataSourceVersion: powerBI_V3
+	sourceQueryCulture: fr-FR
+
+annotation __PBI_TimeIntelligenceEnabled = 0
+
+ref table Comptes
+ref table Etapes
+ref table Technologies
+ref table Renouvelables
+ref table Metiers
+ref table Projets
+ref table Periodes
+ref table Arrets
+ref table Unites
+ref table Desk

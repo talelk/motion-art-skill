@@ -1,6 +1,6 @@
 """Build demo/index.html: the sample report's pages as an interactive browser preview.
 
-Cards are the real KR function output for every selection, evaluated by tests/daxsim.py.
+Cards are the real KR function output for every selection, evaluated by powerbi-motion/assets/desk/daxsim.py.
 Charts, tables and the map are approximations of the native Power BI visuals. Run: python3 demo/build.py
 """
 import base64
