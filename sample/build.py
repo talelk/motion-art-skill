@@ -13,6 +13,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "powerbi-motion/ass
 import desk  # noqa: E402
 import desk_pages  # noqa: E402
 import frame  # noqa: E402
+import native  # noqa: E402
 import system  # noqa: E402
 
 HERE = Path(__file__).resolve().parent
@@ -21,13 +22,9 @@ OUT = HERE / "OpsSample"
 SCHEMA = "https://developer.microsoft.com/json-schemas/fabric/"
 ROUTES = [("CMN-CDG", "Europe", 6, 180), ("CMN-JFK", "Americas", 2, 302), ("CMN-DKR", "Africa", 3, 174),
           ("CMN-MAD", "Europe", 4, 174), ("CMN-RAK", "Domestic", 5, 70), ("CMN-DXB", "Middle East", 1, 302)]
-# City, map position and label position on the map drawn by sample/desk_pages.py
-PLACES = {"CMN-CDG": ("Paris", 431, 198, 628, 112),
-          "CMN-MAD": ("Madrid", 414, 238, 628, 176),
-          "CMN-DXB": ("Dubai", 609, 264, 628, 300),
-          "CMN-JFK": ("New York", 196, 196, 20, 112),
-          "CMN-RAK": ("Marrakech", 382, 326, 20, 332),
-          "CMN-DKR": ("Dakar", 333, 409, 20, 420)}
+# City, bend of its curve and label position on the map. Cities and country outlines come from land.json, so they match the projection.
+PLACES = {"CMN-CDG": ("Paris", 405, 170, 484, 96), "CMN-MAD": ("Madrid", 450, 222, 462, 172), "CMN-DXB": ("Dubai", 610, 320, 712, 140),
+          "CMN-JFK": ("New York", 300, 95, 20, 108), "CMN-RAK": ("Marrakech", 421, 242, 268, 238), "CMN-DKR": ("Dakar", 345, 290, 224, 340)}
 START, DAYS = dt.date(2026, 11, 1), 30
 
 BOOKED = "Connections[Connecting passengers]"
@@ -97,8 +94,10 @@ MEASURES = {
     },
 }
 MEASURES["Desk"] = {k: (v, None) for k, v in {**frame.CARDS, **desk.CARDS, **desk_pages.CARDS}.items()}
-MEASURES["Desk"] |= {"Desk style": (system.style(), None), "Deck dark": ('IF ( NOT ISBLANK ( [Connecting passengers] ), IF ( SELECTEDVALUE ( Theme[Theme], "Light" ) = "Dark", 1, 0 ) )', "0"),
-                    **{k: (frame.swatch(v[0]), None) for k, v in frame.TILE.items()}}
+MEASURES["Desk"] |= {**{k: (v, None) for k, v in native.COLORS.items()},
+                    "Cabin plan": ('IF ( SELECTEDVALUE ( Seats[Plan order] ) = CALCULATE ( MIN ( Seats[Plan order] ), ALLSELECTED ( Seats ) ), CONCATENATEX ( ALL ( Seats ), Seats[Seat] & ":" & ROUND ( 100 * DIVIDE ( Seats[Days sold], Seats[Days offered] ), 0 ), " " ) )', None),
+                    "Passenger growth": ("DIVIDE ( [Passengers], [Passengers LY] ) - 1", "+0.0%;-0.0%"), "Revenue gap": ("[Seat revenue] - [Seat revenue target]", "#,0"), "Hold saving": ("[Cost without hold] - [Lowest cost]", "#,0"),
+                    "Desk style": (system.style(), None), "Deck dark": ('IF ( NOT ISBLANK ( [Connecting passengers] ), IF ( SELECTEDVALUE ( Theme[Theme], "Light" ) = "Dark", 1, 0 ) )', "0")}
 HOLDS = [(m,) for m in range(0, 45, 5)]
 DEPARTURE_COLUMNS = [("Departure", "string"), ("Onboard", "int64"), ("Downstream passengers", "int64"), ("Buffer minutes", "int64"),
                      ("Rebooking MAD", "int64"), ("Hold MAD per minute", "int64"), ("Delay MAD per passenger minute", "int64"), ("Order", "int64")]
@@ -143,7 +142,7 @@ def seats():
 COLUMNS = [("Date", "dateTime"), ("Route", "string"), ("Flights operated", "int64"), ("Flights on time", "int64"),
            ("Seats", "int64"), ("Passengers carried", "int64"), ("Passengers last year", "int64"),
            ("Connections missed", "int64"), ("Delay cost MAD", "int64"), ("Delay budget MAD", "int64")]
-M_TYPES = {"dateTime": "date", "string": "text", "int64": "Int64.Type"}
+M_TYPES = {"double": "number", "dateTime": "date", "string": "text", "int64": "Int64.Type"}
 
 
 def facts():
@@ -174,7 +173,7 @@ def tmdl_table(name, columns, rows, measures=""):
         out += [f"\tcolumn {q(c)}", f"\t\tdataType: {t}"]
         if t == "dateTime":
             out.append("\t\tformatString: yyyy-mm-dd")
-        if t == "int64" and (name, c) not in VISIBLE_NUMBERS:
+        if t in ("int64", "double") and (name, c) not in VISIBLE_NUMBERS or c == "Shape":
             out.append("\t\tisHidden")
         out += ["\t\tsummarizeBy: none", f"\t\tsourceColumn: {c}", ""]
     types = ", ".join(f'#"{c}" = {M_TYPES[t]}' for c, t in columns)
@@ -318,7 +317,7 @@ def hold(grid):
 
 
 SEAT_MAP = "cabin787.topojson"
-DECK = HERE.parent / "build/visuals/flightdeck/dist/resources"
+PACKED = HERE.parent / "build/visuals"
 DECK_ROLES = {"People": "Connecting passengers", "MinutesShort": "Deck minutes short", "Booked": "Deck booked", "NextFlight": "Deck next flight", "Buffer": "Deck buffer",
               "Rebooking": "Deck rebooking", "HoldPerMinute": "Deck hold per minute", "DelayPerPassenger": "Deck delay per passenger", "Hold": "Deck hold", "SeatPlan": "Deck seat plan"}
 
@@ -401,17 +400,19 @@ def build_edition(name, mode, deck=False):
                                        "datasetReference": {"byPath": {"path": f"../{name}.SemanticModel"}}})
     write(report + "definition/version.json", {"$schema": SCHEMA + d + "versionMetadata/1.0.0/schema.json", "version": "2.0.0"})
     theme_file = f"{'Desk' if deck == 'desk' else 'Atlas'}{mode}.json"
-    packages = []
+    packages, guids = [], {}
     if deck:
-        source = next(DECK.glob("*.pbiviz.json"), None)
-        if not source:
-            raise SystemExit("Package the visual first: cd visuals && node build.cjs flightdeck")
-        plugin = json.loads(source.read_text(encoding="utf-8"))
-        guid, file = plugin["visual"]["guid"], source.name
-        write(report + f"CustomVisuals/{guid}/package.json", {"version": plugin["visual"]["version"], "author": plugin["author"], "visual": plugin["visual"],
-              "resources": [{"resourceId": "rId0", "sourceType": 5, "file": f"resources/{file}"}], "metadata": {"pbivizjson": {"resourceId": "rId0"}}})
-        write(report + f"CustomVisuals/{guid}/resources/{file}", source.read_text(encoding="utf-8"))
-        packages = [{"name": guid, "type": "CustomVisual", "items": [{"name": file, "path": file, "type": "CustomVisualMetadata"}]}]
+        for key in ("flightdeck", "cabin") if deck == "desk" else ("flightdeck",):
+            source = next((PACKED / key / "dist/resources").glob("*.pbiviz.json"), None)
+            if not source:
+                raise SystemExit(f"Package the visual first: cd visuals && node build.cjs {key}")
+            plugin = json.loads(source.read_text(encoding="utf-8"))
+            guid, file = plugin["visual"]["guid"], source.name
+            guids[key] = guid
+            write(report + f"CustomVisuals/{guid}/package.json", {"version": plugin["visual"]["version"], "author": plugin["author"], "visual": plugin["visual"],
+                  "resources": [{"resourceId": "rId0", "sourceType": 5, "file": f"resources/{file}"}], "metadata": {"pbivizjson": {"resourceId": "rId0"}}})
+            write(report + f"CustomVisuals/{guid}/resources/{file}", source.read_text(encoding="utf-8"))
+            packages.append({"name": guid, "type": "CustomVisual", "items": [{"name": file, "path": file, "type": "CustomVisualMetadata"}]})
     write(report + "definition/report.json", {
         "$schema": SCHEMA + d + "report/3.0.0/schema.json",
         "themeCollection": {"customTheme": {"name": theme_file, "type": "RegisteredResources",
@@ -423,9 +424,9 @@ def build_edition(name, mode, deck=False):
     write(report + "StaticResources/RegisteredResources/" + SEAT_MAP, json.dumps(seat_topology(), separators=(",", ":")))
     if deck == "desk":
         here = sys.modules[__name__]
-        pages = [desk.wait_page(here, grid, guid), *desk_pages.pages(here, grid)]
+        pages = [desk.wait_page(here, grid, guids["flightdeck"]), *desk_pages.pages(here, grid, guids["cabin"])]
     else:
-        pages = [*([flight_deck(grid, guid)] if deck else []), operations(grid), hold(grid), cabin(grid, c)]
+        pages = [*([flight_deck(grid, guids["flightdeck"])] if deck else []), operations(grid), hold(grid), cabin(grid, c)]
     write(report + "definition/pages/pages.json", {"$schema": SCHEMA + d + "pagesMetadata/1.0.0/schema.json",
                                                    "pageOrder": [p.id for p in pages], "activePageName": pages[0].id})
     for p in pages:
@@ -448,8 +449,8 @@ def build_edition(name, mode, deck=False):
 
 TABLES = {
     "Operations": (COLUMNS, facts()),
-    "Route": ([("Route", "string"), ("Region", "string"), ("City", "string"), ("Order", "int64"), ("Map x", "int64"), ("Map y", "int64"), ("Chip x", "int64"), ("Chip y", "int64")],
-              [(*r[:2], PLACES[r[0]][0], i, *PLACES[r[0]][1:]) for i, r in enumerate(sorted(ROUTES, key=lambda r: -r[2]), 1)]),
+    "Route": ([("Route", "string"), ("Region", "string"), ("City", "string"), ("Order", "int64"), *((c, "int64") for c in ("Curve x", "Curve y", "Chip x", "Chip y")), ("Map x", "double"), ("Map y", "double"), ("Shape", "string")],
+              [(*r[:2], PLACES[r[0]][0], i, *PLACES[r[0]][1:], *desk_pages.MAP["at"][PLACES[r[0]][0]], desk_pages.MAP["countries"][PLACES[r[0]][0]]) for i, r in enumerate(sorted(ROUTES, key=lambda r: -r[2]), 1)]),
     "Calendar": ([("Date", "dateTime")], [(START + dt.timedelta(i),) for i in range(DAYS)]),
     "Departures": (DEPARTURE_COLUMNS, DEPARTURES),
     "Connections": (CONNECTION_COLUMNS, CONNECTIONS),

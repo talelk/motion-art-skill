@@ -138,7 +138,7 @@ def fmt(v, pattern, locale="en-US"):
     v = number(v)
     parts = pattern.split(";")
     if len(parts) > 1:
-        pattern = parts[0] if v > 0 else parts[1] if v < 0 else parts[-1]
+        pattern = parts[0] if v > 0 or v == 0 and len(parts) == 2 else parts[1] if v < 0 else parts[-1]
         v = abs(v)
     m = re.search(r"#,0|0(\.0+)?", pattern)
     scale = 100 if "%" in pattern else 1

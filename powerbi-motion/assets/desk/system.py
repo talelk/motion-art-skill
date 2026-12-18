@@ -1,7 +1,7 @@
 """Design system for SVG panels in Power BI: tokens, text templates and components.
 
 Every colour, text size and corner comes from tokens.json. Panels name roles such as var(--teal), and one measure, [Desk style],
-supplies the values, the typeface and the light or dark theme. N, I, T and S write a coordinate, a whole number, escaped text and raw SVG.
+supplies the values, the motion and the light or dark theme. Text is Segoe UI, the same as the native visuals. N, I, T and S write a coordinate, a whole number, escaped text and raw SVG.
 """
 import json
 import math
@@ -9,7 +9,7 @@ import re
 from pathlib import Path
 
 HERE = Path(__file__).parent
-TOKENS, FONTS, ICONS = (json.loads((HERE / f).read_text()) for f in ("tokens.json", "fonts.json", "icons.json"))
+TOKENS, ICONS = (json.loads((HERE / f).read_text()) for f in ("tokens.json", "icons.json"))
 RADIUS, PAD, BLEED = TOKENS["radius"], TOKENS["grid"]["pad"], 16
 
 N = lambda e: "{{n: " + str(e) + "}}"
@@ -48,20 +48,34 @@ def tone(test, yes, no):
     return S(f'IF ( {test}, "{role(yes)}", "{role(no)}" )')
 
 
+# Motion. Every keyframe starts from the hidden state and ends at rest, so a host that does not animate shows the finished panel.
+# Power BI loads a new image after each selection, so the entrance plays again with the new numbers.
+MOTION = ("@keyframes rise{from{transform:scaleY(0)}}@keyframes wide{from{transform:scaleX(0)}}@keyframes pop{from{transform:scale(0);opacity:0}}@keyframes up{from{transform:translateY(10px);opacity:0}}@keyframes fade{from{opacity:0}}"
+          "@keyframes draw{from{stroke-dashoffset:100}}@keyframes flow{from{stroke-dashoffset:100}to{stroke-dashoffset:0}}@keyframes turn{to{transform:rotate(360deg)}}@keyframes ping{from{transform:scale(.4);opacity:.9}to{transform:scale(2.6);opacity:0}}"
+          ".rise,.wide,.pop,.ping{transform-box:fill-box}.rise{transform-origin:50% 100%;animation:rise .8s cubic-bezier(.2,.9,.25,1) both}.wide{transform-origin:0 50%;animation:wide .9s cubic-bezier(.2,.9,.25,1) both}.pop{transform-origin:50% 50%;animation:pop .5s cubic-bezier(.3,1.5,.5,1) both}"
+          ".up{animation:up .6s cubic-bezier(.2,.9,.25,1) both}.fade{animation:fade .6s both}.draw{animation:draw 1.3s cubic-bezier(.4,0,.2,1) both}.flow{animation:flow 3.2s linear infinite}.turn{transform-origin:0 0;animation:turn 16s linear infinite}.ping{transform-origin:50% 50%;animation:ping 2.6s ease-out infinite}"
+          "@media(prefers-reduced-motion:reduce){*{animation:none!important}.fly,.flow,.ping{display:none}}")
+
+
+def after(seconds):
+    """Delay for one animated mark. `seconds` is DAX."""
+    return f"animation-delay:{N(seconds)}s"
+
+
 def style():
     """DAX for the style element. Theme is a disconnected one-column table."""
     sheet = lambda m: "svg{" + "".join(f"--{k}:{v};" for k, v in TOKENS[m].items()) + "}"
-    face = lambda n, w, k: f"@font-face{{font-family:{n};font-weight:{w};src:url(data:font/woff2;base64,{FONTS[k]})}}"
-    fixed = face("Desk", 400, "regular") + face("Desk", 600, "semibold") + face("Figures", 600, "figures")
-    fixed += "text{font-family:Desk,'Segoe UI',Arial,sans-serif;fill:var(--ink)}.b{font-weight:600}.cap,.small,.body,.title,.head{font-family:Desk,'Segoe UI',Arial,sans-serif;letter-spacing:0}.num,.hero{font-family:Figures,Desk,'Segoe UI',Arial,sans-serif}.num{letter-spacing:-.6px}.hero{letter-spacing:-1.4px}"
-    fixed += "".join(f".{k}{{font-size:{s}px;font-weight:{w}}}" for k, (s, w) in TOKENS["type"].items()) + ".b{font-weight:600}.i{fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}"
+    fixed = "text{font-family:'Segoe UI',Selawik,Arial,sans-serif;fill:var(--ink)}.num,.hero{letter-spacing:-.02em;font-variant-numeric:tabular-nums}"
+    fixed += "".join(f".{k}{{font-size:{s}px;font-weight:{w}}}" for k, (s, w) in TOKENS["type"].items()) + ".b{font-weight:600}.i{fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}" + MOTION
     return f'''"<style>{fixed}" & IF ( SELECTEDVALUE ( Theme[Theme], "Light" ) = "Dark", "{sheet("Dark")}", "{sheet("Light")}" ) & "</style>"'''
 
 
-def svg(w, h, body, variables="", bleed=0):
+def svg(w, h, body, variables="", bleed=0, test=None):
+    """Data URI expression. With `test`, the measure stays blank where the test fails, so native tables skip the row."""
     b = bleed
     markup = f"<svg xmlns='http://www.w3.org/2000/svg' width='{w + 2 * b}' height='{h + 2 * b}' viewBox='{-b} {-b} {w + 2 * b} {h + 2 * b}'>{S('[Desk style]')}{body}</svg>"
-    return f'{variables} VAR __svg = {text(markup)} RETURN "data:image/svg+xml;utf8," & SUBSTITUTE ( SUBSTITUTE ( __svg, "%", "%25" ), "#", "%23" )'.strip()
+    uri = '"data:image/svg+xml;utf8," & SUBSTITUTE ( SUBSTITUTE ( __svg, "%", "%25" ), "#", "%23" )'
+    return f'{variables} VAR __svg = {text(markup)} RETURN {f"IF ( {test}, {uri} )" if test else uri}'.strip()
 
 
 # Components -----------------------------------------------------------------
@@ -110,12 +124,17 @@ def dot_defs(*colors):
     return "".join(f"<pattern id='d-{c}' width='10' height='10' patternUnits='userSpaceOnUse'><circle cx='4.2' cy='4.2' r='3.5' style='fill:{role(c)}'/></pattern>" for c in colors)
 
 
+def plate(w, h, title, mark, accent=None, note=None, variables=""):
+    """Plate and title behind a native visual."""
+    return panel(w, h, title, mark, "", variables, accent=accent, note=note)
+
+
 def panel(w, h, title, mark, body, variables="", night=False, note=None, defs="", accent=None):
     """Plate with elevation and the shared header: icon tile, title, optional note on the right. The image is 16 larger on each side for the shadow."""
     ink, muted, plate, edge = ("night-ink", "night-muted", "night", "night-edge") if night else ("ink", "muted", "surface", "edge")
     tile, stroke = ("night-raised", "n-teal") if night else (f"{accent or 'teal'}-tint", f"{accent or 'teal'}-strong")
     head = box(PAD, 16, 28, 28, tile, "control") + icon(mark, PAD + 6, 22, 16, stroke) + words(PAD + 38, 35.5, title, "title", ink) if title else ""
     head += words(w - PAD, 35, note, "small", muted, anchor="end") if note else ""
-    shadow = "<filter id='lift' x='-10%' y='-10%' width='120%' height='125%'><feDropShadow dx='0' dy='1' stdDeviation='1' style='flood-color:var(--shade);flood-opacity:var(--shade-opacity)'/><feDropShadow dx='0' dy='5' stdDeviation='5' style='flood-color:var(--shade);flood-opacity:var(--shade-opacity)'/></filter>"
+    shadow = "<filter id='lift' color-interpolation-filters='sRGB' x='-10%' y='-10%' width='120%' height='125%'><feDropShadow dx='0' dy='1' stdDeviation='1' style='flood-color:var(--shade);flood-opacity:var(--shade-opacity)'/><feDropShadow dx='0' dy='5' stdDeviation='5' style='flood-color:var(--shade);flood-opacity:var(--shade-opacity)'/></filter>"
     plate = f"<rect width='{w}' height='{h}' rx='{RADIUS['panel']}' filter='url(#lift)' style='fill:{role(plate)}'/><rect x='.5' y='.5' width='{w - 1}' height='{h - 1}' rx='{RADIUS['panel']}' style='fill:none;stroke:{role(edge)}'/>"
     return svg(w, h, f"<defs>{shadow}{defs}</defs>{plate}{head}{body}", variables, BLEED)

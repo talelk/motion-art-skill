@@ -32,7 +32,7 @@
   &.flat { .stage, .tags, .views { display: none; } .reader { left: calc(44 * var(--u)); top: 34%; width: 60%; height: auto; clip-path: none; td { padding: 4px 12px 4px 0; } } }
   // Studio model: a transparent object inside a dashboard page. The page supplies headline, controls and costs. Colours match assets/desk/tokens.json.
   &.model { --plate: #fff; --ink: #0b2730; --muted: #506a74; --edge: #dde6e9; --lift: rgba(11, 39, 48, .14); --teal: #0f7f8b; --amber: #f2a01f; --red: #dc4437; --red-ink: #ae2b20;
-    background: none; font-family: 'Archivo Deck', 'Segoe UI', sans-serif; color: var(--ink); &::before, .head, .views, .picks, .runway { display: none; }
+    background: none; font-family: 'Segoe UI', Selawik, sans-serif; color: var(--ink); &::before, .head, .views, .picks, .runway { display: none; }
     &.dark { --plate: #183640; --ink: #f1f8f9; --muted: #a3bcc4; --edge: #2b5661; --lift: rgba(0, 0, 0, .4); --teal: #3fb2bd; --amber: #ffb53e; --red: #ff7364; --red-ink: #ffa398; }
     .stage { mask-image: linear-gradient(#000 88%, transparent), linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent); mask-composite: intersect; }
     .tag, .next { margin: 0; padding: 5px 10px !important; border: 1px solid var(--edge) !important; border-radius: 10px; background: var(--plate) !important; color: var(--muted); box-shadow: 0 4px 12px var(--lift); text-shadow: none; display: flex; gap: 6px; align-items: center; font-size: 12px; font-weight: 400; line-height: 1.35;

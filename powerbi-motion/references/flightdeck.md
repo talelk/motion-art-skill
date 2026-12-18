@@ -26,6 +26,10 @@ Bind one row per connecting flight. The seat plan is one text measure, such as `
 
 Set `objects.look[0].properties.style` in the visual's JSON. `'scene'` is the full-screen night apron. `'model'` draws the same data as a bright cutaway on a transparent floor, without its own headline or controls, for the middle of a [designed page](desk.md). Bind `Dark` to a measure that returns 1 for the dark theme. There is no Format pane entry yet.
 
+## Cabin
+
+[assets/cabin](../assets/cabin/src/visual.ts) is a second visual built from the same aircraft: the open cabin with one data point per seat. Bind `Seat`, `Share`, `Revenue` and `Everything` (all seats as text, so filtered seats stay visible in grey). A click on a seat filters the page. [stage.ts](../assets/stage/stage.ts) holds the shared canvas, labels, drag and selection for any further 3D object. Keep `Everything` on one row: repeating it on 302 rows sends about 750 KB per update.
+
 ## Limits
 
 - Not certified. Verified in Chrome with a simulated host, not yet in Power BI Desktop or the service.

@@ -5,6 +5,13 @@
   "displayOption": "FitToPage",
   "height": 900,
   "width": 1440,
+  "visualInteractions": [
+    {
+      "source": "d7d75f17b265ff60dcf8",
+      "target": "1849af433eb154cafab5",
+      "type": "NoFilter"
+    }
+  ],
   "objects": {
     "background": [
       {

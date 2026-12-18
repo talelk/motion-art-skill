@@ -21,17 +21,17 @@ table Route
 		summarizeBy: none
 		sourceColumn: Order
 
-	column 'Map x'
+	column 'Curve x'
 		dataType: int64
 		isHidden
 		summarizeBy: none
-		sourceColumn: Map x
+		sourceColumn: Curve x
 
-	column 'Map y'
+	column 'Curve y'
 		dataType: int64
 		isHidden
 		summarizeBy: none
-		sourceColumn: Map y
+		sourceColumn: Curve y
 
 	column 'Chip x'
 		dataType: int64
@@ -45,17 +45,35 @@ table Route
 		summarizeBy: none
 		sourceColumn: Chip y
 
+	column 'Map x'
+		dataType: double
+		isHidden
+		summarizeBy: none
+		sourceColumn: Map x
+
+	column 'Map y'
+		dataType: double
+		isHidden
+		summarizeBy: none
+		sourceColumn: Map y
+
+	column Shape
+		dataType: string
+		isHidden
+		summarizeBy: none
+		sourceColumn: Shape
+
 	partition Route = m
 		mode: import
 		source =
 				let
-					Source = #table(type table [#"Route" = text, #"Region" = text, #"City" = text, #"Order" = Int64.Type, #"Map x" = Int64.Type, #"Map y" = Int64.Type, #"Chip x" = Int64.Type, #"Chip y" = Int64.Type], {
-					{"CMN-CDG", "Europe", "Paris", 1, 431, 198, 628, 112},
-					{"CMN-RAK", "Domestic", "Marrakech", 2, 382, 326, 20, 332},
-					{"CMN-MAD", "Europe", "Madrid", 3, 414, 238, 628, 176},
-					{"CMN-DKR", "Africa", "Dakar", 4, 333, 409, 20, 420},
-					{"CMN-JFK", "Americas", "New York", 5, 196, 196, 20, 112},
-					{"CMN-DXB", "Middle East", "Dubai", 6, 609, 264, 628, 300}
+					Source = #table(type table [#"Route" = text, #"Region" = text, #"City" = text, #"Order" = Int64.Type, #"Curve x" = Int64.Type, #"Curve y" = Int64.Type, #"Chip x" = Int64.Type, #"Chip y" = Int64.Type, #"Map x" = number, #"Map y" = number, #"Shape" = text], {
+					{"CMN-CDG", "Europe", "Paris", 1, 405, 170, 484, 96, 468.3, 135.5, "M1012 341l1 3l1 5l-1 3l0 4l-1 4l-3-2l-2-3l-1-3l-1-4l1-4l3-2l1-3l2 1zM985 282l-3 3l-3 1l-2 4l-1 3l-2 3l0 4l4-2l2 3l2 3l-1 3l2 3l2 3l-4 2l2 3l1 3l1 4l4 2l3 0l-1 3l-2 3l-3 3l-2 4l-4 2l-5-1l-3-2l-4-1l-3 1l-4-1l-3 0l-6 5l-1 3l1 5l-3 2l-4 1l-3 0l-4-1l-3-2l-4-1l-3-1l-3 2l-4 0l-3-1l-4-1l-4-1l-2-3l-4-1l3-3l1-6l1-7l0-8l0-5l3 3l2 3l-1-4l-5-4l0-6l-6-4l-2-4l-1-3l3-2l-5-1l-2-2l-3-2l-3-1l-6-1l-4 0l-3-3l3-1l-3-3l1-3l4-1l4-1l5-1l3 4l5-2l6 0l-2-7l-2-4l4-3l1 3l4 1l5 1l5-2l-2-3l3-3l6-2l2-3l0-6l2-4l4-1l3 3l3 0l2 3l4 2l4 1l0 3l4 0l2-2l0 4l4 1l3 2l3 0l3 0l3 2l4 1l3 0l4 1l3 1l-2 4l0 5l0 3l0 4l0 1z"},
+					{"CMN-RAK", "Domestic", "Marrakech", 2, 421, 242, 268, 238, 421, 247.9, "M904 450l4 4l1 3l1 5l0 4l1 4l0 3l1 3l2 4l3 2l-1 4l0 3l-4 0l-5 0l-4 0l-4 1l-2 3l-5 2l-3 0l-1 3l0 4l-2 3l-3 3l-4 1l-3 2l-3 4l-3 3l-3 1l-5 0l-3 0l-2 4l-5-1l-3 2l-3 1l-4 3l-4 2l-3 3l-2 4l0 4l0 6l-1 3l0 4l-4 0l-3 0l-4 3l-3 0l-4-1l-4-1l-4 0l-4 1l0 3l-3 3l-1 3l-3 2l-2 2l-2 4l-1 4l-1 4l-2 2l-4 2l-2 2l-3 4l-3 3l-3 1l-3 3l-2 6l-1 4l0 4l-2 3l-3 3l-1 3l-2 3l-5 0l-3 0l-4-1l-3 0l-7 0l-4 0l0-6l2-3l4-2l2-4l2-4l2-4l2-4l2-3l3-3l5-5l3-3l1-6l2-5l2-3l1-4l4-3l6-3l2-3l1-3l2-4l3-4l3-3l4 0l5-1l6-2l3-3l2-2l5-3l5-6l3-3l3-4l1-5l-1-3l-1-4l1-7l1-4l4-5l1-5l5-5l3-4l3-2l8-3l5-3l4-4l4-8l4-12l4-2l4-1l0 4l4 4l6 2l3-1l5 0l4 0l2-2l1 3l5 0z"},
+					{"CMN-MAD", "Europe", "Madrid", 3, 450, 222, 462, 172, 443.4, 191, "M956 387l3 0l-2 3l-3 2l-3-2l1-4l4-2l0 2zM904 343l3 2l2 2l4 1l3 2l4 0l4 1l4 0l3-1l4 1l1 3l4-1l3 0l4 1l3-2l3 1l0 4l0 3l-8 6l-7 4l-3 1l-4 3l0 3l-4 5l-2 3l-2 3l-2 4l2 6l4 3l-2 3l-4 2l-1 3l-2 5l0 3l-6 1l-3 2l-3 6l-2 3l-5-1l-3 1l-3 0l-4 0l-8 1l-3 3l-5 1l-2 3l-5 1l-4-3l-1-3l0-4l-6-4l-6 0l0-3l0-4l3-4l2-2l-4-4l1-3l2-2l-1-3l-1-5l-2-2l4 0l2-4l-1-3l2-2l0-4l-1-4l2-3l3-2l2-3l-3-1l-2-3l-4-1l-3 2l-4-1l-4 0l-3-2l-3 1l1-3l0-4l-2-2l-2-3l1-4l3-2l4 0l3-3l4-2l4 2l3 0l4 0l4 0l4 0l4 1l7 1l5 0l4-1l5 2l4-1l4 1l4-1zM746 533l-2 4l-3-1l3-3l3-2l2 0zM770 538l-3 1l3-2l3-5l1 3l-1 2zM757 537l-1 4l-3 1l-1-3l4-2z"},
+					{"CMN-DKR", "Africa", "Dakar", 4, 345, 290, 224, 340, 359.8, 354.8, "M785 712l1 3l1 4l1 3l0 3l0 4l4 2l2 4l1 3l-1 4l-4 2l-5 0l-3 0l-4-1l-3-2l-3-1l-7-1l-4 0l-3-1l-5 0l-3 0l-6 1l-6 1l-3 0l-4 1l-4 0l2-4l-2-3l2-4l5 1l5 0l2-2l5-1l3-1l5 2l5 2l5-1l-3-3l-4 1l-3-2l-3-2l-5-1l-3 3l-6-1l-4 0l-3-2l-2-2l-2-5l-2-3l-2-3l-3-1l5-2l4-5l4-5l1-5l2-4l5 0l4 0l5-1l3-1l6 1l5 3l2 3l3 1l3 1l2 5l2 3l3 2l2 3l3 3l1 1z"},
+					{"CMN-JFK", "Americas", "New York", 5, 300, 95, 20, 108, 134.9, 86.8, "M-8 143l2-3l1-4l2-3l3-3l1-5l2-6l2-4l1-3l2-3l2-4l2-4l2-5l2-7l1-4l-2-5l0-3l-4-2l-4 2l-4 1l-1-3l1-4l0-5l2-4l1-5l2-3l3-4l3-4l2-4l1-5l2-4l2-6l1-3l2-4l2-4l-1-5l-1-4l-1-5l-1-4l-2 2l-3 3l-1-4l-1-4l0-3l257 0l0 3l2 3l2 3l4 1l1 4l0 4l-1 5l0 6l-1 4l0 4l-1 5l0 4l-1 3l-2 3l2 3l-3 4l-2 2l2 4l-3 2l0 4l0 5l-2 4l-3 3l-3 4l-4 5l-4 4l-2 3l-4 2l-3 2l-4 2l-4 1l-3 0l-4 3l-1 4l1 4l5 1l5 1l4 1l5 4l4 1l6 2l3 0l3-5l3-2l4 2l3 4l3 3l3 3l4-2l5-1l4 0l6-1l4 1l4 3l2 2l3 2l2 3l2 2l3 3l2 2l3 2l4-2l2 2l3-1l4-1l3-1l3-4l5-2l3-2l4-1l4-2l1 3l4 2l2 5l-2 3l-3 3l-2 4l-3 3l-2 2l0 4l-2 3l-1 3l0 4l-3 2l-4-1l-3 0l-3-2l-3-1l2-3l-4 2l-3 2l-3-1l-3-1l-4-1l-3 3l-5 2l-4 2l-1 4l-4 0l0 4l-2 3l-1 4l4 1l1-3l-1 4l-5-1l-4-2l1-3l-5 1l-3 0l-4-3l-4-3l-7-1l-3 0l2-2l-4 2l-3 1l0 3l-2 3l-3 2l-4 3l-3 1l-6 2l1-3l-1-4l0-3l3-3l4 1l-4-1l-3 2l-1 4l-3 4l0 4l-2 4l-3 2l-9 4l-3 1l-3 2l2-3l2-2l5-2l0-3l2-3l-2-3l4-1l-1-3l2-3l4-3l4 0l-3-1l-4-1l-1 3l-2 2l-3 4l-2 4l-2-3l0-3l1-4l3-2l-3 2l-4 2l1 5l1 4l0 4l-2 2l-1-6l1-5l-1 4l0 4l0 4l-2 3l-1-5l-1 5l-1 3l-1-3l-1-4l1 3l-1 4l2 3l0 3l-4 7l-1 6l1-4l3-6l-3 3l-3-1l-4 0l1-4l-2 3l2 3l0 4l4-1l-3 4l-4 1l-2-2l-3-4l1 4l-2 2l-3-4l0 4l3 2l-3 2l-4-2l-2-3l-3 3l-5 1l-3 2l-3-3l-5-1l-4 2l-3 2l-4 0l-3 1l-4 0l-3-1l-3 2l0-4l-1 3l-3 1l-3 1l-3 2l-3 2l-3 2l-3 3l-1 3l-3 5l-3 7l-2 5l-2 7l-2 8l-3 4l-2 5l1-4l3-5l0-3l-2 4l-1 3l-5 15l-1 4l-3 6l-4 5l-2 4l-3 1l-3 3l-4 0l-3-3l2-3l1-3l1-4l-2-5l3-7l2-3l0-4l-1-5l2-6l3-2l2-2l-3 0l4-7l3-2l2-4l2-4l0-9l2-9l-1-5l-3-1l-5 0l-3-2l0-4l1-5l-1-7l0-3l-5-3l1-3l-4 0l-4-4l3-2l1-3l-3 2l-4-4l-2-3l-3-1l-3-5l0-3l-3 1l0 3l3 2l-2 3l3 1l-1 3l-4-1l-1 3l0 5l0 3l-3 0l1-3l0-3l0-4l-1-3l-1 3l-3 2l1-4l-4-1l-2-6l3-3l-1-3l0-4l-4-2l-2-4l0-3l-1-4l-2-3l2-4l-4 3l-5-4l1-3l-1-3l-2 4l-4 1l-4 1l-4-1l-4-1l1-4l-4 2l-3 0l-2-3l-3 3l-6 4l-1-4l-1 5l-3 3l-2 3l-3 4l-3 7l-3-3l0-23zM282 179l3 2l-4 0l-7-2l-3-2l-2-2l2-1l4 0l3 2l3 3l4 0l-2 0z"},
+					{"CMN-DXB", "Middle East", "Dubai", 6, 610, 320, 712, 140, 764, 201.9, "M1534 392l5 8l0 3l-4 0l1 4l1 4l4 2l-2 4l0 3l1 5l0 5l1 4l1 4l-3 2l-3 1l-4 2l-5 2l-4 1l-3 2l-3 1l-4-2l-3-2l-4-3l-4-2l-2-3l3 1l4 0l2-4l5-4l3-1l5-2l2-3l2-3l0-4l0-5l1-5l1-4l0-5l2-6l0-4l2 4l2 0z"}
 					})
 				in
 					Source

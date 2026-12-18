@@ -2,12 +2,12 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.9.0/schema.json",
   "name": "72a7f03aaf4f79f81c38",
   "position": {
-    "x": 104,
-    "y": 136,
-    "z": 10000,
-    "width": 904,
-    "height": 452,
-    "tabOrder": 10000
+    "x": 24,
+    "y": 192,
+    "z": 7000,
+    "width": 984,
+    "height": 408,
+    "tabOrder": 7000
   },
   "visual": {
     "visualType": "motionFlightDeck5A0C7E31D84F4B6E9D2A61C3F7B8E024",
@@ -267,7 +267,7 @@
       ]
     },
     "visualContainerObjects": {
-      "background": [
+      "title": [
         {
           "properties": {
             "show": {
@@ -280,7 +280,7 @@
           }
         }
       ],
-      "title": [
+      "background": [
         {
           "properties": {
             "show": {
@@ -300,6 +300,53 @@
               "expr": {
                 "Literal": {
                   "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "padding": [
+        {
+          "properties": {
+            "top": {
+              "expr": {
+                "Literal": {
+                  "Value": "0D"
+                }
+              }
+            },
+            "bottom": {
+              "expr": {
+                "Literal": {
+                  "Value": "0D"
+                }
+              }
+            },
+            "left": {
+              "expr": {
+                "Literal": {
+                  "Value": "0D"
+                }
+              }
+            },
+            "right": {
+              "expr": {
+                "Literal": {
+                  "Value": "0D"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "general": [
+        {
+          "properties": {
+            "altText": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Aircraft with its passengers'"
                 }
               }
             }

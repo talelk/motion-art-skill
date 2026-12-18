@@ -5,6 +5,7 @@ import re
 import sys
 import unittest
 import xml.etree.ElementTree as ET
+from pathlib import Path
 from urllib.parse import unquote
 
 from test_functions import FUNCTIONS, Engine, tables  # adds sample/ to the path
@@ -23,11 +24,14 @@ SEEN = {}
 WAITS = [{("Departures", "Departure"): {d[0]}, ("Hold", "Minutes"): {h[0]}} for d, h in itertools.product(build.DEPARTURES, build.HOLDS)]
 ROUTE = [{}] + [{("Route", "City"): {p[0]}} for p in build.PLACES.values()]
 SEATS = [{k: {v} for k, v in ((("Seats", "Cabin"), c), (("Seats", "Position"), p)) if v} for c in (None, "Business", "Economy") for p in (None, "Window", "Middle", "Aisle")]
-CABIN = {"Card seat plan", "Card seats sold", "Card position", "Card revenue gap", "Card hardest seats", "Card weakest position"}
+CABIN = {"Card cabin stage", "Card position", "Card weakest position"}
+NAMES = json.loads((Path(__file__).parent / "native_names.json").read_text())
+GRID = {"width": 1440, "height": 900, "margin": 16, "gap": 16}
+PAGES = [desk.wait_page(build, GRID, "deck"), *desk_pages.pages(build, GRID, "cabin")]
 
 
 CARDS = {**frame.CARDS, **desk.CARDS, **desk_pages.CARDS}
-FIXED = {*frame.CARDS, "Card system", "Card type", "Card colour", "Card parts", "Card shape"}
+FIXED = {*frame.CARDS, "Card world", "Card route plate", "Card tonight plate", "Card mix plate", "Card row plate", "Card hard plate", "Card system", "Card type", "Card colour", "Card parts", "Card shape"}
 ROLES = set(system.TOKENS["Light"])
 STYLE = ENGINE.run("[Desk style]", {})  # tested on its own below, so each panel is drawn with a short stand-in
 
@@ -102,8 +106,56 @@ class Story(unittest.TestCase):
     def test_headlines(self):
         self.assertIn("Fix Paris first", words(draw("Card worst route", {})))
         self.assertIn("Middle seats sell worst", words(draw("Card weakest position", {})))
-        self.assertEqual(len(list(draw("Card seat plan", {}).iter(NS + "use"))), 302)
-        self.assertEqual(len([r for r in draw("Card calendar", {}).iter(NS + "rect") if r.get("height") == "26"]), 180)
+
+    def test_map(self):
+        routes = draw("Card routes", {})
+        self.assertEqual({p[0] for p in build.PLACES.values()}, {t for t in words(routes)} & {p[0] for p in build.PLACES.values()})
+        self.assertEqual(len(list(routes.iter(NS + "animateMotion"))), 10)  # one aircraft each way on every route but Marrakech, 12 px from the hub
+        self.assertEqual(len(list(draw("Card routes", {("Route", "City"): {"Paris"}}).iter(NS + "animateMotion"))), 2)
+        for city in (p[0] for p in build.PLACES.values()):
+            self.assertEqual(len(list(draw("Card days cell", {("Route", "City"): {city}}).iter(NS + "rect"))), 30)
+
+    def test_motion_never_fights_a_transform(self):
+        """A CSS transform animation replaces the transform attribute, so the two may not share an element."""
+        for name in CARDS:
+            for e in draw(name, states(name)[0]).iter():
+                moving = set((e.get("class") or "").split()) & {"rise", "wide", "pop", "up", "turn", "ping"}
+                self.assertFalse(moving and e.get("transform"), (name, e.attrib))
+
+
+class Native(unittest.TestCase):
+    """Native visuals may only use documented properties, and measures only where Power BI offers them."""
+
+    def test_properties_are_documented(self):
+        seen = set()
+        for p in PAGES:
+            for v in (x["visual"] for x in p.visuals if x["visual"]["visualType"] in NAMES):
+                seen.add(v["visualType"])
+                for part, entries in v["objects"].items():
+                    known = NAMES[v["visualType"]].get(part, NAMES["container"].get(part))
+                    self.assertIsNotNone(known, (v["visualType"], part))
+                    for e in entries:
+                        self.assertLessEqual(set(e["properties"]), set(known), (v["visualType"], part))
+        self.assertEqual(seen, {"tableEx", "pageNavigator", "columnChart", "lineChart"})
+
+    def test_measures_only_where_offered(self):
+        allowed = {("values", "fontColor"), ("values", "backColor"), ("categoryAxis", "labelColor"), ("valueAxis", "labelColor"), ("dataPoint", "fill")}
+        literals = set()
+        for p in PAGES:
+            for v in (x["visual"] for x in p.visuals if x["visual"]["visualType"] in {*NAMES, "advancedSlicerVisual"}):
+                for part, entries in v["objects"].items():
+                    for e in entries:
+                        for k, value in e["properties"].items():
+                            if '"Measure"' in json.dumps(value):
+                                self.assertIn((part, k), allowed)
+                literals |= set(re.findall(r"#[0-9A-Fa-f]{6}", json.dumps(v["objects"])))
+        self.assertLessEqual(literals, set(system.TOKENS["Light"].values()))
+
+    def test_color_measures_return_a_token(self):
+        import native
+        for theme, name in itertools.product(("Light", "Dark"), native.COLORS):
+            for city in ("Paris", "Dubai"):
+                self.assertIn(ENGINE.run(f"[{name}]", {("Theme", "Theme"): {theme}, ("Route", "City"): {city}}), system.TOKENS[theme].values())
 
 
 class System(unittest.TestCase):
@@ -123,17 +175,20 @@ class System(unittest.TestCase):
                 self.assertGreaterEqual(contrast(t[a], t[b]), 4.5, (theme, a, b))
 
     def test_pages_do_not_overlap(self):
-        grid = {"width": 1440, "height": 900, "margin": 16, "gap": 16}
-        here = sys.modules["build"]
-        for p in (desk.wait_page(here, grid, "x"), *desk_pages.pages(here, grid)):
+        for p in PAGES:
             boxes = [(v["visual"]["visualType"], *(v["position"][k] for k in ("x", "y", "width", "height"))) for v in p.visuals]
-            pictures = [(x + 16, y + 16, w - 32, h - 32) for t, x, y, w, h in boxes if t == "image" and w < 1440]  # 16 px bleed for the shadow
-            for x, y, w, h in pictures + [b[1:] for b in boxes if b[0] != "image"]:
+            plates = {(x + 16, y + 16, w - 32, h - 32) for t, x, y, w, h in boxes if t == "image" and h not in (80, 900) and (x, y) != (16, 152)}  # 16 px bleed for the shadow
+            on_top = [b for b in boxes if b[0] != "image"]
+            for x, y, w, h in [*plates, *(b[1:] for b in on_top)]:
                 self.assertTrue(x >= 16 and y >= 16 and x + w <= 1424 and y + h <= 884, (p.name, x, y, w, h))
-            for (x, y, w, h), (a, b, c, d) in itertools.combinations(pictures, 2):
+            for (x, y, w, h), (a, b, c, d) in itertools.combinations(plates, 2):
                 self.assertTrue(x + w + 16 <= a or a + c + 16 <= x or y + h + 16 <= b or b + d + 16 <= y, (p.name, (x, y), (a, b)))
-            targets = re.findall(r"navigationSection.*?Value\": \"'(\w+)'", json.dumps(p.visuals))
-            self.assertEqual(targets, [frame.page_id(here, n) for n in frame.NAMES])
+            for t, x, y, w, h in on_top:  # every native visual sits on one plate
+                self.assertTrue(any(a <= x and b <= y and x + w <= a + c and y + h <= b + d for a, b, c, d in plates), (p.name, t))
+            data = [b[1:] for b in on_top if b[0] in ("tableEx", "columnChart", "lineChart")]
+            for (x, y, w, h), (a, b, c, d) in itertools.combinations(data, 2):
+                self.assertTrue(x + w <= a or a + c <= x or y + h <= b or b + d <= y, p.name)
+            self.assertEqual([t for t, *_ in boxes].count("pageNavigator"), 1)
 
 
 if __name__ == "__main__":

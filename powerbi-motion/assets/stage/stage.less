@@ -1,0 +1,15 @@
+// Labels and fallback shared by the 3D objects. Colours match assets/desk/tokens.json.
+.stage3d { --plate: #fff; --ink: #0b2730; --muted: #506a74; --edge: #dde6e9; --lift: rgba(11, 39, 48, .14); --teal: #0f7f8b; --amber: #f2a01f; --red: #dc4437; --wire: #7d949d;
+  position: relative; overflow: hidden; font-family: 'Segoe UI', Selawik, Arial, sans-serif; color: var(--ink); font-size: 12px; line-height: 1.35;
+  &.dark { --plate: #183640; --ink: #f1f8f9; --muted: #a3bcc4; --edge: #2b5661; --lift: rgba(0, 0, 0, .4); --teal: #3fb2bd; --amber: #ffb53e; --red: #ff7364; --wire: #6f929c; }
+  .canvas, .wires, .tags { position: absolute; inset: 0; width: 100%; height: 100%; } .canvas { touch-action: none; cursor: grab; } .wires, .tags { pointer-events: none; }
+  &.cabin .canvas { mask-image: linear-gradient(transparent, #000 12%, #000 88%, transparent), linear-gradient(90deg, transparent, #000 4%, #000 96%, transparent); mask-composite: intersect; }
+  .wires path { fill: none; stroke: var(--wire); stroke-width: 1; transition: opacity .3s; } .wires path.quiet { opacity: .35; }
+  .chip { position: absolute; left: 0; top: 0; display: grid; grid-template-columns: 8px auto; column-gap: 8px; align-items: center; padding: 6px 12px 7px 10px; border: 1px solid var(--edge); border-radius: 10px; background: var(--plate); box-shadow: 0 4px 12px var(--lift); color: var(--muted); font: inherit; text-align: left; white-space: nowrap; transition: opacity .3s;
+    i { width: 8px; height: 8px; border-radius: 50%; background: var(--teal); } b { font-size: 13px; font-weight: 600; color: var(--ink); } span { grid-column: 2; font-size: 12px; }
+    &.amber i { background: var(--amber); } &.red i { background: var(--red); } }
+  button.chip { pointer-events: auto; cursor: pointer; &:hover { border-color: var(--teal); } &:focus-visible { outline: 3px solid var(--amber); outline-offset: 2px; } &.quiet { opacity: .55; } &.on { border-color: var(--ink); } }
+  .pin::after { content: ''; position: absolute; left: 50%; top: 100%; width: 1px; height: var(--pin, 21px); background: var(--wire); }
+  .tip { position: absolute; left: 0; top: 0; padding: 6px 10px; border-radius: 8px; background: var(--ink); color: var(--plate); font-weight: 600; pointer-events: none; opacity: 0; white-space: nowrap; }
+  .note { position: absolute; inset: 0; display: none; place-content: center; text-align: center; padding: 24px; font-size: 14px; color: var(--muted); } &.empty { .note { display: grid; } .canvas, .wires, .tags { visibility: hidden; } }
+  .reader { position: absolute; inset: 0; width: 100%; overflow: auto; opacity: 0; pointer-events: none; border-collapse: collapse; td { padding: 5px 10px; border-bottom: 1px solid var(--edge); } } &.flat { .reader { opacity: 1; pointer-events: auto; } .canvas, .wires, .tags { display: none; } } }

@@ -2,12 +2,12 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.9.0/schema.json",
   "name": "cbc0feab4a0d38c8c3ba",
   "position": {
-    "x": 120,
-    "y": 100,
-    "z": 15000,
-    "width": 728,
+    "x": 40,
+    "y": 172,
+    "z": 8000,
+    "width": 512,
     "height": 32,
-    "tabOrder": 15000
+    "tabOrder": 8000
   },
   "visual": {
     "visualType": "advancedSlicerVisual",
@@ -125,13 +125,8 @@
               "solid": {
                 "color": {
                   "expr": {
-                    "Measure": {
-                      "Expression": {
-                        "SourceRef": {
-                          "Entity": "Desk"
-                        }
-                      },
-                      "Property": "Tile on"
+                    "Literal": {
+                      "Value": "'#FFBB4D'"
                     }
                   }
                 }
@@ -232,13 +227,8 @@
               "solid": {
                 "color": {
                   "expr": {
-                    "Measure": {
-                      "Expression": {
-                        "SourceRef": {
-                          "Entity": "Desk"
-                        }
-                      },
-                      "Property": "Tile text"
+                    "Literal": {
+                      "Value": "'#FFFFFF'"
                     }
                   }
                 }
@@ -263,13 +253,8 @@
               "solid": {
                 "color": {
                   "expr": {
-                    "Measure": {
-                      "Expression": {
-                        "SourceRef": {
-                          "Entity": "Desk"
-                        }
-                      },
-                      "Property": "Tile on text"
+                    "Literal": {
+                      "Value": "'#0B2730'"
                     }
                   }
                 }

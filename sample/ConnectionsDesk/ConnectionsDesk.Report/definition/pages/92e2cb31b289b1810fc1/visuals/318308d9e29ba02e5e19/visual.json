@@ -2,12 +2,12 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.9.0/schema.json",
   "name": "318308d9e29ba02e5e19",
   "position": {
-    "x": 24,
-    "y": 794,
-    "z": 8000,
-    "width": 48,
-    "height": 82,
-    "tabOrder": 8000
+    "x": 1272,
+    "y": 28,
+    "z": 4000,
+    "width": 132,
+    "height": 32,
+    "tabOrder": 4000
   },
   "visual": {
     "visualType": "advancedSlicerVisual",
@@ -107,14 +107,14 @@
             "rowCount": {
               "expr": {
                 "Literal": {
-                  "Value": "2L"
+                  "Value": "1L"
                 }
               }
             },
             "columnCount": {
               "expr": {
                 "Literal": {
-                  "Value": "1L"
+                  "Value": "2L"
                 }
               }
             },
@@ -141,7 +141,7 @@
             "rectangleRoundedCurve": {
               "expr": {
                 "Literal": {
-                  "Value": "8L"
+                  "Value": "16L"
                 }
               }
             }
@@ -172,13 +172,8 @@
               "solid": {
                 "color": {
                   "expr": {
-                    "Measure": {
-                      "Expression": {
-                        "SourceRef": {
-                          "Entity": "Desk"
-                        }
-                      },
-                      "Property": "Tile on"
+                    "Literal": {
+                      "Value": "'#FFBB4D'"
                     }
                   }
                 }
@@ -279,13 +274,8 @@
               "solid": {
                 "color": {
                   "expr": {
-                    "Measure": {
-                      "Expression": {
-                        "SourceRef": {
-                          "Entity": "Desk"
-                        }
-                      },
-                      "Property": "Tile text"
+                    "Literal": {
+                      "Value": "'#FFFFFF'"
                     }
                   }
                 }
@@ -310,13 +300,8 @@
               "solid": {
                 "color": {
                   "expr": {
-                    "Measure": {
-                      "Expression": {
-                        "SourceRef": {
-                          "Entity": "Desk"
-                        }
-                      },
-                      "Property": "Tile on text"
+                    "Literal": {
+                      "Value": "'#0B2730'"
                     }
                   }
                 }

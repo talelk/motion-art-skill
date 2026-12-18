@@ -1,45 +1,36 @@
-"""The frame every page shares: rail with page buttons and theme switch, header with the computed answer, native slicers."""
+"""The frame every page shares: app bar with native page tabs and theme switch, title with the computed answer, native slicers."""
+from native import Native
 from system import I, N, PAD, RADIUS, S, T, TOKENS, box, each, icon, line, role, star, svg, text, tone, when, words, panel
 
-NAMES = {"Wait": "ticket", "Network": "route", "Cabin": "armchair", "System": "palette"}
-TILE = {"Tile on": ("ink", "ink"), "Tile on text": ("on-ink", "on-ink"), "Tile text": ("muted", "muted")}
+NAMES = ["Wait", "Network", "Cabin", "System"]
+W, TOP = 1408, 152  # content width and the y where panels start
 
 
-def swatch(name):
-    return f'IF ( SELECTEDVALUE ( Theme[Theme], "Light" ) = "Dark", "{TOKENS["Dark"][name]}", "{TOKENS["Light"][name]}" )'
-
-
-def rail(current):
-    body = f"<rect x='12' y='12' width='40' height='40' rx='{RADIUS['tile']}' style='fill:{role('ink')}'/><polygon points='{star(32, 32, 13)}' style='fill:none;stroke:{role('amber')}' stroke-width='2' stroke-linejoin='round'/><polygon points='{star(32, 32, 5.5)}' style='fill:{role('on-ink')}'/>"
-    for i, (name, mark) in enumerate(NAMES.items()):
-        y, here = 84 + i * 64, name == current
-        body += (box(6, y, 52, 52, "teal-tint", "tile") if here else "") + icon(mark, 22, y + 9, 20, "teal-strong" if here else "muted") + words(32, y + 44, name, "cap", "teal-strong" if here else "muted", here, "middle")
-    body += box(6, 776, 52, 86, "sunken", "tile")
-    return panel(64, 868, None, None, body)
+def bar():
+    """App bar: mark, name, and the tray behind the native page tabs."""
+    motif = f"<g transform='translate(34 28)'><g class='turn' style='animation-duration:60s'><polygon points='{star(0, 0, 15)}' style='fill:none;stroke:{role('n-amber')}' stroke-width='2'/></g><polygon points='{star(0, 0, 7)}' style='fill:{role('n-amber')}'/></g>"
+    body = motif + words(62, 26, "Connections desk", "title", "night-ink") + words(62, 42, "Casablanca hub, November 2026", "cap", "night-muted")
+    return panel(W, 56, None, None, body + box(472, 8, 464, 40, "night-sunken", "pill") + box(1252, 8, 140, 40, "night-sunken", "pill"), night=True)
 
 
 def head(title, question, test, line1, line2, variables):
     """Title and question on the left. On the right the conclusion, computed from the model."""
-    w = 1328
-    body = words(0, 20, title, "head") + words(0, 42, question, "body", "muted")
-    body += (f"<rect x='{w - 432}' y='0' width='432' height='48' rx='24' filter='url(#lift)' style='fill:{role('surface')}'/><rect x='{w - 431.5}' y='.5' width='431' height='47' rx='23.5' style='fill:none;stroke:{role('edge')}'/>"
-             f"<circle cx='{w - 408}' cy='24' r='16' style='fill:{tone(test, 'teal-tint', 'amber-tint')}'/><path d='{S(f'IF ( {test}, "M{w - 414.5} 24.5 l4.5 4.5 l8.5 -9.5", "M{w - 408} 16.5 v9 M{w - 408} 31 v.2" )')}' style='fill:none;stroke:{tone(test, 'teal-strong', 'amber-strong')}' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/>")
-    body += words(w - 380, 20, T(line1), "title") + words(w - 380, 37.5, T(line2), "small", "muted")
-    defs = "<defs><filter id='lift' x='-5%' y='-30%' width='110%' height='190%'><feDropShadow dx='0' dy='4' stdDeviation='5' style='flood-color:var(--shade);flood-opacity:var(--shade-opacity)'/></filter></defs>"
+    w = W
+    body = words(4, 20, title, "head") + words(4, 42, question, "body", "muted")
+    body += (f"<g class='up'><rect x='{w - 432}' y='0' width='432' height='48' rx='24' filter='url(#lift)' style='fill:{role('surface')}'/><rect x='{w - 431.5}' y='.5' width='431' height='47' rx='23.5' style='fill:none;stroke:{role('edge')}'/>"
+             f"<circle class='pop' cx='{w - 408}' cy='24' r='16' style='fill:{tone(test, 'teal-tint', 'amber-tint')};animation-delay:.25s'/><path class='draw' pathLength='100' stroke-dasharray='100' d='{S(f'IF ( {test}, "M{w - 414.5} 24.5 l4.5 4.5 l8.5 -9.5", "M{w - 408} 16.5 v9 M{w - 408} 31 v.2" )')}' style='fill:none;stroke:{tone(test, 'teal-strong', 'amber-strong')};animation-delay:.35s' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/>")
+    body += words(w - 380, 20, T(line1), "title") + words(w - 380, 37.5, T(line2), "small", "muted") + "</g>"
+    defs = "<defs><filter id='lift' color-interpolation-filters='sRGB' x='-5%' y='-30%' width='110%' height='190%'><feDropShadow dx='0' dy='4' stdDeviation='5' style='flood-color:var(--shade);flood-opacity:var(--shade-opacity)'/></filter></defs>"
     return svg(w, 48, defs + body, variables, 16)
 
 
 BACKDROP = svg(1440, 900, f"""<defs><radialGradient id='g' cx='.46' cy='.3' r='.75'><stop offset='0' style='stop-color:{role('glow')}'/><stop offset='1' style='stop-color:{role('canvas')}'/></radialGradient></defs><rect width='1440' height='900' style='fill:{role('canvas')}'/><rect width='1440' height='900' fill='url(#g)' opacity='.85'/>""")
 
-CARDS = {"Card backdrop": BACKDROP, **{f"Card rail {n.lower()}": rail(n) for n in NAMES}}
+CARDS = {"Card backdrop": BACKDROP, "Card bar": bar()}
 
 
 def track(x, y, w, h, night=False):
     return box(x, y, w, h, "night-sunken" if night else "sunken", h / 2)
-
-
-def page_id(b, name):
-    return b.hashlib.sha1(f"page {name}".encode()).hexdigest()[:20]
 
 
 def picture(b, page, name, at, alt, bleed=16):
@@ -50,13 +41,11 @@ def picture(b, page, name, at, alt, bleed=16):
     return page.add(name, (x - bleed, y - bleed, w + 2 * bleed, h + 2 * bleed), card)
 
 
-def slicer(b, page, key, at, entity, column, value=None, count=3, rows=1, size=10, radius=None, night=False, gap=2):
-    """Native button slicer. Structure copied from a report saved by Power BI. Colours follow the theme through measures."""
+def slicer(b, page, key, at, entity, column, value=None, count=3, rows=1, size=10, radius=None, gap=2):
+    """Native button slicer. Structure copied from a report saved by Power BI."""
     lit, (x, y, w, h) = b.lit, at
-    solid = lambda c: {"solid": {"color": c}}
-    fixed = lambda name: lit(f"'{TOKENS['Light'][name]}'")
-    dynamic = lambda m: {"expr": b.measure(m)["field"]}
-    on, on_text, plain = (fixed("n-amber"), fixed("ink"), fixed("night-ink")) if night else (dynamic("Tile on"), dynamic("Tile on text"), dynamic("Tile text"))
+    solid, fixed = lambda c: {"solid": {"color": c}}, lambda name: lit(f"'{TOKENS['Light'][name]}'")
+    on, on_text, plain = fixed("n-amber"), fixed("ink"), fixed("night-ink")  # every slicer sits on a dark tray, so it needs no theme measure
     every = lambda state: {"data": [{"dataViewWildcard": {"matchingOption": 1}}], "id": state, "hierarchyMatching": 1}
     default, chosen = "default", "selection:selected"
     font = "'" + "''Segoe UI Semibold'', wf_segoe-ui_semibold, helvetica, arial, sans-serif'"
@@ -81,19 +70,13 @@ def slicer(b, page, key, at, entity, column, value=None, count=3, rows=1, size=1
 
 
 def start(b, name, grid, answer, alt):
-    """Backdrop, rail, header, page buttons and theme switch."""
+    """Backdrop, app bar with native tabs and theme switch, then the page title with its computed answer."""
     p = b.Page(name, grid, "", "")
     p.visuals.clear()
-    lit = b.lit
     p.background = TOKENS["Light"]["canvas"]
     picture(b, p, "Card backdrop", (0, 0, 1440, 900), "Page background", 0)
-    picture(b, p, f"Card rail {name.lower()}", (16, 16, 64, 868), "Page navigation")
-    picture(b, p, answer, (96, 16, 1328, 48), alt)
-    hide = [{"properties": {"show": lit("false")}}]
-    for i, other in enumerate(NAMES):
-        p.add(f"go {other}", (22, 100 + i * 64, 52, 52), {  # invisible button over the icon drawn by the rail
-            "visualType": "actionButton", "objects": {"icon": hide, "outline": hide, "fill": hide, "text": hide},
-            "visualContainerObjects": {"background": hide, "border": hide, "visualLink": [{"properties": {"show": lit("true"), "type": lit("'PageNavigation'"), "navigationSection": lit(f"'{page_id(b, other)}'")}}],
-                                       "general": [{"properties": {"altText": lit(f"'Go to {other}'")}}]}})
-    slicer(b, p, "theme", (24, 794, 48, 82), "Theme", "Theme", "Light", count=1, rows=2, size=9, radius=RADIUS["control"])
+    picture(b, p, "Card bar", (16, 16, W, 56), "Connections desk, Casablanca hub")
+    Native(b, p).tabs((16 + 476, 28, 456, 32), len(NAMES))
+    slicer(b, p, "theme", (16 + 1256, 28, 132, 32), "Theme", "Theme", "Light", count=2, size=9)
+    picture(b, p, answer, (16, 88, W, 48), alt)
     return p

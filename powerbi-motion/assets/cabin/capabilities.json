@@ -1,0 +1,94 @@
+{
+  "dataRoles": [
+    {
+      "name": "Seat",
+      "displayName": "Seat",
+      "kind": "Grouping"
+    },
+    {
+      "name": "Share",
+      "displayName": "Share of days sold",
+      "kind": "Measure"
+    },
+    {
+      "name": "Revenue",
+      "displayName": "Revenue",
+      "kind": "Measure"
+    },
+    {
+      "name": "Everything",
+      "displayName": "All seats as text, keeps filtered seats visible",
+      "kind": "Measure"
+    },
+    {
+      "name": "Dark",
+      "displayName": "Dark theme (1 or 0)",
+      "kind": "Measure"
+    }
+  ],
+  "dataViewMappings": [
+    {
+      "conditions": [
+        {
+          "Seat": {
+            "max": 1
+          },
+          "Share": {
+            "max": 1
+          },
+          "Revenue": {
+            "max": 1
+          },
+          "Everything": {
+            "max": 1
+          },
+          "Dark": {
+            "max": 1
+          }
+        }
+      ],
+      "table": {
+        "rows": {
+          "select": [
+            {
+              "for": {
+                "in": "Seat"
+              }
+            },
+            {
+              "for": {
+                "in": "Share"
+              }
+            },
+            {
+              "for": {
+                "in": "Revenue"
+              }
+            },
+            {
+              "for": {
+                "in": "Everything"
+              }
+            },
+            {
+              "for": {
+                "in": "Dark"
+              }
+            }
+          ],
+          "dataReductionAlgorithm": {
+            "top": {
+              "count": 1000
+            }
+          }
+        }
+      }
+    }
+  ],
+  "objects": {},
+  "privileges": [],
+  "supportsKeyboardFocus": true,
+  "supportsLandingPage": true,
+  "supportsEmptyDataView": true,
+  "supportsMultiVisualSelection": true
+}

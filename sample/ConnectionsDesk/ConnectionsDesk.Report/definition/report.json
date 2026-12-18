@@ -38,6 +38,17 @@
           "type": "CustomVisualMetadata"
         }
       ]
+    },
+    {
+      "name": "motionCabin3B9F60D2A7C84E15B0D8463E71FA2C95",
+      "type": "CustomVisual",
+      "items": [
+        {
+          "name": "motionCabin3B9F60D2A7C84E15B0D8463E71FA2C95.pbiviz.json",
+          "path": "motionCabin3B9F60D2A7C84E15B0D8463E71FA2C95.pbiviz.json",
+          "type": "CustomVisualMetadata"
+        }
+      ]
     }
   ]
 }

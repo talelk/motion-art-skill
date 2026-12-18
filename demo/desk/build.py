@@ -1,106 +1,115 @@
-"""Draw the generated Connections desk report in a browser. Every panel is the SVG its DAX measure returns and the aircraft is the packaged visual.
+"""Draw the generated Connections desk report in a browser. Every panel is the SVG its DAX measure returns, and the 3D objects are the packaged visuals.
 
 Run from the repository root after sample/build.py --deck: python3 demo/desk/build.py output.html [font folder] [film]
-The word film adds window.tour for make_video.cjs.
-Panels are shown as images, as in Power BI, so embedded fonts and variables are tested too. Button slicers and page buttons are stand-ins for the native visuals, placed and coloured from the same JSON.
+The word film adds window.tour for make_video.cjs and draws each panel in its own frame, so its motion can be stepped.
+Native tables, charts, slicers and page tabs are stand-ins drawn by natives.py from the same JSON.
 The font folder holds Selawik (OFL), Microsoft's metric match for Segoe UI, for machines without Segoe UI.
 """
-import base64, glob, html as H, itertools, json, re, sys
+import base64, html as H, itertools, json, sys
 from pathlib import Path
 from urllib.parse import unquote
 sys.path[:0] = ["sample", "tests"]; sys.dont_write_bytecode = True
 import build
+from daxsim import fmt
+from natives import Draw, value
 from test_functions import FUNCTIONS, Engine, tables
 
 root = Path("sample/ConnectionsDesk/ConnectionsDesk.Report/definition/pages")
 run = Engine(FUNCTIONS, {k: v[0] for ms in build.MEASURES.values() for k, v in ms.items()} | {"UI Theme": '"x"'}, tables()).run
-lit = lambda e: e["expr"]["Literal"]["Value"]
-value = lambda e: lit(e).strip("'")
-THEMES = ["Light", "Dark"]
-STYLE = {t: run("[Desk style]", {("Theme", "Theme"): {t}}) for t in THEMES}
-MARK = "@STYLE@"
-
-
-def color(o, part, prop, state):
-    """Colour of a slicer part as a CSS variable. Fixed values and measures are both resolved for each theme."""
-    e = next(x for x in reversed(o[part]) if prop in x["properties"] and x["selector"]["id"] == state)["properties"][prop]["solid"]["color"]["expr"]
-    if "Literal" in e:
-        return e["Literal"]["Value"].strip("'")
-    name = e["Measure"]["Property"]
-    TILES[name] = [run(f"[{name}]", {("Theme", "Theme"): {t}}) for t in THEMES]
-    return f"var(--{name.replace(' ', '-').lower()})"
-
-
-TILES = {}
-number = lambda e: float(re.sub(r"[DL]$", "", value(e)))
+THEMES, MARK = ["Light", "Dark"], "@STYLE@"
+theme = lambda t: {("Theme", "Theme"): {t}}
+STYLE = {t: run("[Desk style]", theme(t)) for t in THEMES}
 js = lambda o: json.dumps(o).replace("<", "\\u003c")
-TABLES = tables()
+draw = Draw(run, fmt, tables(), {k: v[1] for ms in build.MEASURES.values() for k, v in ms.items()})
+order = [json.loads((root / i / "page.json").read_text()) for i in json.loads((root / "pages.json").read_text())["pageOrder"]]
+PACKED = {}
+for key in ("flightdeck", "cabin"):
+    pkg = json.loads(next(Path(f"build/visuals/{key}/dist/resources").glob("*.pbiviz.json")).read_text())
+    PACKED[pkg["visual"]["guid"]] = (key, pkg["content"])
 
 
-def page(id):
-    info = json.loads((root / id / "page.json").read_text())
-    visuals = sorted((json.loads(f.read_text()) for f in (root / id).glob("visuals/*/visual.json")), key=lambda v: v["position"]["z"])
-    out, cards, slicers = [], [], []
+def page(info):
+    visuals = sorted((json.loads(f.read_text()) for f in (root / info["name"]).glob("visuals/*/visual.json")), key=lambda v: v["position"]["z"])
+    out, parts, slicers, names = [], [], [], {}
+    apart = {(i["source"], i["target"]) for i in info.get("visualInteractions", [])}
     for x in visuals:
         v, p = x["visual"], x["position"]
-        box = f"left:{p['x']}px;top:{p['y']}px;width:{p['width']}px;height:{p['height']}px"
-        o = v.get("objects", {})
-        if v["visualType"] == "image":
-            name = o["image"][0]["properties"]["sourceField"]["expr"]["Measure"]["Property"]
-            cards.append(name)
-            alt = H.escape(value(v["visualContainerObjects"]["general"][0]["properties"]["altText"]), quote=True)
-            out.append(f"<div class=v style='{box}' data-card='{name}' ><img alt='{alt}'></div>")
-        elif v["visualType"] == "advancedSlicerVisual":
-            f = v["query"]["queryState"]["Values"]["projections"][0]["field"]["Column"]
-            entity, column = f["Expression"]["SourceRef"]["Entity"], f["Property"]
-            options = list(dict.fromkeys(r[(entity, column)] for r in TABLES[entity]))
-            if entity != "Departures":
-                options.sort()  # the native slicer sorts by value
-            chosen = o.get("general")
-            start = chosen and json.loads(chosen[0]["properties"]["filter"]["filter"]["Where"][0]["Condition"]["In"]["Values"][0][0]["Literal"]["Value"].replace("'", '"').rstrip("L"))
-            layout = {k: int(number(e)) for k, e in o["layout"][0]["properties"].items()}
-            css = f"--on:{color(o, 'fillCustom', 'fillColor', 'selection:selected')};--t:{color(o, 'value', 'fontColor', 'default')};--ot:{color(o, 'value', 'fontColor', 'selection:selected')};--r:{number(o['shapeCustomRectangle'][0]['properties']['rectangleRoundedCurve'])}px;gap:{layout['cellPadding']}px;grid-template-columns:repeat({layout['columnCount']},1fr);font-size:{number(o['value'][0]['properties']['fontSize']) * 4 / 3:.1f}px"
-            if entity == "Theme":
-                out.append(f"<div class='v slicer theme' style='{box};{css}'>" + "".join(f"<button>{i}</button>" for i in options) + "</div>")
+        kind, box = v["visualType"], f"left:{p['x']}px;top:{p['y']}px;width:{p['width']}px;height:{p['height']}px"
+        if kind == "pageNavigator":
+            css, inner = draw.tabs(v, [o["displayName"] for o in order])
+            out.append(f"<div class='v slicer tabs' style='{box};{css}'>{inner}</div>")
+        elif kind == "advancedSlicerVisual":
+            css, field, options, start = draw.slicer(v)
+            buttons = "".join(f"<button>{i}</button>" for i in options)
+            if field[0] == "Theme":
+                out.append(f"<div class='v slicer theme' style='{box};{css}'>{buttons}</div>")
                 continue
-            slicers.append({"key": [entity, column], "options": options, "start": start})
-            out.append(f"<div class='v slicer' style='{box};{css}' data-slicer={len(slicers) - 1}>" + "".join(f"<button>{i}</button>" for i in options) + "</div>")
-        elif v["visualType"] == "actionButton":
-            c = v["visualContainerObjects"]
-            out.append(f"<button class='v go' style='{box}' aria-label='{value(c['general'][0]['properties']['altText'])}' data-go='{value(c['visualLink'][0]['properties']['navigationSection'])}'></button>")
+            names[x["name"]] = len(slicers)
+            slicers.append({"key": field, "options": options, "start": start})
+            out.append(f"<div class='v slicer' style='{box};{css}' data-slicer={len(slicers) - 1}>{buttons}</div>")
+        elif kind in PACKED:
+            out.append(f"<div class=v style='{box}' data-custom='{PACKED[kind][0]}'></div>")
         else:
-            out.append(f"<div class=v style='{box}' data-deck></div>")
-    states = {}
+            alt = H.escape(value(v["visualContainerObjects"]["general"][0]["properties"]["altText"]), quote=True)
+            out.append(f"<div class='v {'native' if kind != 'image' else ''}' style='{box}' data-part={len(parts)} role=img aria-label='{alt}'></div>")
+            parts.append((x["name"], v, p))
+    states, shared, index = {}, [], {}
+
+    def keep(item):  # store each distinct picture once
+        k = json.dumps(item)
+        if k not in index:
+            index[k] = len(shared)
+            shared.append(item)
+        return index[k]
+    art = lambda uri: keep(unquote(uri.split(",", 1)[1]).replace(STYLE["Light"], MARK).replace(STYLE["Dark"], MARK))
+    done = {}
     for combo in itertools.product(*[s["options"] + ([] if s["start"] is not None else [None]) for s in slicers]):
-        f = {tuple(s["key"]): {c} for s, c in zip(slicers, combo) if c is not None}
-        states[json.dumps(combo, separators=(",", ":"))] = [unquote(run(f"[{c}]", f).split(",", 1)[1]).replace(STYLE["Light"], MARK) for c in cards]
-    shared, index = [], {}
-    for k, s in states.items():  # store each distinct picture once
-        states[k] = [index[x] if x in index else (shared.append(x), index.setdefault(x, len(shared) - 1))[1] for x in s]
-    return {"id": id, "name": info["displayName"], "html": "".join(out), "slicers": slicers, "cards": cards, "states": states, "art": shared}
+        items = []
+        for i, (name, v, p) in enumerate(parts):
+            f = {s["key"]: {c} for j, (s, c) in enumerate(zip(slicers, combo)) if c is not None and not any((n, name) in apart for n, at in names.items() if at == j)}
+            k = (i, str(f))
+            if k not in done:
+                done[k] = art(run(f"[{v['objects']['image'][0]['properties']['sourceField']['expr']['Measure']['Property']}]", f)) if v["visualType"] == "image" else keep([getattr(draw, v["visualType"])(v, p["width"], p["height"], f | theme(t), art) for t in THEMES])
+            items.append(done[k])
+        states[json.dumps(combo, separators=(",", ":"))] = items
+    return {"id": info["name"], "name": info["displayName"], "html": "".join(out), "slicers": [{**s, "key": list(s["key"])} for s in slicers], "states": states, "art": shared}
 
 
-order = json.loads((root / "pages.json").read_text())["pageOrder"]
 pages = [page(i) for i in order]
-first = json.loads((root / order[0] / "page.json").read_text())
-pkg = json.load(open(glob.glob("build/visuals/flightdeck/dist/resources/*.pbiviz.json")[0]))
 plan = " ".join(f"{r[0]}:{round(100 * r[5] / r[4])}" for _, r in build.seats())
 D = {d[0]: d for d in build.DEPARTURES}
-rows = [[*c[:4], *D[c[1]][1:7], 0, plan, 0] for c in build.CONNECTIONS]
+DATA = {"flightdeck": {"cols": ["Inbound", "Departure", *build.DECK_ROLES, "Dark"], "rows": [[*c[:4], *D[c[1]][1:7], 0, plan, 0] for c in build.CONNECTIONS]},
+        "cabin": {"cols": ["Seat", "Share", "Revenue", "Everything", "Dark"], "rows": [[r[0], r[5] / r[4], r[6], None, 0] for _, r in build.seats()], "keys": [[r[1], r[3]] for _, r in build.seats()], "plan": plan}}
 fonts = "".join(f"@font-face{{font-family:Selawik;font-weight:{w};src:url(data:font/ttf;base64,{base64.b64encode((Path(sys.argv[2]) / f'{f}.ttf').read_bytes()).decode()})}}" for f, w in (("selawk", 400), ("selawksb", 600), ("selawkb", 700))) if len(sys.argv) > 2 else ""
-THEMED = "".join(f".t{i}{{" + "".join(f"--{k.replace(chr(32), chr(45)).lower()}:{v[i]};" for k, v in TILES.items()) + "}" for i in (0, 1))
-Path(sys.argv[1]).write_text(f"""<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width"><title>Connections desk</title><style>{fonts}{pkg['content']['css']}
-html,body{{margin:0;height:100%;overflow:hidden;background:{value(first['objects']['background'][0]['properties']['color']['solid']['color'])};font-family:'Segoe UI',Selawik,sans-serif}}
-#app{{position:absolute;left:50%;top:50%;width:{first['width']}px;height:{first['height']}px;transform-origin:0 0}}.page{{position:absolute;inset:0;visibility:hidden}}.page.on{{visibility:visible}}.v{{position:absolute}}.v>img{{width:100%;height:100%;display:block}}
-button{{font-family:'Segoe UI',Selawik,sans-serif;cursor:pointer;border:0;padding:0}}.go{{background:none;border-radius:12px}}.slicer{{display:grid}}.slicer button{{min-width:0;border-radius:var(--r);background:none;color:var(--t);font-size:1em;font-weight:600;white-space:nowrap}}.slicer button[aria-pressed=true]{{background:var(--on);color:var(--ot);font-weight:700}}button:focus-visible{{outline:3px solid #F2A01F;outline-offset:2px}}
-#src{{position:absolute;right:16px;bottom:1px;font-size:10px;color:#7d949d}}{THEMED}</style>
-<div id=app>{''.join(f'<section class=page data-page={p["id"]}>{p["html"]}</section>' for p in pages)}<div id=src>Browser preview of the generated report with synthetic data. Not opened in Power BI Desktop.</div></div>
-<script>window.powerbi={{visuals:{{plugins:{{}}}}}}</script><script>{pkg['content']['js'].replace('</script', '<\\/script')}</script><script>
-const P={js([{k: p[k] for k in ("id", "name", "slicers", "cards", "states", "art")} for p in pages])},ROWS={js(rows)},COLS={js([{"roles": {r: True}} for r in ["Inbound", "Departure", *build.DECK_ROLES, "Dark"]])};STYLE={js([STYLE[t] for t in THEMES])};let theme=0;window.log={{failed:[],finished:0}};const art=new Map(),url=(p,n)=>{{const k=p.id+n+theme;if(!art.has(k))art.set(k,URL.createObjectURL(new Blob([p.art[n].replace('{MARK}',STYLE[theme])],{{type:'image/svg+xml'}})));return art.get(k)}};
-const host={{locale:'en-US',eventService:{{renderingStarted(){{}},renderingFinished(){{log.finished++}},renderingFailed(o,e){{log.failed.push(String(e))}}}},createSelectionManager:()=>({{select:async()=>{{}},showContextMenu(){{}}}}),createSelectionIdBuilder(){{const b={{withTable:()=>b,createSelectionId:()=>1}};return b}}}};
-const deck=document.querySelector('[data-deck]');window.vis=powerbi.visuals.plugins[{js(pkg['visual']['guid'])}].create({{element:deck,host}});
-P.forEach(p=>{{p.el=document.querySelector(`[data-page="${{p.id}}"]`);p.pick=p.slicers.map(s=>s.start);p.el.querySelectorAll('[data-slicer]').forEach((s,i)=>[...s.children].forEach((b,j)=>b.onclick=()=>{{const o=p.slicers[i];p.pick[i]=o.start===null&&p.pick[i]===o.options[j]?null:o.options[j];draw(p)}}))}});
-function draw(p){{const s=p.states[JSON.stringify(p.pick)];p.el.querySelectorAll('[data-card]').forEach((e,i)=>{{const u=url(p,s[i]);if(e.at!==u){{e.at=u;e.firstChild.src=u}}}});p.el.querySelectorAll('[data-slicer]').forEach((x,i)=>[...x.children].forEach((b,j)=>b.setAttribute('aria-pressed',p.slicers[i].options[j]===p.pick[i])));
- if(p===P[0])vis.update({{type:2,viewport:{{width:deck.offsetWidth,height:deck.offsetHeight}},dataViews:[{{metadata:{{objects:{{look:{{style:'model'}}}}}},table:{{columns:COLS,rows:ROWS.filter(r=>r[1]===p.pick[0]).map(r=>r.map((v,i)=>i===10?p.pick[1]:i===12?theme:v))}}}}]}})}}
-window.setTheme=n=>{{theme=n;document.getElementById('app').className='t'+n;document.body.style.background=n?'#07181E':'';document.querySelectorAll('.theme button').forEach(b=>b.setAttribute('aria-pressed',b.textContent===['Light','Dark'][n]));P.forEach(draw)}};document.querySelectorAll('.theme button').forEach(b=>b.onclick=()=>setTheme(b.textContent==='Dark'?1:0));window.go=id=>P.forEach(p=>p.el.classList.toggle('on',p.id===id||p.name===id));window.pick=(name,...v)=>{{const p=P.find(q=>q.name===name);p.pick=v;draw(p);go(name)}};document.querySelectorAll('.go').forEach(b=>b.onclick=()=>go(b.dataset.go));
-function fit(){{const k=Math.min(innerWidth/{first['width']},innerHeight/{first['height']});document.getElementById('app').style.transform=`scale(${{k}}) translate(-50%,-50%)`}}addEventListener('resize',fit);fit();setTheme(0);go(P[0].id);</script>""" + (Path("demo/desk/tour.html").read_text() if "film" in sys.argv else ""))
+film = "film" in sys.argv
+first = order[0]
+Path(sys.argv[1]).write_text(f"""<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width"><title>Connections desk</title><style id=fonts>{fonts}</style><style>{''.join(c['css'] for _, c in PACKED.values())}
+html,body{{margin:0;height:100%;overflow:hidden;background:{value(first['objects']['background'][0]['properties']['color']['solid']['color'])};font-family:'Segoe UI',Selawik,sans-serif}}body.dark{{background:#07181E}}
+#app{{position:absolute;left:50%;top:50%;width:{first['width']}px;height:{first['height']}px;transform-origin:0 0}}.page{{position:absolute;inset:0;visibility:hidden}}.page.on{{visibility:visible}}.v{{position:absolute}}.v>img,.v>iframe,.cell>img,.cell>iframe{{width:100%;height:100%;display:block;border:0;pointer-events:none}}.cell{{display:inline-block;vertical-align:middle}}
+button{{font-family:inherit;cursor:pointer;border:0;padding:0}}.slicer{{display:grid}}.slicer button{{min-width:0;border-radius:var(--r);background:none;color:var(--t);font-size:1em;font-weight:600;white-space:nowrap;transition:background .2s,color .2s}}.slicer button:hover{{background:var(--hv)}}.slicer button[aria-pressed=true]{{background:var(--on);color:var(--ot)}}button:focus-visible{{outline:3px solid #F2A01F;outline-offset:2px}}
+.native{{overflow:auto;scrollbar-width:thin;scrollbar-color:#7d949d transparent}}.native table{{width:100%;border-collapse:collapse;table-layout:fixed;white-space:nowrap}}.native th{{padding:5px 8px;font-weight:600;position:sticky;top:0;background:inherit;z-index:1}}.native td{{overflow:hidden;text-overflow:ellipsis;line-height:18px}}.native td:has(.cell){{line-height:0}}.native tbody tr:hover{{filter:brightness(.96)}}.native tr.off{{opacity:.45}}.pickable tbody tr{{cursor:pointer}}.native tfoot td{{font-weight:600}}
+.grow{{transform-box:fill-box;transform-origin:50% 100%;animation:grow .5s ease-out both}}@keyframes grow{{from{{transform:scaleY(0)}}}}@media(prefers-reduced-motion:reduce){{.grow{{animation:none}}}}
+#src{{position:absolute;right:16px;bottom:1px;font-size:10px;color:#7d949d}}</style>
+<div id=app>{''.join(f'<section class=page data-page={p["id"]}>{p["html"]}</section>' for p in pages)}<div id=src>Browser preview of the generated report with synthetic data. Native tables, charts and buttons are stand-ins. Not opened in Power BI Desktop.</div></div>
+<script>window.powerbi={{visuals:{{plugins:{{}}}}}}</script>{''.join(f"<script>{c['js'].replace('</script', '<' + chr(92) + '/script')}</script>" for _, c in PACKED.values())}<script>
+const P={js([{k: p[k] for k in ("id", "name", "slicers", "states", "art")} for p in pages])},DATA={js(DATA)},GUID={js({k: g for g, (k, _) in PACKED.items()})},STYLE={js([STYLE[t] for t in THEMES])},FILM={js(film)};
+let theme=0,here=P[0];window.log={{failed:[],finished:0}};window.vis={{}};
+const fontCss=document.getElementById('fonts').textContent,host={{locale:'en-US',eventService:{{renderingStarted(){{}},renderingFinished(){{log.finished++}},renderingFailed(o,e){{log.failed.push(String(e))}}}},createSelectionManager:()=>({{select:async()=>{{}},clear:async()=>{{}},showContextMenu(){{}}}}),createSelectionIdBuilder(){{const b={{withTable:()=>b,createSelectionId:()=>1}};return b}}}};
+// A new address each time, so the entrance motion starts again as it does when Power BI loads a new image.
+function paint(box,svg){{svg=svg.replace('{MARK}',STYLE[theme]).replace('<style>','<style>'+(FILM?'':fontCss));if(FILM){{const f=document.createElement('iframe');f.ready=new Promise(ok=>f.onload=()=>f.contentDocument.fonts.ready.then(ok));f.srcdoc=`<style>${{fontCss}}body{{margin:0;overflow:hidden}}body>svg{{display:block;width:100%;height:100%}}</style>`+svg;box.replaceChildren(f);return}}
+ const old=box.firstElementChild,u=URL.createObjectURL(new Blob([svg],{{type:'image/svg+xml'}})),i=old??box.appendChild(new Image());if(old)URL.revokeObjectURL(old.src);i.alt='';i.src=u}}
+P.forEach(p=>{{p.el=document.querySelector(`[data-page="${{p.id}}"]`);p.pick=p.slicers.map(s=>s.start);p.el.querySelectorAll('[data-slicer]').forEach((s,i)=>[...s.children].forEach((b,j)=>b.onclick=()=>choose(p,i,p.slicers[i].options[j])))}});
+function choose(p,i,v){{p.pick[i]=p.slicers[i].start===null&&p.pick[i]===v?null:v;draw(p)}}
+function draw(p,again){{const s=p.states[JSON.stringify(p.pick)];
+ p.el.querySelectorAll('[data-part]').forEach((e,i)=>{{const k=s[i]+'/'+theme;if(e.at===k&&!again)return;e.at=k;e.t=window.clock??0;const a=p.art[s[i]];if(typeof a==='string')return paint(e,a);e.innerHTML=a[theme];e.querySelectorAll('[data-art]').forEach(c=>paint(c,p.art[c.dataset.art]));
+  const at=p.slicers.findIndex(q=>q.options.includes(e.querySelector('[data-row]')?.dataset.row));e.classList.toggle('pickable',at>=0);if(at>=0)e.querySelectorAll('[data-row]').forEach(r=>r.onclick=()=>choose(p,at,r.dataset.row))}});
+ p.el.querySelectorAll('[data-slicer]').forEach((x,i)=>[...x.children].forEach((b,j)=>b.setAttribute('aria-pressed',p.slicers[i].options[j]===p.pick[i])));
+ p.el.querySelectorAll('[data-custom]').forEach(e=>{{const k=e.dataset.custom,d=DATA[k],v=vis[k]??=powerbi.visuals.plugins[GUID[k]].create({{element:e,host}});
+  const rows=k==='cabin'?d.rows.filter((r,i)=>d.keys[i].every((x,j)=>!p.pick[j]||p.pick[j]===x)).map((r,i)=>[r[0],r[1],r[2],i?null:d.plan,0]):d.rows.filter(r=>r[1]===p.pick[0]).map(r=>r.map((v,i)=>i===10?p.pick[1]:i===12?theme:v));
+  v.update({{type:2,viewport:{{width:e.offsetWidth,height:e.offsetHeight}},dataViews:[{{metadata:{{objects:k==='cabin'?{{}}:{{look:{{style:'model'}}}}}},table:{{columns:d.cols.map(r=>({{roles:{{[r]:true}}}})),rows}}}}]}})}})}}
+window.go=id=>{{here=P.find(p=>p.id===id||p.name===id);P.forEach(p=>p.el.classList.toggle('on',p===here));document.querySelectorAll('[data-go]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.go===here.name));draw(here,true)}};document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go));
+window.setTheme=n=>{{theme=n;document.body.className=n?'dark':'';document.querySelectorAll('.theme button').forEach(b=>b.setAttribute('aria-pressed',b.textContent===['Light','Dark'][n]));draw(here)}};document.querySelectorAll('.theme button').forEach(b=>b.onclick=()=>setTheme(b.textContent==='Dark'?1:0));
+window.pick=(name,...v)=>{{const p=P.find(q=>q.name===name);p.pick=v;p===here?draw(p):go(name)}};
+// Film: put every animation on the visible page at an exact time.
+window.step=async t=>{{await Promise.all([...here.el.querySelectorAll('iframe')].map(f=>f.ready));const docs=[[document,null]];here.el.querySelectorAll('iframe').forEach(f=>docs.push([f.contentDocument,f.closest('.v')]));for(const[d,e]of docs){{for(const a of d.getAnimations()){{const v=e??a.effect.target.closest?.('.v');if(!v)continue;a.pause();a.currentTime=Math.max(0,(t-(v.t??0))*1000)}}if(e)for(const s of d.querySelectorAll('body>svg')){{s.pauseAnimations();s.setCurrentTime(Math.max(0,t-(e.t??0)))}}}}}};
+function fit(){{const k=Math.min(innerWidth/{first['width']},innerHeight/{first['height']});document.getElementById('app').style.transform=`scale(${{k}}) translate(-50%,-50%)`}}addEventListener('resize',fit);fit();go(P[0].id);setTheme(0);</script>""" + (Path("demo/desk/tour.html").read_text() if film else ""))
