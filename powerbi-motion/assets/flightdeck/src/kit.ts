@@ -16,6 +16,7 @@ export class Kit {
   geometry() { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(this.pos, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(this.nor, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(this.col, 3)); g.setAttribute('part', new THREE.Float32BufferAttribute(this.part, 1)); return g; }
 }
 /** Painted material that understands parts. walk is a shared clock; instance color only tints part 1. */
+export const tone = { self: 1, rim: 1 }; // the studio look turns self-light down
 export function painted(walk: { value: number } = { value: 0 }, self = 0, rough = .62) {
   const m = new THREE.MeshStandardMaterial({ roughness: rough, metalness: .05, vertexColors: true });
   m.onBeforeCompile = s => {
@@ -28,7 +29,7 @@ export function painted(walk: { value: number } = { value: 0 }, self = 0, rough 
       #endif`);
     s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vPart; varying vec3 vTint;')
       .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>\nfloat rim = pow(clamp(1.0 - abs(dot(normal, normalize(vViewPosition))), 0.0, 1.0), 2.0);
-      if (vPart > 1.5 && vPart < 2.5) totalEmissiveRadiance += diffuseColor.rgb; else totalEmissiveRadiance += (diffuseColor.rgb * 0.45 + vTint * rim * 0.55) * float(${self.toFixed(2)});`);
+      if (vPart > 1.5 && vPart < 2.5) totalEmissiveRadiance += diffuseColor.rgb; else totalEmissiveRadiance += (diffuseColor.rgb * 0.45 + vTint * rim * ${(.55 * tone.rim).toFixed(2)}) * float(${(self * tone.self).toFixed(2)});`);
   };
   return m;
 }

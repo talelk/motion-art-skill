@@ -31,7 +31,8 @@ For seats, branches, racks or store layouts use the native Shape Map and read [t
 
 ## Use the wider toolkit
 
-- For a spectacular hero page, read [Flight Deck](references/flightdeck.md) first. Never answer a request for impact with more cards.
+- For a designed dashboard in the manner of the ChartCraft library, read [the designed page guide](references/desk.md) first. It is the default for a request about impact, polish or ChartCraft.
+- For a full-screen cinematic scene, and only when the user asks for one, read [Flight Deck](references/flightdeck.md).
 - For scenarios, floor plans, routes, brand extraction, model review, text fit, asset rights, write-back, Deneb templates or a demo video, read [the tool list](references/tools.md).
 - For D3, ECharts, GSAP, PixiJS, Lottie, Rive, deck.gl, MapLibre, G6, X6 or Babylon.js, read [the studio guide](references/studio.md) first. Those visuals are experimental.
 

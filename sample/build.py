@@ -9,12 +9,23 @@ import sys
 import tempfile
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "powerbi-motion/assets/desk"))
+import desk  # noqa: E402
+import desk_pages  # noqa: E402
+
 HERE = Path(__file__).resolve().parent
 SKILL = HERE.parent / "powerbi-motion"
 OUT = HERE / "OpsSample"
 SCHEMA = "https://developer.microsoft.com/json-schemas/fabric/"
 ROUTES = [("CMN-CDG", "Europe", 6, 180), ("CMN-JFK", "Americas", 2, 302), ("CMN-DKR", "Africa", 3, 174),
           ("CMN-MAD", "Europe", 4, 174), ("CMN-RAK", "Domestic", 5, 70), ("CMN-DXB", "Middle East", 1, 302)]
+# City, map position and label position on the map drawn by sample/desk_pages.py
+PLACES = {"CMN-CDG": ("Paris", 440, 210, 456, 168),
+          "CMN-JFK": ("New York", 192, 208, 134, 148),
+          "CMN-DKR": ("Dakar", 336, 434, 354, 424),
+          "CMN-MAD": ("Madrid", 423, 253, 440, 232),
+          "CMN-RAK": ("Marrakech", 389, 346, 222, 336),
+          "CMN-DXB": ("Dubai", 630, 280, 530, 298)}
 START, DAYS = dt.date(2026, 11, 1), 30
 
 BOOKED = "Connections[Connecting passengers]"
@@ -83,20 +94,22 @@ MEASURES = {
         "Card weak seats": ('KR.Status ( "Weak seats", [Weak seats], 0.1 * [Seat count], 0.2 * [Seat count], "#,0", "Few|Watch|Many|No data", "Sold under 60% of days", [UI Theme] )', None),
     },
 }
+MEASURES["Desk"] = {k: (v, None) for k, v in {**desk.CARDS, **desk_pages.CARDS}.items()}
 HOLDS = [(m,) for m in range(0, 45, 5)]
 DEPARTURE_COLUMNS = [("Departure", "string"), ("Onboard", "int64"), ("Downstream passengers", "int64"), ("Buffer minutes", "int64"),
-                     ("Rebooking MAD", "int64"), ("Hold MAD per minute", "int64"), ("Delay MAD per passenger minute", "int64")]
-DEPARTURES = [("JFK 17:45", 266, 240, 15, 4200, 900, 2), ("DKR 18:20", 141, 160, 20, 2600, 450, 2),
-              ("DXB 18:55", 251, 0, 60, 3400, 900, 2), ("CDG 19:15", 152, 310, 10, 1500, 450, 2)]
-CONNECTION_COLUMNS = [("Inbound", "string"), ("Departure", "string"), ("Connecting passengers", "int64"), ("Minutes short", "int64")]
+                     ("Rebooking MAD", "int64"), ("Hold MAD per minute", "int64"), ("Delay MAD per passenger minute", "int64"), ("Order", "int64")]
+DEPARTURES = [("JFK 17:45", 266, 240, 15, 4200, 900, 2, 1), ("DKR 18:20", 141, 160, 20, 2600, 450, 2, 2),
+              ("DXB 18:55", 251, 0, 60, 3400, 900, 2, 3), ("CDG 19:15", 152, 310, 10, 1500, 450, 2, 4)]
+CONNECTION_COLUMNS = [("Inbound", "string"), ("Departure", "string"), ("Connecting passengers", "int64"), ("Minutes short", "int64"), ("Order", "int64")]
 CONNECTIONS = [
     ("From CDG", "JFK 17:45", 14, 8), ("From MAD", "JFK 17:45", 9, 12), ("From RAK", "JFK 17:45", 6, 18),
     ("From TUN", "JFK 17:45", 5, 24), ("From LIS", "JFK 17:45", 4, 35),
     ("From BCN", "DKR 18:20", 7, 5), ("From FCO", "DKR 18:20", 5, 14), ("From BRU", "DKR 18:20", 3, 28),
     ("From AGA", "DXB 18:55", 11, 9), ("From DKR", "DXB 18:55", 8, 22), ("From ABJ", "DXB 18:55", 6, 33),
     ("From NDR", "CDG 19:15", 4, 6), ("From OUD", "CDG 19:15", 3, 16)]
+CONNECTIONS = [(*c, sum(o[1] == c[1] and o[3] <= c[3] for o in CONNECTIONS)) for c in CONNECTIONS]  # order within the departure
 SEAT_COLUMNS = [("Seat", "string"), ("Cabin", "string"), ("Row", "int64"), ("Position", "string"), ("Days offered", "int64"),
-                ("Days sold", "int64"), ("Revenue MAD", "int64"), ("Target MAD", "int64")]
+                ("Days sold", "int64"), ("Revenue MAD", "int64"), ("Target MAD", "int64"), ("Plan x", "int64"), ("Plan y", "int64"), ("Plan order", "int64")]
 
 
 def card_names(table):
@@ -211,7 +224,7 @@ class Page:
         self.id = hashlib.sha1(f"page {name}".encode()).hexdigest()[:20]
         self.m, self.gap = grid["margin"], grid["gap"]
         self.inner = grid["width"] - 2 * self.m
-        self.visuals, self.interactions = [], []
+        self.visuals, self.interactions, self.background = [], [], None
         run = lambda t, size, weight: {"textRuns": [{"value": t, "textStyle": {"fontSize": size, "fontWeight": weight}}]}
         self.add("title", (self.m, 20, 780, 72), {
             "visualType": "textbox",
@@ -269,6 +282,8 @@ class Page:
                 "displayOption": "FitToPage", "height": self.grid["height"], "width": self.grid["width"]}
         if self.interactions:
             page["visualInteractions"] = [{"source": a, "target": b, "type": "NoFilter"} for a, b in self.interactions]
+        if self.background:
+            page["objects"] = {"background": [{"properties": {"color": {"solid": {"color": lit(f"'{self.background}'")}}, "transparency": lit("0D")}}]}
         yield f"{self.id}/page.json", page
         for v in self.visuals:
             yield f"{self.id}/visuals/{v['name']}/visual.json", v
@@ -402,21 +417,26 @@ def build_edition(name, mode, deck=False):
                                         {"name": SEAT_MAP, "path": SEAT_MAP, "type": "ShapeMap"}]}, *packages]})
     write(report + "StaticResources/RegisteredResources/" + theme_file, look)
     write(report + "StaticResources/RegisteredResources/" + SEAT_MAP, json.dumps(seat_topology(), separators=(",", ":")))
-    pages = [*([flight_deck(grid, guid)] if deck else []), operations(grid), hold(grid), cabin(grid, c)]
+    if deck == "desk":
+        here = sys.modules[__name__]
+        pages = [desk.decision_page(here, grid, guid), desk_pages.network_page(here, grid), desk_pages.cabin_page(here, grid)]
+    else:
+        pages = [*([flight_deck(grid, guid)] if deck else []), operations(grid), hold(grid), cabin(grid, c)]
     write(report + "definition/pages/pages.json", {"$schema": SCHEMA + d + "pagesMetadata/1.0.0/schema.json",
                                                    "pageOrder": [p.id for p in pages], "activePageName": pages[0].id})
     for p in pages:
         for path, data in p.files():
             write(report + "definition/pages/" + path, data)
 
+    used = {t: v for t, v in TABLES.items() if t != "Desk" or deck == "desk"}
     write(model + "definition.pbism", {"$schema": SCHEMA + "item/semanticModel/definitionProperties/1.0.0/schema.json", "version": "4.2", "settings": {}})
     write(model + "definition/database.tmdl", "database\n\tcompatibilityLevel: 1702\n")
     write(model + "definition/model.tmdl", "model Model\n\tculture: en-US\n\tdefaultPowerBIDataSourceVersion: powerBI_V3\n\tsourceQueryCulture: en-US\n\n"
-          "annotation __PBI_TimeIntelligenceEnabled = 0\n\n" + "".join(f"ref table {t}\n" for t in TABLES))
+          "annotation __PBI_TimeIntelligenceEnabled = 0\n\n" + "".join(f"ref table {t}\n" for t in used))
     write(model + "definition/functions.tmdl", functions)
     write(model + "definition/relationships.tmdl", "\n".join(
         f"relationship {a.lower()}_{b.lower()}\n\tfromColumn: {a}.{k}\n\ttoColumn: {b}.{k}\n" for a, b, k in RELATIONSHIPS))
-    for table, (columns, rows) in TABLES.items():
+    for table, (columns, rows) in used.items():
         items = {**MEASURES.get(table, {}), **({"UI Theme": (json.dumps(theme), None)} if table == "Operations" else {})}
         write(model + f"definition/tables/{table}.tmdl", tmdl_table(table, columns, rows, measures_tmdl(items)))
     print(f"Wrote {target}")
@@ -424,12 +444,14 @@ def build_edition(name, mode, deck=False):
 
 TABLES = {
     "Operations": (COLUMNS, facts()),
-    "Route": ([("Route", "string"), ("Region", "string")], [r[:2] for r in ROUTES]),
+    "Route": ([("Route", "string"), ("Region", "string"), ("City", "string"), ("Order", "int64"), ("Map x", "int64"), ("Map y", "int64"), ("Chip x", "int64"), ("Chip y", "int64")],
+              [(*r[:2], PLACES[r[0]][0], i, *PLACES[r[0]][1:]) for i, r in enumerate(sorted(ROUTES, key=lambda r: -r[2]), 1)]),
     "Calendar": ([("Date", "dateTime")], [(START + dt.timedelta(i),) for i in range(DAYS)]),
     "Departures": (DEPARTURE_COLUMNS, DEPARTURES),
     "Connections": (CONNECTION_COLUMNS, CONNECTIONS),
+    "Desk": ([("Id", "int64")], [(1,)]),  # holds the panel measures
     "Hold": ([("Minutes", "int64")], HOLDS),
-    "Seats": (SEAT_COLUMNS, [row for _, row in seats()]),
+    "Seats": (SEAT_COLUMNS, [(*row, (138 + 34 * row[2]) if row[1] == "Business" else 122 + 29 * row[2], round(101 + 17 * slot + 12 * ((slot > 2.5) + (slot > 5.5))), i) for i, (slot, row) in enumerate(seats())]),
 }
 RELATIONSHIPS = [("Operations", "Route", "Route"), ("Operations", "Calendar", "Date"), ("Connections", "Departures", "Departure")]
 VISIBLE_NUMBERS = {("Hold", "Minutes"), ("Connections", "Minutes short"), ("Seats", "Row")}
@@ -440,6 +462,7 @@ def main():
     build_edition("OpsSampleDark", "Dark")
     if "--deck" in sys.argv:  # needs the packaged custom visual and a tenant that allows it
         build_edition("FlightDeck", "Dark", deck=True)
+        build_edition("ConnectionsDesk", "Light", deck="desk")
 
 
 if __name__ == "__main__":

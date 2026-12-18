@@ -28,7 +28,7 @@ SHEET = []
 
 
 ARABIC = LIGHT.replace("en-US", "ar-MA") + "|rtl"
-CARDS = [(t, n) for t in build.MEASURES for n in build.card_names(t)]
+CARDS = [(t, n) for t in build.MEASURES if t != "Desk" for n in build.card_names(t)]  # Desk panels have a fixed palette, see test_desk.py
 
 
 def tables():
@@ -152,7 +152,7 @@ class Sample(unittest.TestCase):
     def test_hold_scenario(self):
         """Recompute every departure and hold without the measures, then compare."""
         links = [dict(zip([c for c, _ in build.CONNECTION_COLUMNS], r)) for r in build.CONNECTIONS]
-        for dep, onboard, later, buffer, rebook, per_min, per_pax in build.DEPARTURES:
+        for dep, onboard, later, buffer, rebook, per_min, per_pax, _ in build.DEPARTURES:
             mine = [c for c in links if c["Departure"] == dep]
             cost = {}
             for (h,) in build.HOLDS:

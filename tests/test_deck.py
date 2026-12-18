@@ -4,8 +4,9 @@ import shutil
 import subprocess
 import unittest
 
+from test_functions import FUNCTIONS, ROOT, Engine, tables  # adds sample/ to the path
+
 import build
-from test_functions import FUNCTIONS, ROOT, Engine, tables
 
 
 @unittest.skipUnless(shutil.which("node") and (ROOT / "visuals/node_modules/esbuild").exists(), "run npm install in visuals first")

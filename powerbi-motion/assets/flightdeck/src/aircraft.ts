@@ -35,7 +35,7 @@ function loft(stations: Station[], vertical = false) { // symmetric aerofoil sec
 }
 
 export interface Skin { cut: { value: number }; lift: { value: number } }
-export function buildAircraft(accent = '#0F5C6B') {
+export function buildAircraft(accent = '#0F5C6B', studio = false) {
   const root = new THREE.Group(), shell = new THREE.Group(), skin: Skin = { cut: { value: -40 }, lift: { value: 0 } };
   const paint = new THREE.MeshPhysicalMaterial({ color: '#D3DADE', roughness: 0.3, metalness: 0.05, clearcoat: 0.8, clearcoatRoughness: 0.18, side: THREE.DoubleSide });
   paint.onBeforeCompile = s => {
@@ -73,12 +73,12 @@ export function buildAircraft(accent = '#0F5C6B') {
       totalEmissiveRadiance += vec3(1.0, 0.78, 0.5) * 2.6 * step(${SILL.toFixed(2)}, vP.y) * (1.0 - smoothstep(0.0, 0.16, vP.x - uCut));`);
   };
   const hullShape = fuselage(), hull = new THREE.Mesh(hullShape, paint);
-  const glass = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide, uniforms: { uCut: skin.cut, uLift: skin.lift },
+  const glass = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide, uniforms: { uCut: skin.cut, uLift: skin.lift, uStudio: { value: studio ? 1 : 0 } },
     vertexShader: 'varying vec3 vP,vN,vV; uniform float uLift; void main(){ vP=position; vec3 p=position; p.y+=uLift*9.0; vec4 m=modelViewMatrix*vec4(p,1.0); vN=normalMatrix*normal; vV=-m.xyz; gl_Position=projectionMatrix*m; }',
-    fragmentShader: `varying vec3 vP,vN,vV; uniform float uCut,uLift; void main(){ if(vP.x>uCut||vP.y<${SILL.toFixed(2)}) discard;
+    fragmentShader: `varying vec3 vP,vN,vV; uniform float uCut,uLift,uStudio; void main(){ if(vP.x>uCut||vP.y<${SILL.toFixed(2)}) discard;
       float f=pow(clamp(1.0-abs(dot(normalize(vN),normalize(vV))),0.0,1.0),2.4); float frame=1.0-smoothstep(0.02,0.06,abs(mod(vP.x,1.86)-0.93));
       float edge=1.0-smoothstep(0.0,0.07,vP.y-(${SILL.toFixed(2)}));
-      gl_FragColor=vec4(mix(vec3(0.62,0.82,0.92),vec3(1.0,0.86,0.68),edge),(0.02+0.55*f+0.15*frame+0.6*edge)*(1.0-uLift)); }` });
+      gl_FragColor=vec4(mix(vec3(0.62,0.82,0.92),vec3(1.0,0.86,0.68),edge),(0.02+0.55*f+0.15*frame+0.6*edge)*(1.0-uLift)); if(uStudio>0.5) gl_FragColor=vec4(mix(vec3(0.30,0.47,0.53),vec3(0.06,0.36,0.42),max(edge,frame)),(0.03+0.42*f+0.16*frame+0.55*edge)*(1.0-uLift)); }` });
   const crown = new THREE.Mesh(hullShape, glass); crown.renderOrder = 5;
   const white = new THREE.MeshPhysicalMaterial({ color: '#AEBAC2', roughness: 0.46, metalness: 0.15, clearcoat: 0.2, side: THREE.DoubleSide });
   white.defines = { ...white.defines, USE_UV: '' }; white.onBeforeCompile = s => { s.fragmentShader = s.fragmentShader.replace('#include <color_fragment>', `#include <color_fragment>

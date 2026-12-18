@@ -27,10 +27,10 @@ function boarding(k: Kit, walk: (u: number) => THREE.Vector3) {
   for (let i = 0; i < 4; i++) k.box(DOOR.x, FLOOR + 1.3, DOOR.z + .15 + i * .22, 3.1 - i * .06, 2.95 - i * .06, .1, i % 2 ? '#20303B' : '#33464F'); }
 function mast(k: Kit, x: number, z: number) { k.tube(x, GROUND + 11, z, .3, 22, '#5F7079', 'y', 0, 1, .18).box(x, GROUND + 22, z, 5.2, .3, .8, '#3E4C55'); const s = Math.sign(z); for (let i = 0; i < 6; i++) k.box(x - 2.1 + i * .84, GROUND + 21.75, z - s * .5, .66, .5, .2, '#FFE9C6', 2, 6, s * .6); k.box(x, GROUND + .5, z, 1.3, 1, 1.3, '#C9A03A'); }
 
-export function buildAirport(walk: (u: number) => THREE.Vector3, buses: [number, number, number][]) {
+export function buildAirport(walk: (u: number) => THREE.Vector3, buses: [number, number, number][], studio = false) {
   const root = new THREE.Group(), k = new Kit();
-  boarding(k, walk); MASTS.forEach(([x, z]) => mast(k, x, z)); buses.forEach(b => bus(k, ...b));
-  truck(k, 5, -15.5, .12, 'fuel'); truck(k, 22, 7.4, Math.PI / 2 + .04, 'catering'); truck(k, -56, -24, .5, 'fuel'); loader(k, -15.5, -8.2, -Math.PI / 2); loader(k, 15.4, -7.6, -Math.PI / 2); dollies(k, -19, -15, .35, 5); dollies(k, 24, -13, -.3, 4); dollies(k, -62, -38, .1, 6); dollies(k, 40, 27, 2.4, 4);
+  boarding(k, walk); if (!studio) MASTS.forEach(([x, z]) => mast(k, x, z)); buses.forEach(b => bus(k, ...b));
+  truck(k, 5, -15.5, .12, 'fuel'); truck(k, 22, 7.4, Math.PI / 2 + .04, 'catering'); if (!studio) { truck(k, -56, -24, .5, 'fuel'); dollies(k, -62, -38, .1, 6); dollies(k, 40, 27, 2.4, 4); } loader(k, -15.5, -8.2, -Math.PI / 2); loader(k, 15.4, -7.6, -Math.PI / 2); dollies(k, -19, -15, .35, 5); dollies(k, 24, -13, -.3, 4);
   k.at(-32.5, GROUND, 0, 0, () => { k.box(0, .75, 0, 4.4, .85, 2.2, '#E0A22E').box(.9, 1.55, 0, 1.3, .8, 1.7, '#15242D'); wheels(k, [-1.3, 1.3], 1.05, .5); beacon(k, .9, 2.05, 0); k.beam(V(2.2, .5, 0), V(7.8, .5, 0), .12, '#D34B34'); });
   for (const [x, z] of [[-31.5, 2.6], [-31.5, -2.6], [13, 31], [15, 31.5], [13, -31], [15, -31.5], [-12, 12.8], [-6.6, 13.2], [-12, -12.8], [-6.6, -13.2], [31, 11.5], [31, -11.5], [34, 0]]) k.at(x, GROUND, z, 0, () => { k.box(0, .03, 0, .5, .06, .5, '#222B31').tube(0, .4, 0, .2, .72, '#FF5A1F', 'y', 0, 1, .05).tube(0, .45, 0, .145, .13, '#F4F6F7', 'y', 0, 1, .115); });
   for (const x of [3.4]) for (const z of [4.6, -4.6]) k.box(x - 1.7, GROUND + .16, z, .3, .3, 1.5, '#E8B92E').box(x + 1.7, GROUND + .16, z, .3, .3, 1.5, '#E8B92E');
@@ -40,9 +40,12 @@ export function buildAirport(walk: (u: number) => THREE.Vector3, buses: [number,
   k.at(13, GROUND, -33, 0, () => { k.box(0, .06, 0, 33, .12, 13, '#5B4A3C'); for (let i = 0; i <= 8; i++) for (const z of [-6.5, 6.5]) k.box(-16.5 + i * 4.125, 2.2, z, .16, 4.4, .16, '#A9B7BF'); for (const z of [-6.5, 6.5]) k.box(0, 4.4, z, 33.2, .22, .3, '#C4D0D6').box(0, 4.24, z, 33, .06, .12, WARM, 2, 4); for (let i = 0; i <= 8; i++) k.box(-16.5 + i * 4.125, 4.4, 0, .12, .16, 13, '#8D9CA5');
     for (const x of [-16.5, 16.5]) k.box(x, 4.4, 0, .22, .22, 13, '#C4D0D6'); k.box(0, 5.1, 6.6, 9, 1.1, .18, '#0C2431').box(0, 5.1, 6.7, 8.6, .12, .02, '#FFB04A', 2, 2); for (const x of [-14, 14]) k.box(x, .7, 4.9, 2.4, 1.2, .7, '#8C5B34').box(x, 1.5, 4.9, .7, .45, .05, '#69B9E8', 2, 1.4); });
   // Terminal shell, roof fins and control tower
+  if (!studio) {
   k.box(0, GROUND + 10.2, -101, 330, .9, 34, '#2C3E4A').box(0, GROUND + 10.8, -84, 330, .35, 4, '#50656F').box(0, GROUND + .6, -86, 326, 1.2, 1, '#2B3B45').box(0, GROUND + 14, -112, 190, 7, 14, '#1B2B36'); for (let i = 0; i < 56; i++) k.box(-162 + i * 5.9, GROUND + 5.4, -84.6, .3, 9.6, .7, '#7C8F99'); for (let i = 0; i < 30; i++) k.box(-150 + i * 10.4, GROUND + 11.6 + hash(i), -100 - hash(i + 4) * 8, 3 + hash(i + 2) * 3, 1.6, 3, '#40525D');
   k.at(-88, GROUND, -120, 0, () => { k.tube(0, 22, 0, 3.6, 44, '#6E818C', 'y', 0, 1, 2.5).tube(0, 45, 0, 3, 3, '#516570', 'y', 0, 1, 6.6).tube(0, 48.6, 0, 6.3, 3.6, '#FFCF93', 'y', 2, .75, 7.2).tube(0, 51, 0, 7.6, .8, '#51656F').tube(0, 55, 0, .16, 8, '#8FA0AA').ball(0, 59.2, 0, .4, '#FF2A1E', 2, 10); for (let i = 0; i < 12; i++) k.at(0, 48.6, 0, i * Math.PI / 6, () => k.box(6.9, 0, 0, .25, 3.8, .25, '#31434E')); });
+  }
   const solid = new THREE.Mesh(k.geometry(), painted({ value: -1 })); solid.castShadow = solid.receiveShadow = true; root.add(solid);
+  if (studio) return { root, solid };
   // Interior seen through the terminal glass: floors, ceilings, lamps and people, traced per pixel.
   const glass = new THREE.Mesh(new THREE.PlaneGeometry(326, 9.4), new THREE.ShaderMaterial({ vertexShader: 'varying vec3 w; void main(){ vec4 p=modelMatrix*vec4(position,1.0); w=p.xyz; gl_Position=projectionMatrix*viewMatrix*p; }', fragmentShader: `varying vec3 w; float h(vec2 p){ return fract(sin(dot(p,vec2(41.3,289.1)))*43758.5); }
     void main(){ vec3 v=normalize(w-cameraPosition); float y0=w.y-(${GROUND.toFixed(2)}), fl=floor(y0/4.7); vec3 p=vec3(w.x,mod(y0,4.7),0.0); vec3 d=vec3(v.x,v.y,-max(abs(v.z),0.02));
@@ -56,6 +59,15 @@ export function buildAirport(walk: (u: number) => THREE.Vector3, buses: [number,
   const beam = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, vertexShader: 'varying vec3 p,n,v; void main(){ p=position; vec4 m=modelViewMatrix*vec4(position,1.0); n=normalMatrix*normal; v=-m.xyz; gl_Position=projectionMatrix*m; }', fragmentShader: 'varying vec3 p,n,v; void main(){ float f=pow(clamp(abs(dot(normalize(n),normalize(v))),0.0,1.0),2.2); float y=clamp(p.y/26.0+0.5,0.0,1.0); gl_FragColor=vec4(vec3(1.0,0.80,0.56)*f*pow(y,2.4)*0.085,1.0); }' });
   for (const [x, z] of MASTS.slice(2)) { const c = new THREE.Mesh(new THREE.CylinderGeometry(1.3, 13, 26, 40, 1, true), beam); const to = V(x * .55, GROUND, z * .5), from = V(x, GROUND + 21.7, z - Math.sign(z) * .5), d = from.clone().sub(to).normalize(); c.quaternion.setFromUnitVectors(V(0, 1, 0), d); c.position.copy(from).addScaledVector(d, -13); c.renderOrder = 7; root.add(c); }
   return { root, solid };
+}
+/** Studio floor: only the minute rings and walking routes, in ink on a bare canvas. */
+export function paintStudio(foot: THREE.Vector3, metres: number, spokes: THREE.Vector3[][]) {
+  const W = 150, H = 120, px = 26, c = document.createElement('canvas'); c.width = W * px; c.height = H * px; const g = c.getContext('2d')!; g.scale(px, px); g.translate(W / 2, H / 2); g.lineCap = 'round';
+  g.fillStyle = 'rgba(15,92,107,.045)'; g.beginPath(); g.moveTo(foot.x, foot.z); g.arc(foot.x, foot.z, 40 * metres, .36, 2.86); g.closePath(); g.fill();
+  for (let m = 5; m <= 40; m += 5) { const r = m * metres, major = m % 10 === 0; g.strokeStyle = major ? 'rgba(15,70,84,.42)' : 'rgba(15,70,84,.16)'; g.lineWidth = major ? .13 : .08; g.setLineDash(major ? [] : [.5, .6]); g.beginPath(); g.arc(foot.x, foot.z, r, .36, 2.86); g.stroke(); g.setLineDash([]);
+    if (major) { const a = 1.78; g.save(); g.globalCompositeOperation = 'destination-out'; g.lineWidth = 1.5; g.beginPath(); g.arc(foot.x, foot.z, r, a - 2.6 / r, a + 2.6 / r); g.stroke(); g.restore(); g.save(); g.translate(foot.x + Math.cos(a) * r, foot.z + Math.sin(a) * r); g.rotate(a - Math.PI / 2); g.font = '700 1.45px "B612 Deck","Segoe UI",sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#26525E'; g.fillText(`${m} min`, 0, 0); g.restore(); } }
+  g.strokeStyle = 'rgba(217,130,24,.75)'; g.lineWidth = .16; for (const s of spokes) { g.beginPath(); s.forEach((p, i) => (i ? g.lineTo(p.x, p.z) : g.moveTo(p.x, p.z))); g.stroke(); }
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 16; const mesh = new THREE.Mesh(new THREE.PlaneGeometry(W, H), new THREE.MeshBasicMaterial({ map: t, transparent: true, depthWrite: false, toneMapped: false })); mesh.rotation.x = -Math.PI / 2; mesh.position.y = GROUND + .02; return mesh;
 }
 /** Everything painted on the concrete, drawn once at about 22 pixels per metre. */
 export function paintStand(foot: THREE.Vector3, metres: number, spokes: THREE.Vector3[][]) {

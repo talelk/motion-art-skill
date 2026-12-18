@@ -1,0 +1,116 @@
+table Departures
+
+	measure 'Selected hold' = SELECTEDVALUE ( Hold[Minutes], 0 )
+		formatString: 0
+
+	measure 'Connecting passengers' = SUM ( Connections[Connecting passengers] )
+		formatString: #,0
+
+	measure 'Missed at hold' = VAR __h = [Selected hold] RETURN IF ( ISBLANK ( [Connecting passengers] ), BLANK (), COALESCE ( SUMX ( FILTER ( Connections, Connections[Minutes short] > __h ), Connections[Connecting passengers] ), 0 ) )
+		formatString: #,0
+
+	measure 'Missed without hold' = CALCULATE ( [Missed at hold], Hold[Minutes] = 0 )
+		formatString: #,0
+
+	measure 'Connections protected' = DIVIDE ( [Connecting passengers] - [Missed at hold], [Connecting passengers] )
+		formatString: 0.0%
+
+	measure 'Passengers delayed' = VAR __h = [Selected hold] RETURN SUMX ( Departures, IF ( __h = 0, 0, Departures[Onboard] + IF ( __h > Departures[Buffer minutes], Departures[Downstream passengers], 0 ) ) )
+		formatString: #,0
+
+	measure 'Rebooking cost' = VAR __h = [Selected hold] RETURN SUMX ( FILTER ( Connections, Connections[Minutes short] > __h ), Connections[Connecting passengers] * RELATED ( Departures[Rebooking MAD] ) )
+		formatString: #,0
+
+	measure 'Holding cost' = VAR __h = [Selected hold] RETURN SUMX ( Departures, __h * ( Departures[Hold MAD per minute] + Departures[Onboard] * Departures[Delay MAD per passenger minute] ) + MAX ( 0, __h - Departures[Buffer minutes] ) * Departures[Downstream passengers] * Departures[Delay MAD per passenger minute] )
+		formatString: #,0
+
+	measure 'Disruption cost' = [Rebooking cost] + [Holding cost]
+		formatString: #,0
+
+	measure 'Cost without hold' = CALCULATE ( [Disruption cost], Hold[Minutes] = 0 )
+		formatString: #,0
+
+	measure 'Lowest cost' = MINX ( ALL ( Hold[Minutes] ), [Disruption cost] )
+		formatString: #,0
+
+	measure 'Lowest-cost hold' = MINX ( TOPN ( 1, ALL ( Hold[Minutes] ), [Disruption cost], ASC, Hold[Minutes], ASC ), Hold[Minutes] )
+		formatString: 0
+
+	measure 'Connection outcome' = IF ( ISBLANK ( [Connecting passengers] ), BLANK (), IF ( [Missed at hold] = 0, "Protected", "Misses" ) )
+
+	measure 'Hold headline' = VAR __h = [Selected hold] VAR __change = [Disruption cost] - [Cost without hold] RETURN IF ( __h = 0, "Leaving on time costs " & FORMAT ( [Disruption cost], "#,0", "en-US" ) & " MAD.", "Holding " & __h & " min costs " & FORMAT ( ABS ( __change ), "#,0", "en-US" ) & " MAD " & IF ( __change > 0, "more", "less" ) & " than leaving on time." ) & " Lowest cost: " & [Lowest-cost hold] & " min."
+
+	measure 'Card connections protected' = KR.Progress ( "Connections protected", [Connections protected], "ring", "Share of connecting guests", [UI Theme] )
+		dataCategory: ImageUrl
+
+	measure 'Card missed at hold' = KR.KpiVariance ( "Missed connections", [Missed at hold], [Missed without hold], "#,0", FALSE (), "vs leaving on time", [UI Theme] )
+		dataCategory: ImageUrl
+
+	measure 'Card passengers delayed' = KR.Status ( "Passengers delayed", [Passengers delayed], 1, SUM ( Departures[Onboard] ) + 1, "#,0", "None|Held flight only|Later flights too|No data", "Caused by the hold", [UI Theme] )
+		dataCategory: ImageUrl
+
+	measure 'Card disruption cost' = KR.KpiVariance ( "Disruption cost (MAD)", [Disruption cost], [Cost without hold], "#,0", FALSE (), "vs leaving on time", [UI Theme] )
+		dataCategory: ImageUrl
+
+	measure 'Card cost above best' = KR.Status ( "Cost above best hold (MAD)", [Disruption cost] - [Lowest cost], 1, 25000, "#,0", "Lowest cost|Near the best|Costly|No data", "Costly from 25,000 MAD", [UI Theme] )
+		dataCategory: ImageUrl
+
+	column Departure
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Departure
+
+	column Onboard
+		dataType: int64
+		isHidden
+		summarizeBy: none
+		sourceColumn: Onboard
+
+	column 'Downstream passengers'
+		dataType: int64
+		isHidden
+		summarizeBy: none
+		sourceColumn: Downstream passengers
+
+	column 'Buffer minutes'
+		dataType: int64
+		isHidden
+		summarizeBy: none
+		sourceColumn: Buffer minutes
+
+	column 'Rebooking MAD'
+		dataType: int64
+		isHidden
+		summarizeBy: none
+		sourceColumn: Rebooking MAD
+
+	column 'Hold MAD per minute'
+		dataType: int64
+		isHidden
+		summarizeBy: none
+		sourceColumn: Hold MAD per minute
+
+	column 'Delay MAD per passenger minute'
+		dataType: int64
+		isHidden
+		summarizeBy: none
+		sourceColumn: Delay MAD per passenger minute
+
+	column Order
+		dataType: int64
+		isHidden
+		summarizeBy: none
+		sourceColumn: Order
+
+	partition Departures = m
+		mode: import
+		source =
+				let
+					Source = #table(type table [#"Departure" = text, #"Onboard" = Int64.Type, #"Downstream passengers" = Int64.Type, #"Buffer minutes" = Int64.Type, #"Rebooking MAD" = Int64.Type, #"Hold MAD per minute" = Int64.Type, #"Delay MAD per passenger minute" = Int64.Type, #"Order" = Int64.Type], {
+					{"JFK 17:45", 266, 240, 15, 4200, 900, 2, 1},
+					{"DKR 18:20", 141, 160, 20, 2600, 450, 2, 2},
+					{"DXB 18:55", 251, 0, 60, 3400, 900, 2, 3},
+					{"CDG 19:15", 152, 310, 10, 1500, 450, 2, 4}
+					})
+				in
+					Source

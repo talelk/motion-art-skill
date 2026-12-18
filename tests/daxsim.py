@@ -90,7 +90,7 @@ class Parser:
             self.take()
             args = []
             while self.peek()[1] != ")":
-                args.append(self.expr())
+                args.append(("lit", None) if self.peek()[1] == "," else self.expr())
                 if self.peek()[1] != ")":
                     self.take(",")
             self.take(")")
@@ -133,6 +133,8 @@ def number(v):
 def fmt(v, pattern, locale="en-US"):
     if v is None:
         return ""
+    if pattern == "d mmm":
+        return f"{v.day} {v:%b}"
     v = number(v)
     parts = pattern.split(";")
     if len(parts) > 1:
@@ -285,6 +287,9 @@ class Engine:
                 return ev(2).join(ev(1, s) for _, s in rows)
             vals = [v for _, s in rows if (v := ev(1, s)) is not None]
             return {"MINX": min, "MAXX": max, "SUMX": sum}[n](vals) if vals else None
+        if n == "RANKX":
+            mine = ev(1)
+            return 1 + sum(ev(1, {**row, **r}) < mine for r in ev(0))
         if n == "TOPN":
             found = ev(1)
             for i in range(len(args) - 2, 1, -2):  # last key first, sorts are stable
@@ -298,6 +303,7 @@ class Engine:
             return parts[v[1] - 1] if 0 < v[1] <= len(parts) else None
         simple = {"BLANK": lambda: None, "TRUE": lambda: True, "FALSE": lambda: False, "ISBLANK": lambda a: a is None,
                   "ROUND": lambda a, d: math.floor(number(a) * 10 ** d + 0.5) / 10 ** d if d else math.floor(number(a) + 0.5),
+                  "MOD": lambda a, b: number(a) - b * math.floor(number(a) / b), "INT": lambda a: math.floor(number(a)), "DAY": lambda d: d.day,
                   "ABS": lambda a: None if a is None else abs(a), "COUNTROWS": lambda t: len(t) or None,
                   "MAX": lambda a, b: max(number(a), number(b)), "MIN": lambda a, b: min(number(a), number(b)),
                   "CONTAINSSTRING": lambda t, x: x.casefold() in t.casefold(), "FORMAT": fmt, "SUBSTITUTE": lambda t, a, b: (t or "").replace(a, b)}

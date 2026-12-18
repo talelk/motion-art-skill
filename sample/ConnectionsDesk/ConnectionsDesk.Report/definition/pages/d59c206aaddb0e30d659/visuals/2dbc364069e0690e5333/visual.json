@@ -1,0 +1,294 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.9.0/schema.json",
+  "name": "2dbc364069e0690e5333",
+  "position": {
+    "x": 296,
+    "y": 122,
+    "z": 6000,
+    "width": 840,
+    "height": 570,
+    "tabOrder": 6000
+  },
+  "visual": {
+    "visualType": "motionFlightDeck5A0C7E31D84F4B6E9D2A61C3F7B8E024",
+    "query": {
+      "queryState": {
+        "Inbound": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Connections"
+                    }
+                  },
+                  "Property": "Inbound"
+                }
+              },
+              "queryRef": "Connections.Inbound",
+              "nativeQueryRef": "Inbound",
+              "active": true
+            }
+          ]
+        },
+        "Departure": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Connections"
+                    }
+                  },
+                  "Property": "Departure"
+                }
+              },
+              "queryRef": "Connections.Departure",
+              "nativeQueryRef": "Departure",
+              "active": true
+            }
+          ]
+        },
+        "People": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Departures"
+                    }
+                  },
+                  "Property": "Connecting passengers"
+                }
+              },
+              "queryRef": "Departures.Connecting passengers",
+              "nativeQueryRef": "Connecting passengers"
+            }
+          ]
+        },
+        "MinutesShort": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Connections"
+                    }
+                  },
+                  "Property": "Deck minutes short"
+                }
+              },
+              "queryRef": "Connections.Deck minutes short",
+              "nativeQueryRef": "Deck minutes short"
+            }
+          ]
+        },
+        "Booked": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Connections"
+                    }
+                  },
+                  "Property": "Deck booked"
+                }
+              },
+              "queryRef": "Connections.Deck booked",
+              "nativeQueryRef": "Deck booked"
+            }
+          ]
+        },
+        "NextFlight": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Connections"
+                    }
+                  },
+                  "Property": "Deck next flight"
+                }
+              },
+              "queryRef": "Connections.Deck next flight",
+              "nativeQueryRef": "Deck next flight"
+            }
+          ]
+        },
+        "Buffer": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Connections"
+                    }
+                  },
+                  "Property": "Deck buffer"
+                }
+              },
+              "queryRef": "Connections.Deck buffer",
+              "nativeQueryRef": "Deck buffer"
+            }
+          ]
+        },
+        "Rebooking": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Connections"
+                    }
+                  },
+                  "Property": "Deck rebooking"
+                }
+              },
+              "queryRef": "Connections.Deck rebooking",
+              "nativeQueryRef": "Deck rebooking"
+            }
+          ]
+        },
+        "HoldPerMinute": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Connections"
+                    }
+                  },
+                  "Property": "Deck hold per minute"
+                }
+              },
+              "queryRef": "Connections.Deck hold per minute",
+              "nativeQueryRef": "Deck hold per minute"
+            }
+          ]
+        },
+        "DelayPerPassenger": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Connections"
+                    }
+                  },
+                  "Property": "Deck delay per passenger"
+                }
+              },
+              "queryRef": "Connections.Deck delay per passenger",
+              "nativeQueryRef": "Deck delay per passenger"
+            }
+          ]
+        },
+        "Hold": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Connections"
+                    }
+                  },
+                  "Property": "Deck hold"
+                }
+              },
+              "queryRef": "Connections.Deck hold",
+              "nativeQueryRef": "Deck hold"
+            }
+          ]
+        },
+        "SeatPlan": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Connections"
+                    }
+                  },
+                  "Property": "Deck seat plan"
+                }
+              },
+              "queryRef": "Connections.Deck seat plan",
+              "nativeQueryRef": "Deck seat plan"
+            }
+          ]
+        }
+      }
+    },
+    "objects": {
+      "look": [
+        {
+          "properties": {
+            "style": {
+              "expr": {
+                "Literal": {
+                  "Value": "'model'"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "visualContainerObjects": {
+      "background": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "border": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "drillFilterOtherVisuals": true
+  }
+}

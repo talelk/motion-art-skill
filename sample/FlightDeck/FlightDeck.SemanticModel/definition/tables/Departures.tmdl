@@ -96,15 +96,21 @@ table Departures
 		summarizeBy: none
 		sourceColumn: Delay MAD per passenger minute
 
+	column Order
+		dataType: int64
+		isHidden
+		summarizeBy: none
+		sourceColumn: Order
+
 	partition Departures = m
 		mode: import
 		source =
 				let
-					Source = #table(type table [#"Departure" = text, #"Onboard" = Int64.Type, #"Downstream passengers" = Int64.Type, #"Buffer minutes" = Int64.Type, #"Rebooking MAD" = Int64.Type, #"Hold MAD per minute" = Int64.Type, #"Delay MAD per passenger minute" = Int64.Type], {
-					{"JFK 17:45", 266, 240, 15, 4200, 900, 2},
-					{"DKR 18:20", 141, 160, 20, 2600, 450, 2},
-					{"DXB 18:55", 251, 0, 60, 3400, 900, 2},
-					{"CDG 19:15", 152, 310, 10, 1500, 450, 2}
+					Source = #table(type table [#"Departure" = text, #"Onboard" = Int64.Type, #"Downstream passengers" = Int64.Type, #"Buffer minutes" = Int64.Type, #"Rebooking MAD" = Int64.Type, #"Hold MAD per minute" = Int64.Type, #"Delay MAD per passenger minute" = Int64.Type, #"Order" = Int64.Type], {
+					{"JFK 17:45", 266, 240, 15, 4200, 900, 2, 1},
+					{"DKR 18:20", 141, 160, 20, 2600, 450, 2, 2},
+					{"DXB 18:55", 251, 0, 60, 3400, 900, 2, 3},
+					{"CDG 19:15", 152, 310, 10, 1500, 450, 2, 4}
 					})
 				in
 					Source

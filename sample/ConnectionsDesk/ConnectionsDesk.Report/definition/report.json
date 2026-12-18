@@ -1,0 +1,43 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/report/3.0.0/schema.json",
+  "themeCollection": {
+    "customTheme": {
+      "name": "AtlasLight.json",
+      "type": "RegisteredResources",
+      "reportVersionAtImport": {
+        "visual": "2.9.0",
+        "report": "3.0.0",
+        "page": "2.0.0"
+      }
+    }
+  },
+  "resourcePackages": [
+    {
+      "name": "RegisteredResources",
+      "type": "RegisteredResources",
+      "items": [
+        {
+          "name": "AtlasLight.json",
+          "path": "AtlasLight.json",
+          "type": "CustomTheme"
+        },
+        {
+          "name": "cabin787.topojson",
+          "path": "cabin787.topojson",
+          "type": "ShapeMap"
+        }
+      ]
+    },
+    {
+      "name": "motionFlightDeck5A0C7E31D84F4B6E9D2A61C3F7B8E024",
+      "type": "CustomVisual",
+      "items": [
+        {
+          "name": "motionFlightDeck5A0C7E31D84F4B6E9D2A61C3F7B8E024.pbiviz.json",
+          "path": "motionFlightDeck5A0C7E31D84F4B6E9D2A61C3F7B8E024.pbiviz.json",
+          "type": "CustomVisualMetadata"
+        }
+      ]
+    }
+  ]
+}

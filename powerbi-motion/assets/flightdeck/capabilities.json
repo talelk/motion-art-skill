@@ -176,7 +176,28 @@
       }
     }
   ],
-  "objects": {},
+  "objects": {
+    "look": {
+      "displayName": "Look",
+      "properties": {
+        "style": {
+          "displayName": "Style",
+          "type": {
+            "enumeration": [
+              {
+                "value": "scene",
+                "displayName": "Night scene"
+              },
+              {
+                "value": "model",
+                "displayName": "Studio model"
+              }
+            ]
+          }
+        }
+      }
+    }
+  },
   "privileges": [],
   "supportsKeyboardFocus": true,
   "supportsLandingPage": true,

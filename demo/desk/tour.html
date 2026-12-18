@@ -1,0 +1,17 @@
+<style>#cur{position:absolute;left:0;top:0;width:26px;height:26px;z-index:9;pointer-events:none;filter:drop-shadow(0 2px 3px rgba(0,0,0,.35))}.deck *{transition:none!important}</style>
+<script>
+// t, page, choices, and the label of the control the pointer clicks at that moment
+const T=[[0,'Wait or go',['JFK 17:45',0]],[4,'Wait or go',['JFK 17:45',5],'5'],[5.2,'Wait or go',['JFK 17:45',10],'10'],[6.4,'Wait or go',['JFK 17:45',15],'15'],[7.6,'Wait or go',['JFK 17:45',20],'20'],[8.8,'Wait or go',['JFK 17:45',25],'25'],
+ [14,'Wait or go',['DXB 18:55',25],'DXB 18:55'],[16.5,'Wait or go',['DXB 18:55',35],'35'],[20.5,'Wait or go',['CDG 19:15',35],'CDG 19:15'],[22.5,'Wait or go',['CDG 19:15',0],'0'],
+ [26.5,'Network',[null],'Network'],[31.5,'Network',['Paris'],'Paris'],[36.5,'Network',['New York'],'New York'],[40,'Cabin',[null,null],'Cabin'],[45,'Cabin',['Economy',null],'Economy'],[47.5,'Cabin',['Economy','Middle'],'Middle']];
+const app=document.getElementById('app'),cur=document.createElement('div');cur.id='cur';cur.innerHTML="<svg viewBox='0 0 26 26'><path d='M4 2 L4 21 L9.5 16 L13 24 L16.5 22.5 L13 14.8 L20.5 14.5 Z' fill='#12343F' stroke='#fff' stroke-width='1.8' stroke-linejoin='round'/></svg>";app.append(cur);
+const place=q=>{if(!q||!q[3])return[700,470];const i=T.indexOf(q),p=P.find(p=>p.name===T[i-1][1]),b=[...p.el.querySelectorAll('button')].find(b=>b.textContent===q[3]),r=b.getBoundingClientRect(),a=app.getBoundingClientRect(),k=a.width/app.offsetWidth;return[(r.left+r.width/2-a.left)/k+4,(r.top+r.height/2-a.top)/k+4]};
+const S3=t=>t*t*(3-2*t),C=t=>Math.min(1,Math.max(0,t));let last=-1;
+const CAM={eye:[-92,96,118],look:[.5,-4,6.2],fov:18.2},k0=1.5/(840/570),E=CAM.look.map((v,i)=>v+(CAM.eye[i]-v)*k0);
+window.tour={duration:52,seek(t){
+ let i=T.findLastIndex(q=>t>=q[0]);const s=T[i];
+ if(i!==last){last=i;pick(s[1],...s[2]);document.querySelectorAll('#app svg').forEach(v=>{v.pauseAnimations?.();v.setCurrentTime?.(9)})}
+ const n=T[i+1],A=i?place(T[i]):[700,470],B=n?place(n):A,u=n?S3(C((t-(n[0]-1.1))/.9)):0;cur.style.transform=`translate(${A[0]+(B[0]-A[0])*u}px,${A[1]+(B[1]-A[1])*u}px)`;
+ if(s[1]==='Wait or go'){const w=s[2][1],prev=i&&T[i-1][2][0]===s[2][0]?T[i-1][2][1]:w,g=S3(C((t-s[0])/1)),h=prev+(w-prev)*g,z=i?C((t-s[0]-1)/.7):1;vis.film({hold:h,settle:z,cut:40,lift:0,rise:0,leave:z,roll:0,eye:E,look:CAM.look,fov:CAM.fov},w,'apron',z===1?-1:t)}
+}};
+</script>

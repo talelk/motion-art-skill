@@ -9,7 +9,7 @@ import build
 pkg=json.load(open(glob.glob('build/visuals/flightdeck/dist/resources/*.pbiviz.json')[0]))
 D={d[0]:d for d in build.DEPARTURES}
 plan=' '.join(f"{r[0]}:{round(100*r[5]/r[4])}" for _,r in build.seats())
-rows=[[c[0],c[1],c[2],c[3],*D[c[1]][1:],0,plan] for c in build.CONNECTIONS]
+rows=[[c[0],c[1],c[2],c[3],*D[c[1]][1:7],0,plan] for c in build.CONNECTIONS]
 roles=["Inbound","Departure","People","MinutesShort","Booked","NextFlight","Buffer","Rebooking","HoldPerMinute","DelayPerPassenger","Hold","SeatPlan"]
 js=lambda o: json.dumps(o).replace('<','\\u003c')
 open(sys.argv[1],'w').write(f"""<!doctype html><meta charset=utf-8><title>Motion Flight Deck</title><style>html,body{{margin:0;height:100%;background:#0c2233;overflow:hidden}}{pkg['content']['css']}</style><div id=v></div><script>window.powerbi={{visuals:{{plugins:{{}}}}}};</script><script>{pkg['content']['js'].replace('</script','<\\/script')}</script><script>

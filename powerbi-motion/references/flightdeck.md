@@ -22,6 +22,10 @@ Use it when the user wants a striking hero page and the tenant allows uncertifie
 
 Bind one row per connecting flight. The seat plan is one text measure, such as `12K:87 12J:60`, where the number is the percentage of days sold.
 
+## Two looks
+
+Set `objects.look[0].properties.style` in the visual's JSON. `'scene'` is the full-screen night apron. `'model'` draws the same data as a bright cutaway on a transparent floor, without its own headline or controls, for the middle of a [designed page](desk.md). There is no Format pane entry yet.
+
 ## Limits
 
 - Not certified. Verified in Chrome with a simulated host, not yet in Power BI Desktop or the service.

@@ -1,0 +1,61 @@
+table Route
+
+	column Route
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Route
+
+	column Region
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Region
+
+	column City
+		dataType: string
+		summarizeBy: none
+		sourceColumn: City
+
+	column Order
+		dataType: int64
+		isHidden
+		summarizeBy: none
+		sourceColumn: Order
+
+	column 'Map x'
+		dataType: int64
+		isHidden
+		summarizeBy: none
+		sourceColumn: Map x
+
+	column 'Map y'
+		dataType: int64
+		isHidden
+		summarizeBy: none
+		sourceColumn: Map y
+
+	column 'Chip x'
+		dataType: int64
+		isHidden
+		summarizeBy: none
+		sourceColumn: Chip x
+
+	column 'Chip y'
+		dataType: int64
+		isHidden
+		summarizeBy: none
+		sourceColumn: Chip y
+
+	partition Route = m
+		mode: import
+		source =
+				let
+					Source = #table(type table [#"Route" = text, #"Region" = text, #"City" = text, #"Order" = Int64.Type, #"Map x" = Int64.Type, #"Map y" = Int64.Type, #"Chip x" = Int64.Type, #"Chip y" = Int64.Type], {
+					{"CMN-CDG", "Europe", "Paris", 1, 440, 210, 456, 168},
+					{"CMN-RAK", "Domestic", "Marrakech", 2, 389, 346, 222, 336},
+					{"CMN-MAD", "Europe", "Madrid", 3, 423, 253, 440, 232},
+					{"CMN-DKR", "Africa", "Dakar", 4, 336, 434, 354, 424},
+					{"CMN-JFK", "Americas", "New York", 5, 192, 208, 134, 148},
+					{"CMN-DXB", "Middle East", "Dubai", 6, 630, 280, 530, 298}
+					})
+				in
+					Source
