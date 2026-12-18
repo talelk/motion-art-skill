@@ -33,6 +33,8 @@ export abstract class Stage implements powerbi.extensibility.visual.IVisual {
     this.canvas.onpointercancel = () => { down = false; };
     this.root.oncontextmenu = e => { e.preventDefault(); this.picker.showContextMenu({} as any, { x: e.clientX, y: e.clientY }); };
   }
+  /** Colours set by the report as JSON, for example {"teal":"#004899"}. They also reach the labels. */
+  protected palette: Record<string, string> = {};
   /** Read rows. Return a message when fields are missing, otherwise an empty string. */
   protected abstract read(table: any, objects: any): string;
   protected abstract build(): void; // fill the empty scene from the data
@@ -58,7 +60,7 @@ export abstract class Stage implements powerbi.extensibility.visual.IVisual {
   }
   protected abstract key(): string; // scene is rebuilt only when this changes
   protected abstract change(): void; // new selection or values on the same scene
-  private theme() { this.ink = this.dark ? { teal: '#3FB2BD', soft: '#2C6E78', amber: '#FFB53E', red: '#FF7364', quiet: '#29474F', ink: '#F1F8F9' } : { teal: '#0F7F8B', soft: '#7FC4CC', amber: '#F2A01F', red: '#DC4437', quiet: '#DCE5E8', ink: '#0B2730' }; }
+  private theme() { this.ink = this.dark ? { teal: '#3FB2BD', soft: '#2C6E78', amber: '#FFB53E', red: '#FF7364', quiet: '#29474F', ink: '#F1F8F9' } : { teal: '#0F7F8B', soft: '#7FC4CC', amber: '#F2A01F', red: '#DC4437', quiet: '#DCE5E8', ink: '#0B2730' }; Object.assign(this.ink, this.palette); for (const [k, v] of Object.entries(this.palette)) this.root.style.setProperty('--' + k, v); }
   private light() {
     const r = this.renderer!; r.setClearColor(0, 0); r.toneMapping = THREE.NeutralToneMapping; r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFShadowMap;
     const p = new THREE.PMREMGenerator(r); this.env = p.fromScene(new RoomEnvironment(), .04).texture; p.dispose();

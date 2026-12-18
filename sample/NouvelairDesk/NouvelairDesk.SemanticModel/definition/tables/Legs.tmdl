@@ -1,0 +1,114 @@
+table Legs
+
+	measure 'Selected delay' = SELECTEDVALUE ( Delay[Minutes], 45 )
+		formatString: 0
+
+	measure 'Planned flights' = COUNTROWS ( Legs )
+		formatString: #,0
+
+	measure 'Line base' = MINX ( Legs, Legs[Base] )
+
+	measure 'Late flights' = VAR __d = [Selected delay] RETURN IF ( ISBLANK ( [Planned flights] ), BLANK (), COALESCE ( COUNTROWS ( FILTER ( Legs, __d - Legs[Recovered] > 15 ) ), 0 ) )
+		formatString: #,0
+
+	measure 'Passengers late' = VAR __d = [Selected delay] RETURN IF ( ISBLANK ( [Planned flights] ), BLANK (), COALESCE ( SUMX ( FILTER ( Legs, __d - Legs[Recovered] > 15 ), Legs[Passengers] ), 0 ) )
+		formatString: #,0
+
+	measure 'Back on time' = VAR __d = [Selected delay] VAR __leg = MINX ( FILTER ( Legs, __d - Legs[Recovered] <= 15 ), Legs[Leg] ) RETURN IF ( __d <= 15, "All day", IF ( ISBLANK ( __leg ), "Not that day", "From flight " & __leg ) )
+
+	column Flight
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Flight
+
+	column Line
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Line
+
+	column 'Line order'
+		dataType: int64
+		isHidden
+		summarizeBy: none
+		sourceColumn: Line order
+
+	column Base
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Base
+
+	column Leg
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: Leg
+
+	column From
+		dataType: string
+		summarizeBy: none
+		sourceColumn: From
+
+	column To
+		dataType: string
+		summarizeBy: none
+		sourceColumn: To
+
+	column Departs
+		dataType: int64
+		isHidden
+		summarizeBy: none
+		sourceColumn: Departs
+
+	column Minutes
+		dataType: int64
+		isHidden
+		summarizeBy: none
+		sourceColumn: Minutes
+
+	column Recovered
+		dataType: int64
+		isHidden
+		summarizeBy: none
+		sourceColumn: Recovered
+
+	column Passengers
+		dataType: int64
+		isHidden
+		summarizeBy: none
+		sourceColumn: Passengers
+
+	partition Legs = m
+		mode: import
+		source =
+				let
+					Source = #table(type table [#"Flight" = text, #"Line" = text, #"Line order" = Int64.Type, #"Base" = text, #"Leg" = Int64.Type, #"From" = text, #"To" = text, #"Departs" = Int64.Type, #"Minutes" = Int64.Type, #"Recovered" = Int64.Type, #"Passengers" = Int64.Type], {
+					{"Aircraft 1 flight 1", "Aircraft 1", 1, "Tunis", 1, "TUN", "CDG", 375, 150, 0, 144},
+					{"Aircraft 1 flight 2", "Aircraft 1", 1, "Tunis", 2, "CDG", "TUN", 580, 150, 10, 136},
+					{"Aircraft 1 flight 3", "Aircraft 1", 1, "Tunis", 3, "TUN", "MRS", 800, 95, 35, 158},
+					{"Aircraft 1 flight 4", "Aircraft 1", 1, "Tunis", 4, "MRS", "TUN", 955, 95, 50, 133},
+					{"Aircraft 1 flight 5", "Aircraft 1", 1, "Tunis", 5, "TUN", "NCE", 1115, 85, 70, 153},
+					{"Aircraft 1 flight 6", "Aircraft 1", 1, "Tunis", 6, "NCE", "TUN", 1255, 85, 80, 145},
+					{"Aircraft 2 flight 1", "Aircraft 2", 2, "Tunis", 1, "TUN", "LGW", 400, 170, 0, 132},
+					{"Aircraft 2 flight 2", "Aircraft 2", 2, "Tunis", 2, "LGW", "TUN", 630, 170, 15, 152},
+					{"Aircraft 2 flight 3", "Aircraft 2", 2, "Tunis", 3, "TUN", "CDG", 880, 150, 50, 131},
+					{"Aircraft 2 flight 4", "Aircraft 2", 2, "Tunis", 4, "CDG", "TUN", 1090, 150, 65, 148},
+					{"Aircraft 3 flight 1", "Aircraft 3", 3, "Tunis", 1, "TUN", "LYS", 420, 115, 0, 133},
+					{"Aircraft 3 flight 2", "Aircraft 3", 3, "Tunis", 2, "LYS", "TUN", 585, 115, 5, 134},
+					{"Aircraft 3 flight 3", "Aircraft 3", 3, "Tunis", 3, "TUN", "IST", 760, 160, 20, 148},
+					{"Aircraft 3 flight 4", "Aircraft 3", 3, "Tunis", 4, "IST", "TUN", 975, 160, 30, 165},
+					{"Aircraft 4 flight 1", "Aircraft 4", 4, "Monastir", 1, "MIR", "CDG", 390, 150, 0, 135},
+					{"Aircraft 4 flight 2", "Aircraft 4", 4, "Monastir", 2, "CDG", "MIR", 590, 150, 5, 139},
+					{"Aircraft 4 flight 3", "Aircraft 4", 4, "Monastir", 3, "MIR", "NCE", 795, 85, 15, 157},
+					{"Aircraft 4 flight 4", "Aircraft 4", 4, "Monastir", 4, "NCE", "MIR", 930, 85, 20, 171},
+					{"Aircraft 4 flight 5", "Aircraft 4", 4, "Monastir", 5, "MIR", "LYS", 1075, 115, 35, 155},
+					{"Aircraft 4 flight 6", "Aircraft 4", 4, "Monastir", 6, "LYS", "MIR", 1240, 115, 40, 147},
+					{"Aircraft 5 flight 1", "Aircraft 5", 5, "Monastir", 1, "MIR", "DUS", 450, 165, 0, 172},
+					{"Aircraft 5 flight 2", "Aircraft 5", 5, "Monastir", 2, "DUS", "MIR", 680, 165, 20, 132},
+					{"Aircraft 5 flight 3", "Aircraft 5", 5, "Monastir", 3, "MIR", "FRA", 940, 150, 70, 167},
+					{"Aircraft 5 flight 4", "Aircraft 5", 5, "Monastir", 4, "FRA", "MIR", 1150, 150, 85, 142},
+					{"Aircraft 6 flight 1", "Aircraft 6", 6, "Djerba", 1, "DJE", "CDG", 410, 170, 0, 136},
+					{"Aircraft 6 flight 2", "Aircraft 6", 6, "Djerba", 2, "CDG", "DJE", 635, 170, 10, 135},
+					{"Aircraft 6 flight 3", "Aircraft 6", 6, "Djerba", 3, "DJE", "MRS", 880, 115, 40, 143},
+					{"Aircraft 6 flight 4", "Aircraft 6", 6, "Djerba", 4, "MRS", "DJE", 1050, 115, 50, 165}
+					})
+				in
+					Source

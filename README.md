@@ -5,6 +5,7 @@
 - `visuals/` builds the 3D custom visuals: `npm install`, then `npm run build`. `node harness.cjs three out.png` runs a packaged visual in Chrome with a mock host. The Power BI tool also creates a test certificate in `~/pbiviz-certs`.
 - `tests/` `python3 -m unittest discover -s tests`. Cards are run by a small DAX simulator, not the Power BI engine.
 - `sample/FlightDeck` report with the cinematic custom visual embedded. Build: `cd visuals && node build.cjs flightdeck cabin`, then `python3 sample/build.py --deck`.
+- `sample/nouvelair/` a concept report for the airline Nouvelair: `data.py` (invented figures on 24 published routes), `tokens.json`, `pages.py` and `report.py`, which writes `sample/NouvelairDesk`. The logo belongs to Nouvelair. Figures are sample data and the seat row numbers are an assumption. Preview: `python3 demo/desk/build.py build/nouvelair.html <font folder or .> nouvelair`.
 - `demo/film/` directs the film: `python3 demo/film/build.py build/flightdeck-film.html film`, then record it with `make_video.cjs`.
 - `demo/` interactive browser preview. `python3 demo/build.py` rebuilds it. Record it with `PLAYWRIGHT_FROM=visuals node powerbi-motion/scripts/make_video.cjs demo/index.html new.mp4`.
 - `./package.sh` writes every deliverable to `build/`.

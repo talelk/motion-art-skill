@@ -52,3 +52,11 @@ Judge one full page at its real size before building the next one. Then render e
 Not verified in Power BI Desktop: the look of native tables, charts, tabs and slicers, SVG motion inside image visuals and table cells, transparency of custom visuals over the page, and speed. The preview draws native visuals as stand-ins from the same JSON. The longest measure has about 31,000 characters.
 
 Text is Segoe UI, as in the native visuals. Lucide icons are under ISC; keep the file in `assets/desk/licences`.
+
+## Dress a report for a real company
+
+- Start from the company's own site: read its colours, corner sizes and logo paths. Put them in a token file of their own and keep the role names the generator already uses.
+- Let one element of the logo shape the page. In the Nouvelair concept the waves of the logo close the blue stage, and the rest stays white and quiet.
+- Give endless motion a picture of its own. Any picture that depends on a slicer is loaded again at each choice and restarts its animation.
+- The cabin visual takes its look from three settings of its `look` object. `view` is `cabin`, `flight` or `plain`. `palette` is JSON with colours for `teal`, `soft`, `amber`, `red`, `quiet`, `ink`, `plate`, `muted`, `edge` and `wire`. `livery` is JSON with `accent`, `white`, and `tail` and `side` artwork as SVG paths. Seats without letters G to K draw a single-aisle aircraft.
+- Write "Concept with sample data" on every page until the figures come from the company. Ask who owns the logo before anyone publishes the report.

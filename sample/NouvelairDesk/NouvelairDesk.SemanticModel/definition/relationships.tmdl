@@ -1,0 +1,7 @@
+relationship daily_route
+	fromColumn: Daily.Route
+	toColumn: Route.Route
+
+relationship daily_calendar
+	fromColumn: Daily.Date
+	toColumn: Calendar.Date

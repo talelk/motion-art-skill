@@ -61,13 +61,14 @@ class Draw:
         band = f"background:{self.color(prop(v, 'columnHeaders', 'backColor'), flt)};color:{self.color(prop(v, 'columnHeaders', 'fontColor'), flt)}"
         side = lambda p: "left" if value(prop(v, "columnFormatting", "alignment", p["queryRef"])) == "Left" else "right"
         pad, size = number(prop(v, "grid", "rowPadding")), prop(v, "grid", "imageHeight")
+        rule = f";border-bottom:1px solid {self.color(prop(v, 'grid', 'gridHorizontalColor'), flt)}" if value(prop(v, "grid", "gridHorizontal")) == "true" else ""
         tops = {p["queryRef"]: max((abs(r[1][i]) for r in rows), default=1) for i, p in enumerate(ps) if prop(v, "columnFormatting", "dataBars", p["queryRef"])}
-        out = f"<table style='font-size:{pt(prop(v, 'values', 'fontSize'))}'><colgroup>" + "".join(f"<col style='width:{100 * x / sum(widths):.2f}%'>" for x in widths) + f"</colgroup><thead><tr style='{band};font-size:{pt(prop(v, 'columnHeaders', 'fontSize'))}'>" + "".join(f"<th style='text-align:{side(p)}'>{H.escape(p['displayName'])}</th>" for p in ps) + "</tr></thead><tbody>"
+        out = f"<table style='font-size:{pt(prop(v, 'values', 'fontSize'))}'><colgroup>" + "".join(f"<col style='width:{100 * x / sum(widths):.2f}%'>" for x in widths) + f"</colgroup><thead><tr style='{band};font-size:{pt(prop(v, 'columnHeaders', 'fontSize'))}'>" + "".join(f"<th style='text-align:{side(p)}{rule}'>{H.escape(p['displayName'])}</th>" for p in ps) + "</tr></thead><tbody>"
         for here, cells in rows[:40]:
             out += f"<tr data-row='{H.escape(str(cells[0]), quote=True)}'>"
             for p, x in zip(ps, cells):
                 ref = p["queryRef"]
-                look = f"padding:{pad + 1}px 8px;text-align:{side(p)};color:{self.color(prop(v, 'values', 'fontColor', ref), here)};background-color:{self.color(prop(v, 'values', 'backColor', ref), here)}"
+                look = f"padding:{pad + 1}px 8px;text-align:{side(p)};color:{self.color(prop(v, 'values', 'fontColor', ref), here)};background-color:{self.color(prop(v, 'values', 'backColor', ref), here)}{rule}"
                 if isinstance(x, str) and x.startswith("data:image"):
                     out += f"<td style='{look}'><span class=cell data-art={art(x)} style='width:{number(prop(v, 'grid', 'imageWidth')):.0f}px;height:{number(size):.0f}px'></span></td>"
                     continue
@@ -92,7 +93,7 @@ class Draw:
         grid, faint = self.color(prop(v, "valueAxis", "gridlineColor"), flt), 1 - number(prop(v, "valueAxis", "gridlineTransparency")) / 100
         size = pt(prop(v, "categoryAxis", "fontSize"))
         low, end = number(prop(v, "valueAxis", "start")), prop(v, "valueAxis", "end")
-        top = max(r[1][1] for r in rows)
+        top = max(r[1][1] for r in rows) or low + 4
         step = next(s * 10 ** k for k in range(-3, 9) for s in (1, 2, 2.5, 5) if (top - low) / (s * 10 ** k) <= 4)
         if end:
             top = number(end); step = (top - low) / 4
@@ -127,7 +128,7 @@ class Draw:
 
     def tabs(self, v, names):
         c = lambda part, name, state: self.color(prop(v, part, name, state), {})
-        css = f"--on:{c('fill', 'fillColor', 'selected')};--t:{c('text', 'fontColor', 'default')};--ot:{c('text', 'fontColor', 'selected')};--hv:{c('fill', 'fillColor', 'hover')};--r:99px;gap:{number(prop(v, 'layout', 'cellPadding'))}px;grid-template-columns:repeat({len(names)},1fr);font-size:{pt(prop(v, 'text', 'fontSize', 'default'))}"
+        css = f"--on:{c('fill', 'fillColor', 'selected')};--t:{c('text', 'fontColor', 'default')};--ot:{c('text', 'fontColor', 'selected')};--hv:{c('fill', 'fillColor', 'hover')};--r:{100 * number(prop(v, 'shape', 'rectangleRoundedCurve', 'default')) / 50 * .18:.0f}px;gap:{number(prop(v, 'layout', 'cellPadding'))}px;grid-template-columns:repeat({len(names)},1fr);font-size:{pt(prop(v, 'text', 'fontSize', 'default'))}"
         return css, "".join(f"<button data-go='{n}'>{n}</button>" for n in names)
 
     def slicer(self, v):

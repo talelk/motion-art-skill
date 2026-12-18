@@ -85,7 +85,44 @@
       }
     }
   ],
-  "objects": {},
+  "objects": {
+    "look": {
+      "displayName": "Look",
+      "properties": {
+        "view": {
+          "displayName": "View",
+          "type": {
+            "enumeration": [
+              {
+                "value": "cabin",
+                "displayName": "Open cabin"
+              },
+              {
+                "value": "flight",
+                "displayName": "In flight"
+              },
+              {
+                "value": "plain",
+                "displayName": "Open cabin without labels"
+              }
+            ]
+          }
+        },
+        "palette": {
+          "displayName": "Colours (JSON)",
+          "type": {
+            "text": true
+          }
+        },
+        "livery": {
+          "displayName": "Livery (JSON)",
+          "type": {
+            "text": true
+          }
+        }
+      }
+    }
+  },
   "privileges": [],
   "supportsKeyboardFocus": true,
   "supportsLandingPage": true,

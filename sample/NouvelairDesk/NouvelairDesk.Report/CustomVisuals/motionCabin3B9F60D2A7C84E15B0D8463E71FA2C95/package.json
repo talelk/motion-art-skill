@@ -1,0 +1,29 @@
+{
+  "version": "1.0.0.0",
+  "author": {
+    "name": "Power BI Motion",
+    "email": "support@example.com"
+  },
+  "visual": {
+    "name": "motionCabin",
+    "displayName": "Motion Cabin",
+    "guid": "motionCabin3B9F60D2A7C84E15B0D8463E71FA2C95",
+    "visualClassName": "Visual",
+    "version": "1.0.0.0",
+    "description": "Open 3D aircraft cabin. Every seat is colored by its share of days sold and cross-filters the page.",
+    "supportUrl": "https://example.com/support",
+    "gitHubUrl": ""
+  },
+  "resources": [
+    {
+      "resourceId": "rId0",
+      "sourceType": 5,
+      "file": "resources/motionCabin3B9F60D2A7C84E15B0D8463E71FA2C95.pbiviz.json"
+    }
+  ],
+  "metadata": {
+    "pbivizjson": {
+      "resourceId": "rId0"
+    }
+  }
+}

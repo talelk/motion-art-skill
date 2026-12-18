@@ -115,6 +115,11 @@ class Story(unittest.TestCase):
         for city in (p[0] for p in build.PLACES.values()):
             self.assertEqual(len(list(draw("Card days cell", {("Route", "City"): {city}}).iter(NS + "rect"))), 30)
 
+    def test_pictures_stay_short(self):
+        """Below 32,767 characters, a common ceiling for one text value. The strip of days is only used inside a row."""
+        for name in set(CARDS) - {"Card days cell"}:
+            self.assertLess(len(ENGINE.run(f"[{name}]", {("Theme", "Theme"): {"Light"}})), 32767, name)
+
     def test_motion_never_fights_a_transform(self):
         """A CSS transform animation replaces the transform attribute, so the two may not share an element."""
         for name in CARDS:

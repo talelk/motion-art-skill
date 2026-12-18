@@ -31,7 +31,7 @@ ARABIC = LIGHT.replace("en-US", "ar-MA") + "|rtl"
 CARDS = [(t, n) for t in build.MEASURES if t != "Desk" for n in build.card_names(t)]  # Desk panels have a fixed palette, see test_desk.py
 
 
-def tables():
+def tables(build=build):
     """Expand each fact row with its related dimension rows, as the model relationships would."""
     out = {t: [{(t, c): v for (c, _), v in zip(cols, r)} for r in rows] for t, (cols, rows) in build.TABLES.items()}
     for many, one, key in build.RELATIONSHIPS:

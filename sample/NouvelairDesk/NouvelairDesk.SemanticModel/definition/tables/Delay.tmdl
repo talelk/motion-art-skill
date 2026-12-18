@@ -1,0 +1,22 @@
+table Delay
+
+	column Minutes
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: Minutes
+
+	partition Delay = m
+		mode: import
+		source =
+				let
+					Source = #table(type table [#"Minutes" = Int64.Type], {
+					{0},
+					{15},
+					{30},
+					{45},
+					{60},
+					{75},
+					{90}
+					})
+				in
+					Source

@@ -1,0 +1,38 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/report/3.0.0/schema.json",
+  "themeCollection": {
+    "customTheme": {
+      "name": "NouvelairDeskLight.json",
+      "type": "RegisteredResources",
+      "reportVersionAtImport": {
+        "visual": "2.9.0",
+        "report": "3.0.0",
+        "page": "2.0.0"
+      }
+    }
+  },
+  "resourcePackages": [
+    {
+      "name": "RegisteredResources",
+      "type": "RegisteredResources",
+      "items": [
+        {
+          "name": "NouvelairDeskLight.json",
+          "path": "NouvelairDeskLight.json",
+          "type": "CustomTheme"
+        }
+      ]
+    },
+    {
+      "name": "motionCabin3B9F60D2A7C84E15B0D8463E71FA2C95",
+      "type": "CustomVisual",
+      "items": [
+        {
+          "name": "motionCabin3B9F60D2A7C84E15B0D8463E71FA2C95.pbiviz.json",
+          "path": "motionCabin3B9F60D2A7C84E15B0D8463E71FA2C95.pbiviz.json",
+          "type": "CustomVisualMetadata"
+        }
+      ]
+    }
+  ]
+}

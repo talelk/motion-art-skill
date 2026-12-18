@@ -376,10 +376,11 @@ def cabin(grid, colors):
     return p
 
 
-def build_edition(name, mode, deck=False):
+def build_edition(name, mode, deck=False, design=None):
+    """design: function (generator, grid, cabin GUID) that returns the pages of a report with its own tables and measures."""
     with tempfile.TemporaryDirectory() as tmp:
         pack = Path(tmp) / "pack"
-        subprocess.run(["node", SKILL / "scripts/design.cjs", SKILL / "assets/design/brands.json", pack, "3" if deck == "desk" else "0"], check=True, stdout=subprocess.DEVNULL)
+        subprocess.run(["node", SKILL / "scripts/design.cjs", SKILL / "assets/design/brands.json", pack, "3" if deck == "desk" or design else "0"], check=True, stdout=subprocess.DEVNULL)
         tokens, grid, look = (json.loads((pack / f).read_text()) for f in ("tokens.json", "grid.json", f"{mode}.theme.json"))
         functions = (pack / "functions.tmdl").read_text()
     c = tokens[mode]
@@ -400,10 +401,13 @@ def build_edition(name, mode, deck=False):
     write(report + "definition.pbir", {"$schema": SCHEMA + "item/report/definitionProperties/2.0.0/schema.json", "version": "4.0",
                                        "datasetReference": {"byPath": {"path": f"../{name}.SemanticModel"}}})
     write(report + "definition/version.json", {"$schema": SCHEMA + d + "versionMetadata/1.0.0/schema.json", "version": "2.0.0"})
-    theme_file = f"{'Desk' if deck == 'desk' else 'Atlas'}{mode}.json"
+    if design:  # native visuals fall back to the theme, so it carries the report's own colours
+        own = system.TOKENS["Light"]
+        look = look | {"name": name, "dataColors": [own[k] for k in ("blue", "yellow", "sky", "red", "subtle", "ice")], "foreground": own["ink"], "background": own["surface"], "tableAccent": own["blue"]}
+    theme_file = f"{name if design else 'Desk' if deck == 'desk' else 'Atlas'}{mode}.json"
     packages, guids = [], {}
     if deck:
-        for key in ("flightdeck", "cabin") if deck == "desk" else ("flightdeck",):
+        for key in ("cabin",) if design else ("flightdeck", "cabin") if deck == "desk" else ("flightdeck",):
             source = next((PACKED / key / "dist/resources").glob("*.pbiviz.json"), None)
             if not source:
                 raise SystemExit(f"Package the visual first: cd visuals && node build.cjs {key}")
@@ -420,10 +424,13 @@ def build_edition(name, mode, deck=False):
                                             "reportVersionAtImport": {"visual": "2.9.0", "report": "3.0.0", "page": "2.0.0"}}},
         "resourcePackages": [{"name": "RegisteredResources", "type": "RegisteredResources",
                               "items": [{"name": theme_file, "path": theme_file, "type": "CustomTheme"},
-                                        {"name": SEAT_MAP, "path": SEAT_MAP, "type": "ShapeMap"}]}, *packages]})
+                                        *([] if design else [{"name": SEAT_MAP, "path": SEAT_MAP, "type": "ShapeMap"}])]}, *packages]})
     write(report + "StaticResources/RegisteredResources/" + theme_file, look)
-    write(report + "StaticResources/RegisteredResources/" + SEAT_MAP, json.dumps(seat_topology(), separators=(",", ":")))
-    if deck == "desk":
+    if not design:
+        write(report + "StaticResources/RegisteredResources/" + SEAT_MAP, json.dumps(seat_topology(), separators=(",", ":")))
+    if design:
+        pages = design(sys.modules[__name__], grid, guids["cabin"])
+    elif deck == "desk":
         here = sys.modules[__name__]
         pages = [desk.wait_page(here, grid, guids["flightdeck"]), *desk_pages.pages(here, grid, guids["cabin"])]
     else:
@@ -434,7 +441,7 @@ def build_edition(name, mode, deck=False):
         for path, data in p.files():
             write(report + "definition/pages/" + path, data)
 
-    used = {t: v for t, v in TABLES.items() if t not in ("Desk", "Theme") or deck == "desk"}
+    used = {t: v for t, v in TABLES.items() if t not in ("Desk", "Theme") or design or deck == "desk"}
     write(model + "definition.pbism", {"$schema": SCHEMA + "item/semanticModel/definitionProperties/1.0.0/schema.json", "version": "4.2", "settings": {}})
     write(model + "definition/database.tmdl", "database\n\tcompatibilityLevel: 1702\n")
     write(model + "definition/model.tmdl", "model Model\n\tculture: en-US\n\tdefaultPowerBIDataSourceVersion: powerBI_V3\n\tsourceQueryCulture: en-US\n\n"
