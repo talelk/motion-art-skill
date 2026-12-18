@@ -1,0 +1,121 @@
+"""Design system for SVG panels in Power BI: tokens, text templates and components.
+
+Every colour, text size and corner comes from tokens.json. Panels name roles such as var(--teal), and one measure, [Desk style],
+supplies the values, the typeface and the light or dark theme. N, I, T and S write a coordinate, a whole number, escaped text and raw SVG.
+"""
+import json
+import math
+import re
+from pathlib import Path
+
+HERE = Path(__file__).parent
+TOKENS, FONTS, ICONS = (json.loads((HERE / f).read_text()) for f in ("tokens.json", "fonts.json", "icons.json"))
+RADIUS, PAD, BLEED = TOKENS["radius"], TOKENS["grid"]["pad"], 16
+
+N = lambda e: "{{n: " + str(e) + "}}"
+I = lambda e: "{{i: " + str(e) + "}}"
+T = lambda e: "{{t: " + str(e) + "}}"
+S = lambda e: "{{s: " + str(e) + "}}"
+TAG = re.compile(r"\{\{(\w): (.*?)\}\}", re.S)
+WRAP = {"n": "KR.Svg.Num ( 0 + ( {} ) )", "i": 'FORMAT ( 0 + ( {} ), "#,0", "en-US" )', "t": "KR.Svg.Text ( {} )", "s": "{}"}
+
+
+def text(template):
+    """Turn a template into a DAX text expression."""
+    template, out, at = template.replace("\n", ""), [], 0
+    for m in TAG.finditer(template):
+        out += [f'"{template[at:m.start()]}"'] if m.start() > at else []
+        out.append(WRAP[m[1]].format(m[2].strip()))
+        at = m.end()
+    out += [f'"{template[at:]}"'] if at < len(template) else []
+    return " & ".join(out) or '""'
+
+
+def each(table, template, order=None):
+    return S(f'CONCATENATEX ( {table}, {text(template)}, ""{f", {order}, ASC" if order else ""} )')
+
+
+def when(test, yes, no=""):
+    return S(f"IF ( {test}, {text(yes)}, {text(no)} )")
+
+
+def role(name):
+    return f"var(--{name})"
+
+
+def tone(test, yes, no):
+    """Colour role chosen by a DAX test."""
+    return S(f'IF ( {test}, "{role(yes)}", "{role(no)}" )')
+
+
+def style():
+    """DAX for the style element. Theme is a disconnected one-column table."""
+    sheet = lambda m: "svg{" + "".join(f"--{k}:{v};" for k, v in TOKENS[m].items()) + "}"
+    face = lambda n, w, k: f"@font-face{{font-family:{n};font-weight:{w};src:url(data:font/woff2;base64,{FONTS[k]})}}"
+    fixed = face("Desk", 400, "regular") + face("Desk", 600, "semibold") + face("Figures", 600, "figures")
+    fixed += "text{font-family:Desk,'Segoe UI',Arial,sans-serif;fill:var(--ink)}.b{font-weight:600}.cap,.small,.body,.title,.head{font-family:Desk,'Segoe UI',Arial,sans-serif;letter-spacing:0}.num,.hero{font-family:Figures,Desk,'Segoe UI',Arial,sans-serif}.num{letter-spacing:-.6px}.hero{letter-spacing:-1.4px}"
+    fixed += "".join(f".{k}{{font-size:{s}px;font-weight:{w}}}" for k, (s, w) in TOKENS["type"].items()) + ".b{font-weight:600}.i{fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}"
+    return f'''"<style>{fixed}" & IF ( SELECTEDVALUE ( Theme[Theme], "Light" ) = "Dark", "{sheet("Dark")}", "{sheet("Light")}" ) & "</style>"'''
+
+
+def svg(w, h, body, variables="", bleed=0):
+    b = bleed
+    markup = f"<svg xmlns='http://www.w3.org/2000/svg' width='{w + 2 * b}' height='{h + 2 * b}' viewBox='{-b} {-b} {w + 2 * b} {h + 2 * b}'>{S('[Desk style]')}{body}</svg>"
+    return f'{variables} VAR __svg = {text(markup)} RETURN "data:image/svg+xml;utf8," & SUBSTITUTE ( SUBSTITUTE ( __svg, "%", "%25" ), "#", "%23" )'.strip()
+
+
+# Components -----------------------------------------------------------------
+
+def words(x, y, s, kind="body", color="ink", bold=False, anchor=None):
+    return f"<text x='{x}' y='{y}' class='{kind}{' b' if bold else ''}'" + ("" if color == "ink" else f" style='fill:{color if '{{' in color else role(color)}'") + (f" text-anchor='{anchor}'" if anchor else "") + f">{s}</text>"
+
+
+def icon(name, x, y, size=16, color="teal-strong"):
+    return f"<g class='i' transform='translate({x} {y}) scale({size / 24:.4f})' style='stroke:{color if '{{' in color else role(color)}'>{ICONS[name]}</g>"
+
+
+def box(x, y, w, h, color, radius="bar", extra=""):
+    r = RADIUS[radius] if radius in RADIUS else radius
+    r = h / 2 if radius == "pill" else r
+    return f"<rect x='{x}' y='{y}' width='{w}' height='{h}' rx='{r}' style='fill:{color if '{{' in str(color) else role(color)}'{extra}/>"
+
+
+def line(x1, y1, x2, y2, color="line", width=1, dash=None):
+    return f"<line x1='{x1}' y1='{y1}' x2='{x2}' y2='{y2}' style='stroke:{role(color)}' stroke-width='{width}'" + (f" stroke-dasharray='{dash}'" if dash else "") + "/>"
+
+
+def chip(right, y, dax, fill="sunken", ink="muted", wide=6.7):
+    """Pill ending at `right`. Its width follows the text length, so the label is centred."""
+    w = f"( 20 + {wide} * LEN ( {dax} ) )"
+    return f"<rect x='{N(f'{right} - {w}')}' y='{y}' width='{N(w)}' height='24' rx='12' style='fill:{fill if '{{' in fill else role(fill)}'/>" + words(N(f"{right} - {w} / 2"), y + 16.5, T(dax), "small", ink, True, "middle")
+
+
+def key(x, y, color, label, ink="muted"):
+    return f"<circle cx='{x + 4}' cy='{y - 4}' r='4' style='fill:{role(color)}'/>" + words(x + 14, y, label, "small", ink)
+
+
+def star(cx, cy, r):
+    """Eight-pointed star, the motif on the aircraft tail."""
+    return " ".join(f"{cx + (r if i % 2 == 0 else r * .765) * math.sin(math.pi * i / 8):.2f},{cy - (r if i % 2 == 0 else r * .765) * math.cos(math.pi * i / 8):.2f}" for i in range(16))
+
+
+def dots(n, x, y, color, width, pitch):
+    """n dots as two pattern-filled blocks, so 600 people cost two rectangles. `pitch` is DAX."""
+    cols, full = f"INT ( {width} / {pitch} )", f"INT ( {n} / INT ( {width} / {pitch} ) )"
+    return (f"<g transform='translate({x} {N(y)}) scale({N(f'{pitch} / 10')})' fill='url(#d-{color})'><rect width='{N(f'{cols} * 10')}' height='{N(f'{full} * 10')}'/>"
+            f"<rect y='{N(f'{full} * 10')}' width='{N(f'MOD ( {n}, {cols} ) * 10')}' height='10'/></g>")
+
+
+def dot_defs(*colors):
+    return "".join(f"<pattern id='d-{c}' width='10' height='10' patternUnits='userSpaceOnUse'><circle cx='4.2' cy='4.2' r='3.5' style='fill:{role(c)}'/></pattern>" for c in colors)
+
+
+def panel(w, h, title, mark, body, variables="", night=False, note=None, defs="", accent=None):
+    """Plate with elevation and the shared header: icon tile, title, optional note on the right. The image is 16 larger on each side for the shadow."""
+    ink, muted, plate, edge = ("night-ink", "night-muted", "night", "night-edge") if night else ("ink", "muted", "surface", "edge")
+    tile, stroke = ("night-raised", "n-teal") if night else (f"{accent or 'teal'}-tint", f"{accent or 'teal'}-strong")
+    head = box(PAD, 16, 28, 28, tile, "control") + icon(mark, PAD + 6, 22, 16, stroke) + words(PAD + 38, 35.5, title, "title", ink) if title else ""
+    head += words(w - PAD, 35, note, "small", muted, anchor="end") if note else ""
+    shadow = "<filter id='lift' x='-10%' y='-10%' width='120%' height='125%'><feDropShadow dx='0' dy='1' stdDeviation='1' style='flood-color:var(--shade);flood-opacity:var(--shade-opacity)'/><feDropShadow dx='0' dy='5' stdDeviation='5' style='flood-color:var(--shade);flood-opacity:var(--shade-opacity)'/></filter>"
+    plate = f"<rect width='{w}' height='{h}' rx='{RADIUS['panel']}' filter='url(#lift)' style='fill:{role(plate)}'/><rect x='.5' y='.5' width='{w - 1}' height='{h - 1}' rx='{RADIUS['panel']}' style='fill:none;stroke:{role(edge)}'/>"
+    return svg(w, h, f"<defs>{shadow}{defs}</defs>{plate}{head}{body}", variables, BLEED)

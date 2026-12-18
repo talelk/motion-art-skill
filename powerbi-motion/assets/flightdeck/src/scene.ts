@@ -17,7 +17,7 @@ export const METRES = .95; // metres on the apron per minute
 const AMBER = new THREE.Color('#FF9226'), COLD = new THREE.Color('#7FA6BF'), CORAL = new THREE.Color('#FF3B2A'), SEAT = new THREE.Color('#3C5566');
 const UP = new THREE.Vector3(0, 1, 0);
 // Studio states: on the way, boarded, missed or delayed, already seated.
-const INK = { way: new THREE.Color('#F09A1A'), in: new THREE.Color('#F09A1A'), miss: new THREE.Color('#D8392B'), seated: new THREE.Color('#1B7683'), seat: new THREE.Color('#A9BAC1') };
+const INK = { way: new THREE.Color('#F2A01F'), in: new THREE.Color('#F2A01F'), miss: new THREE.Color('#DC4437'), seated: new THREE.Color('#0F7F8B'), seat: new THREE.Color('#B4C6CC') };
 const ease = (t: number) => { t = Math.min(1, Math.max(0, t)); return t * t * (3 - 2 * t); };
 const hash = (n: number) => { const s = Math.sin(n * 127.1) * 43758.5453; return s - Math.floor(s); };
 const FOOT = new THREE.Vector3(-21, GROUND, 22);
@@ -42,7 +42,7 @@ export class Deck {
   private seatRows: SeatRow[] = []; private places: THREE.Vector3[] = []; private queue: { group: number; n: number; seat: number }[] = []; private booked = new Set<number>(); private saved = new Set<number>(); private dep!: Departure;
   private m = new THREE.Matrix4(); private c = new THREE.Color(); private walk = { value: 0 }; private pods!: THREE.InstancedMesh; private set: { root: THREE.Group; solid: THREE.Mesh } | null = null; private paint: THREE.Mesh | null = null; crowdCentre = new THREE.Vector3();
 
-  constructor(canvas: HTMLCanvasElement, readonly studio = false) {
+  constructor(canvas: HTMLCanvasElement, readonly studio = false, readonly dark = false) {
     tone.self = studio ? .25 : 1; tone.rim = studio ? 0 : 1; this.plane = buildAircraft('#0F5C6B', studio);
     this.renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: studio, powerPreference: 'high-performance', preserveDrawingBuffer: true });
     this.renderer.toneMapping = THREE.ACESFilmicToneMapping; this.renderer.toneMappingExposure = .92;
@@ -61,10 +61,10 @@ export class Deck {
   }
   /** Bright product-shot lighting on a transparent floor, for use inside a dashboard page. */
   private lightTable() {
-    const r = this.renderer; r.setClearColor(0, 0); r.toneMapping = THREE.NeutralToneMapping; r.toneMappingExposure = 1.06; r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFShadowMap;
-    const pm = new THREE.PMREMGenerator(r); this.scene.environment = pm.fromScene(new RoomEnvironment(), .04).texture; this.scene.environmentIntensity = .62; pm.dispose();
-    const key = new THREE.DirectionalLight('#FFF6E8', 2.3); key.position.set(-38, 74, 30); key.castShadow = true; key.shadow.mapSize.set(4096, 4096); Object.assign(key.shadow.camera, { left: -62, right: 62, top: 62, bottom: -62, near: 10, far: 190 }); key.shadow.bias = -.0004; key.shadow.normalBias = .05; key.shadow.radius = 5; this.scene.add(key, new THREE.DirectionalLight('#CFE6EE', .5));
-    const floor = new THREE.Mesh(new THREE.PlaneGeometry(400, 400), new THREE.ShadowMaterial({ color: '#12343F', opacity: .2 })); floor.rotation.x = -Math.PI / 2; floor.position.y = GROUND; floor.receiveShadow = true; this.scene.add(floor, this.world);
+    const r = this.renderer; r.setClearColor(0, 0); r.toneMapping = THREE.NeutralToneMapping; r.toneMappingExposure = this.dark ? .92 : 1.08; r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFShadowMap;
+    const pm = new THREE.PMREMGenerator(r); this.scene.environment = pm.fromScene(new RoomEnvironment(), .04).texture; this.scene.environmentIntensity = this.dark ? .42 : .66; pm.dispose();
+    const key = new THREE.DirectionalLight('#FFF6E8', this.dark ? 1.9 : 2.3); key.position.set(-38, 74, 30); key.castShadow = true; key.shadow.mapSize.set(4096, 4096); Object.assign(key.shadow.camera, { left: -62, right: 62, top: 62, bottom: -62, near: 10, far: 190 }); key.shadow.bias = -.0004; key.shadow.normalBias = .05; key.shadow.radius = 5; this.scene.add(key, new THREE.DirectionalLight('#CFE6EE', .5));
+    const floor = new THREE.Mesh(new THREE.PlaneGeometry(400, 400), new THREE.ShadowMaterial({ color: this.dark ? '#000000' : '#0B2730', opacity: this.dark ? .42 : .17 })); floor.rotation.x = -Math.PI / 2; floor.position.y = GROUND; floor.receiveShadow = true; this.scene.add(floor, this.world);
     this.craft.add(this.plane.root); this.world.add(this.craft); this.cabin(); this.glaze();
   }
   private apron() {
@@ -121,7 +121,7 @@ export class Deck {
     const pool = new THREE.PlaneGeometry(3.4, 3.4); pool.rotateX(-Math.PI / 2);
     this.pools = make(pool, new THREE.MeshBasicMaterial({ map: this.glow(), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, opacity: .2 }), this.queue.length); this.pools.renderOrder = 2;
     const spokes = dep.inbound.map((_, gi) => Array.from({ length: 90 }, (_, i) => this.approach(gi, i * .5)));
-    if (this.paint) { this.world.remove(this.paint); (this.paint.material as THREE.MeshStandardMaterial).map?.dispose(); (this.paint.material as THREE.Material).dispose(); this.paint.geometry.dispose(); } this.paint = (this.studio ? paintStudio : paintStand)(FOOT, METRES, spokes); this.paint.renderOrder = -1; this.world.add(this.paint);
+    if (this.paint) { this.world.remove(this.paint); (this.paint.material as THREE.MeshStandardMaterial).map?.dispose(); (this.paint.material as THREE.Material).dispose(); this.paint.geometry.dispose(); } this.paint = this.studio ? paintStudio(FOOT, METRES, spokes, this.dark) : paintStand(FOOT, METRES, spokes); this.paint.renderOrder = -1; this.world.add(this.paint);
     if (this.set) { this.world.remove(this.set.root); this.set.root.traverse((o: any) => o.geometry?.dispose()); } this.set = buildAirport(u => this.walkway(u), dep.inbound.map((_, i) => { const p = this.approach(i, 43), q = this.approach(i, 42); return [p.x, p.z, Math.atan2(p.z - q.z, -(p.x - q.x)) + Math.PI] as [number, number, number]; }), this.studio); this.world.add(this.set.root);
     this.crowdCentre = new THREE.Vector3(6, GROUND + 1.2, -26.5);
     const mirror = this.mirror = new THREE.Group(); this.ghost = new THREE.Group(); this.ghost.add(this.plane.shell.clone()); mirror.add(new THREE.Mesh(this.set!.solid.geometry, this.set!.solid.material)); mirror.add(this.ghost, ...[this.walkers, this.crowd].map(o => { const c = new THREE.InstancedMesh(o.geometry, o.material, o.count); c.instanceMatrix = o.instanceMatrix; c.frustumCulled = false; return c; })); mirror.scale.y = -1; mirror.position.y = GROUND * 2; if (!this.studio) this.scene.add(mirror);

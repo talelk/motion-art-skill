@@ -30,8 +30,14 @@
   .note { display: none; } &.empty { .note { display: grid; place-items: center; position: absolute; inset: 0; padding: 24px; text-align: center; font-size: calc(19 * var(--u)); } > :not(.note) { display: none; } }
   .reader { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   &.flat { .stage, .tags, .views { display: none; } .reader { left: calc(44 * var(--u)); top: 34%; width: 60%; height: auto; clip-path: none; td { padding: 4px 12px 4px 0; } } }
-  // Studio model: a transparent object inside a dashboard page. The page supplies headline, controls and costs.
-  &.model { background: radial-gradient(closest-side, rgba(255, 255, 255, .95), rgba(255, 255, 255, 0) 96%); .stage { mask-image: linear-gradient(#000 84%, transparent 99%), linear-gradient(90deg, transparent 1%, #000 9%, #000 91%, transparent 99%); mask-composite: intersect; } color: #12343f; &::before, .head, .views, .picks, .runway { display: none; }
-    .tag { margin: 0; padding: calc(7 * var(--u)) calc(13 * var(--u)) !important; border: 0 !important; border-radius: calc(20 * var(--u)); background: #fff !important; box-shadow: 0 2px 10px rgba(14, 52, 63, .16); text-shadow: none; display: flex; gap: .55em; align-items: baseline; b { font-size: calc(14 * var(--u)); } span { font-size: calc(13 * var(--u)); color: #4d6a73; } &::before { content: ''; width: .62em; height: .62em; border-radius: 50%; background: #f09a1a; align-self: center; } &.late { span { color: #b22a1e; } &::before { background: #d8392b; } } &.seats::before { background: #1b7683; } }
-    .next { padding: calc(7 * var(--u)) calc(13 * var(--u)); border-radius: calc(20 * var(--u)); background: #12343f; color: #fff; text-shadow: none; font-weight: 400; &.late { background: #d8392b; color: #fff; } } }
+  // Studio model: a transparent object inside a dashboard page. The page supplies headline, controls and costs. Colours match assets/desk/tokens.json.
+  &.model { --plate: #fff; --ink: #0b2730; --muted: #506a74; --edge: #dde6e9; --lift: rgba(11, 39, 48, .14); --teal: #0f7f8b; --amber: #f2a01f; --red: #dc4437; --red-ink: #ae2b20;
+    background: none; font-family: 'Archivo Deck', 'Segoe UI', sans-serif; color: var(--ink); &::before, .head, .views, .picks, .runway { display: none; }
+    &.dark { --plate: #183640; --ink: #f1f8f9; --muted: #a3bcc4; --edge: #2b5661; --lift: rgba(0, 0, 0, .4); --teal: #3fb2bd; --amber: #ffb53e; --red: #ff7364; --red-ink: #ffa398; }
+    .stage { mask-image: linear-gradient(#000 88%, transparent), linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent); mask-composite: intersect; }
+    .tag, .next { margin: 0; padding: 5px 10px !important; border: 1px solid var(--edge) !important; border-radius: 10px; background: var(--plate) !important; color: var(--muted); box-shadow: 0 4px 12px var(--lift); text-shadow: none; display: flex; gap: 6px; align-items: center; font-size: 12px; font-weight: 400; line-height: 1.35;
+      b { font-size: 12px; font-weight: 600; color: var(--ink); } span { font-size: 12px; color: var(--muted); }
+      &::before { content: ''; width: 8px; height: 8px; border-radius: 50%; background: var(--amber); flex: none; }
+      &::after { content: ''; position: absolute; left: 50%; top: 100%; width: 1px; height: 16px; background: var(--muted); } }
+    .tag.late, .next.late { color: var(--red-ink); span { color: var(--red-ink); } &::before { background: var(--red); } } .tag.seats::before, .next:not(.late)::before { background: var(--teal); } }
 }

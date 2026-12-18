@@ -226,7 +226,7 @@ class Packaging(unittest.TestCase):
     def test_generators(self):
         scripts = ROOT / "powerbi-motion/scripts"
         with tempfile.TemporaryDirectory() as tmp:
-            for i in range(3):
+            for i in range(4):
                 out = Path(tmp) / str(i)
                 subprocess.run(["node", scripts / "design.cjs", scripts.parent / "assets/design/brands.json", out, str(i)], check=True, capture_output=True)
                 dax = (out / "UI.dax").read_text()

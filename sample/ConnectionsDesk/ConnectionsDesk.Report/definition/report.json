@@ -2,7 +2,7 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/report/3.0.0/schema.json",
   "themeCollection": {
     "customTheme": {
-      "name": "AtlasLight.json",
+      "name": "DeskLight.json",
       "type": "RegisteredResources",
       "reportVersionAtImport": {
         "visual": "2.9.0",
@@ -17,8 +17,8 @@
       "type": "RegisteredResources",
       "items": [
         {
-          "name": "AtlasLight.json",
-          "path": "AtlasLight.json",
+          "name": "DeskLight.json",
+          "path": "DeskLight.json",
           "type": "CustomTheme"
         },
         {

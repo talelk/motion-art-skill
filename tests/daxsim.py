@@ -303,7 +303,7 @@ class Engine:
             return parts[v[1] - 1] if 0 < v[1] <= len(parts) else None
         simple = {"BLANK": lambda: None, "TRUE": lambda: True, "FALSE": lambda: False, "ISBLANK": lambda a: a is None,
                   "ROUND": lambda a, d: math.floor(number(a) * 10 ** d + 0.5) / 10 ** d if d else math.floor(number(a) + 0.5),
-                  "MOD": lambda a, b: number(a) - b * math.floor(number(a) / b), "INT": lambda a: math.floor(number(a)), "DAY": lambda d: d.day,
+                  "MOD": lambda a, b: number(a) - b * math.floor(number(a) / b), "INT": lambda a: math.floor(number(a)), "DAY": lambda d: d.day, "LEN": lambda s: len(str(s or "")), "SQRT": math.sqrt,
                   "ABS": lambda a: None if a is None else abs(a), "COUNTROWS": lambda t: len(t) or None,
                   "MAX": lambda a, b: max(number(a), number(b)), "MIN": lambda a, b: min(number(a), number(b)),
                   "CONTAINSSTRING": lambda t, x: x.casefold() in t.casefold(), "FORMAT": fmt, "SUBSTITUTE": lambda t, a, b: (t or "").replace(a, b)}

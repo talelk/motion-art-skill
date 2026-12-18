@@ -24,7 +24,7 @@ Bind one row per connecting flight. The seat plan is one text measure, such as `
 
 ## Two looks
 
-Set `objects.look[0].properties.style` in the visual's JSON. `'scene'` is the full-screen night apron. `'model'` draws the same data as a bright cutaway on a transparent floor, without its own headline or controls, for the middle of a [designed page](desk.md). There is no Format pane entry yet.
+Set `objects.look[0].properties.style` in the visual's JSON. `'scene'` is the full-screen night apron. `'model'` draws the same data as a bright cutaway on a transparent floor, without its own headline or controls, for the middle of a [designed page](desk.md). Bind `Dark` to a measure that returns 1 for the dark theme. There is no Format pane entry yet.
 
 ## Limits
 

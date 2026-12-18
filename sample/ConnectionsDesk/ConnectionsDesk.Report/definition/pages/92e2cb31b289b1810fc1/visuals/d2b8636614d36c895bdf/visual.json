@@ -2,12 +2,12 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.9.0/schema.json",
   "name": "d2b8636614d36c895bdf",
   "position": {
-    "x": 736,
-    "y": 612,
-    "z": 11000,
-    "width": 340,
-    "height": 252,
-    "tabOrder": 11000
+    "x": 760,
+    "y": 520,
+    "z": 12000,
+    "width": 368,
+    "height": 380,
+    "tabOrder": 12000
   },
   "visual": {
     "visualType": "image",
@@ -142,7 +142,7 @@
             "altText": {
               "expr": {
                 "Literal": {
-                  "Value": "'Seat revenue above or below target by position'"
+                  "Value": "'Seat revenue above or below target by position and cabin'"
                 }
               }
             }

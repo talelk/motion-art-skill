@@ -12,6 +12,8 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "powerbi-motion/assets/desk"))
 import desk  # noqa: E402
 import desk_pages  # noqa: E402
+import frame  # noqa: E402
+import system  # noqa: E402
 
 HERE = Path(__file__).resolve().parent
 SKILL = HERE.parent / "powerbi-motion"
@@ -20,12 +22,12 @@ SCHEMA = "https://developer.microsoft.com/json-schemas/fabric/"
 ROUTES = [("CMN-CDG", "Europe", 6, 180), ("CMN-JFK", "Americas", 2, 302), ("CMN-DKR", "Africa", 3, 174),
           ("CMN-MAD", "Europe", 4, 174), ("CMN-RAK", "Domestic", 5, 70), ("CMN-DXB", "Middle East", 1, 302)]
 # City, map position and label position on the map drawn by sample/desk_pages.py
-PLACES = {"CMN-CDG": ("Paris", 440, 210, 456, 168),
-          "CMN-JFK": ("New York", 192, 208, 134, 148),
-          "CMN-DKR": ("Dakar", 336, 434, 354, 424),
-          "CMN-MAD": ("Madrid", 423, 253, 440, 232),
-          "CMN-RAK": ("Marrakech", 389, 346, 222, 336),
-          "CMN-DXB": ("Dubai", 630, 280, 530, 298)}
+PLACES = {"CMN-CDG": ("Paris", 431, 198, 628, 112),
+          "CMN-MAD": ("Madrid", 414, 238, 628, 176),
+          "CMN-DXB": ("Dubai", 609, 264, 628, 300),
+          "CMN-JFK": ("New York", 196, 196, 20, 112),
+          "CMN-RAK": ("Marrakech", 382, 326, 20, 332),
+          "CMN-DKR": ("Dakar", 333, 409, 20, 420)}
 START, DAYS = dt.date(2026, 11, 1), 30
 
 BOOKED = "Connections[Connecting passengers]"
@@ -94,7 +96,9 @@ MEASURES = {
         "Card weak seats": ('KR.Status ( "Weak seats", [Weak seats], 0.1 * [Seat count], 0.2 * [Seat count], "#,0", "Few|Watch|Many|No data", "Sold under 60% of days", [UI Theme] )', None),
     },
 }
-MEASURES["Desk"] = {k: (v, None) for k, v in {**desk.CARDS, **desk_pages.CARDS}.items()}
+MEASURES["Desk"] = {k: (v, None) for k, v in {**frame.CARDS, **desk.CARDS, **desk_pages.CARDS}.items()}
+MEASURES["Desk"] |= {"Desk style": (system.style(), None), "Deck dark": ('IF ( NOT ISBLANK ( [Connecting passengers] ), IF ( SELECTEDVALUE ( Theme[Theme], "Light" ) = "Dark", 1, 0 ) )', "0"),
+                    **{k: (frame.swatch(v[0]), None) for k, v in frame.TILE.items()}}
 HOLDS = [(m,) for m in range(0, 45, 5)]
 DEPARTURE_COLUMNS = [("Departure", "string"), ("Onboard", "int64"), ("Downstream passengers", "int64"), ("Buffer minutes", "int64"),
                      ("Rebooking MAD", "int64"), ("Hold MAD per minute", "int64"), ("Delay MAD per passenger minute", "int64"), ("Order", "int64")]
@@ -375,7 +379,7 @@ def cabin(grid, colors):
 def build_edition(name, mode, deck=False):
     with tempfile.TemporaryDirectory() as tmp:
         pack = Path(tmp) / "pack"
-        subprocess.run(["node", SKILL / "scripts/design.cjs", SKILL / "assets/design/brands.json", pack, "0"], check=True, stdout=subprocess.DEVNULL)
+        subprocess.run(["node", SKILL / "scripts/design.cjs", SKILL / "assets/design/brands.json", pack, "3" if deck == "desk" else "0"], check=True, stdout=subprocess.DEVNULL)
         tokens, grid, look = (json.loads((pack / f).read_text()) for f in ("tokens.json", "grid.json", f"{mode}.theme.json"))
         functions = (pack / "functions.tmdl").read_text()
     c = tokens[mode]
@@ -396,7 +400,7 @@ def build_edition(name, mode, deck=False):
     write(report + "definition.pbir", {"$schema": SCHEMA + "item/report/definitionProperties/2.0.0/schema.json", "version": "4.0",
                                        "datasetReference": {"byPath": {"path": f"../{name}.SemanticModel"}}})
     write(report + "definition/version.json", {"$schema": SCHEMA + d + "versionMetadata/1.0.0/schema.json", "version": "2.0.0"})
-    theme_file = f"Atlas{mode}.json"
+    theme_file = f"{'Desk' if deck == 'desk' else 'Atlas'}{mode}.json"
     packages = []
     if deck:
         source = next(DECK.glob("*.pbiviz.json"), None)
@@ -419,7 +423,7 @@ def build_edition(name, mode, deck=False):
     write(report + "StaticResources/RegisteredResources/" + SEAT_MAP, json.dumps(seat_topology(), separators=(",", ":")))
     if deck == "desk":
         here = sys.modules[__name__]
-        pages = [desk.decision_page(here, grid, guid), desk_pages.network_page(here, grid), desk_pages.cabin_page(here, grid)]
+        pages = [desk.wait_page(here, grid, guid), *desk_pages.pages(here, grid)]
     else:
         pages = [*([flight_deck(grid, guid)] if deck else []), operations(grid), hold(grid), cabin(grid, c)]
     write(report + "definition/pages/pages.json", {"$schema": SCHEMA + d + "pagesMetadata/1.0.0/schema.json",
@@ -428,7 +432,7 @@ def build_edition(name, mode, deck=False):
         for path, data in p.files():
             write(report + "definition/pages/" + path, data)
 
-    used = {t: v for t, v in TABLES.items() if t != "Desk" or deck == "desk"}
+    used = {t: v for t, v in TABLES.items() if t not in ("Desk", "Theme") or deck == "desk"}
     write(model + "definition.pbism", {"$schema": SCHEMA + "item/semanticModel/definitionProperties/1.0.0/schema.json", "version": "4.2", "settings": {}})
     write(model + "definition/database.tmdl", "database\n\tcompatibilityLevel: 1702\n")
     write(model + "definition/model.tmdl", "model Model\n\tculture: en-US\n\tdefaultPowerBIDataSourceVersion: powerBI_V3\n\tsourceQueryCulture: en-US\n\n"
@@ -450,6 +454,7 @@ TABLES = {
     "Departures": (DEPARTURE_COLUMNS, DEPARTURES),
     "Connections": (CONNECTION_COLUMNS, CONNECTIONS),
     "Desk": ([("Id", "int64")], [(1,)]),  # holds the panel measures
+    "Theme": ([("Theme", "string")], [("Light",), ("Dark",)]),  # disconnected, read by the panel style
     "Hold": ([("Minutes", "int64")], HOLDS),
     "Seats": (SEAT_COLUMNS, [(*row, (138 + 34 * row[2]) if row[1] == "Business" else 122 + 29 * row[2], round(101 + 17 * slot + 12 * ((slot > 2.5) + (slot > 5.5))), i) for i, (slot, row) in enumerate(seats())]),
 }

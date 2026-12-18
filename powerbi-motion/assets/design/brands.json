@@ -16,5 +16,11 @@
     "font":"Arial","grid":{"width":1440,"height":900,"columns":12,"margin":28,"gap":8,"radius":8},"duration":500,
     "Light":{"Canvas":"#F1F1F9","Card":"#FFFFFF","Ink":"#181E40","Muted":"#545F79","Line":"#DFE1F2","Accent":"#5636BF","Secondary":"#00688F","Good":"#007454","Warning":"#90530B","Bad":"#BB2049"},
     "Dark":{"Canvas":"#0B0D1B","Card":"#171A31","Ink":"#F3F3FF","Muted":"#C2C5E0","Line":"#383D5C","Accent":"#B8A3FF","Secondary":"#6AD8FF","Good":"#63DCC6","Warning":"#FFD174","Bad":"#FF91B8"}
+  },
+  {
+    "name":"Connections Desk",
+    "font":"Segoe UI","grid":{"width":1440,"height":900,"columns":12,"margin":16,"gap":16,"radius":20},"duration":600,
+    "Light":{"Canvas":"#EAF0F2","Card":"#FFFFFF","Ink":"#0B2730","Muted":"#506A74","Line":"#DDE6E9","Accent":"#0A626C","Secondary":"#8A4F00","Good":"#0A626C","Warning":"#8A4F00","Bad":"#AE2B20"},
+    "Dark":{"Canvas":"#07181E","Card":"#0F2831","Ink":"#F1F8F9","Muted":"#A3BCC4","Line":"#21434D","Accent":"#7FD5DD","Secondary":"#FFCB7A","Good":"#7FD5DD","Warning":"#FFCB7A","Bad":"#FFA398"}
   }
 ]

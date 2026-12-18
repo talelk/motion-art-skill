@@ -11,5 +11,6 @@ ref table Calendar
 ref table Departures
 ref table Connections
 ref table Desk
+ref table Theme
 ref table Hold
 ref table Seats

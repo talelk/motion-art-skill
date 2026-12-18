@@ -56,6 +56,12 @@
       "kind": "Measure"
     },
     {
+      "name": "Dark",
+      "displayName": "Dark theme (1 or 0)",
+      "kind": "Measure",
+      "description": "Studio model only: 1 switches to the dark theme."
+    },
+    {
       "name": "SeatPlan",
       "displayName": "Seat plan text",
       "kind": "Measure"
@@ -99,6 +105,9 @@
             "max": 1
           },
           "SeatPlan": {
+            "max": 1
+          },
+          "Dark": {
             "max": 1
           }
         }
@@ -164,6 +173,11 @@
             {
               "for": {
                 "in": "SeatPlan"
+              }
+            },
+            {
+              "for": {
+                "in": "Dark"
               }
             }
           ],

@@ -1,7 +1,7 @@
 // Turns the Power BI table into departures, seats and a requested hold.
 import type { Departure } from './decision';
 import type { SeatRow } from './scene';
-export interface Deck { departures: Departure[]; seats: SeatRow[]; hold: number | null; currency: string }
+export interface Deck { departures: Departure[]; seats: SeatRow[]; hold: number | null; dark: boolean; currency: string }
 export function read(table: any): Deck | string {
   const at = (role: string) => table.columns.findIndex((c: any) => c.roles?.[role]);
   const need = ['Inbound', 'Departure', 'People', 'MinutesShort', 'Booked', 'NextFlight', 'Buffer', 'Rebooking', 'HoldPerMinute', 'DelayPerPassenger'], missing = need.filter(r => at(r) < 0);
@@ -19,5 +19,5 @@ export function read(table: any): Deck | string {
   for (const m of plan.matchAll(/(\d{1,2})([A-HJK]):(\d{1,3})/g)) if (seats.length < 400) seats.push({ seat: m[1] + m[2], row: +m[1], letter: m[2], business: +m[1] < 10, share: Math.min(1, +m[3] / 100) });
   if (!seats.length) for (let row = 10; row <= 40; row++) for (const letter of 'ABCDEFHJK') seats.push({ seat: row + letter, row, letter, business: false, share: .8 });
   const h = at('Hold') < 0 ? null : table.rows[0][at('Hold')];
-  return { departures: [...all.values()], seats, hold: typeof h === 'number' ? h : null, currency: 'MAD' };
+  return { departures: [...all.values()], seats, hold: typeof h === 'number' ? h : null, dark: at('Dark') >= 0 && table.rows[0][at('Dark')] === 1, currency: 'MAD' };
 }

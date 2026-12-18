@@ -6,7 +6,7 @@ import { read, type Deck as Data } from './model';
 import { Deck, type Pose } from './scene';
 
 type View = 'apron' | 'cabin';
-const STUDIO = { eye: [-92, 96, 118], look: [.5, -4, 6.2], fov: 18.2 } as Pick<Pose, 'eye' | 'look' | 'fov'>;
+const STUDIO = { eye: [-92, 96, 118], look: [1.3, -5.1, 5], fov: 17.5 } as Pick<Pose, 'eye' | 'look' | 'fov'>;
 const CAMERA: Record<View, Pick<Pose, 'eye' | 'look' | 'fov'>> = { apron: { eye: [-53, 17.5, 59], look: [-8.5, -3.6, 12.5], fov: 35 }, cabin: { eye: [-36, 17, 31], look: [-1, .5, 0], fov: 34 } };
 const el = <K extends keyof HTMLElementTagNameMap>(tag: K, cls: string, parent: HTMLElement, text = '') => { const e = document.createElement(tag); e.className = cls; e.textContent = text; parent.appendChild(e); return e; };
 const mix = (a: number, b: number, t: number) => a + (b - a) * t;
@@ -16,7 +16,7 @@ export class Visual implements powerbi.extensibility.visual.IVisual {
   private title: HTMLElement; private detail: HTMLElement; private tags: HTMLElement; private runway: HTMLElement; private picks: HTMLElement; private note: HTMLElement; private views: HTMLElement; private table: HTMLTableElement;
   private host: powerbi.extensibility.visual.IVisualHost; private picker: powerbi.extensibility.ISelectionManager; private ids: powerbi.visuals.ISelectionId[] = [];
   private hold = 0; private shown = 0; private settle = 1; private view: View = 'apron'; private blend = 0; private intro = 0; private turn = 0; private tilt = 0; private raf = 0; private last = 0; private w = 1; private h = 1; private bound: number | null = null; private filmed = false;
-  private studio = false;
+  private studio = false; private dark = false;
   private quiet = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   constructor(o: powerbi.extensibility.visual.VisualConstructorOptions) {
@@ -41,11 +41,11 @@ export class Visual implements powerbi.extensibility.visual.IVisual {
       const view = o.dataViews?.[0]?.table, data = view?.rows?.length ? read(view) : 'Add connecting flights and the departure costs to see who makes the flight.';
       this.root.classList.toggle('empty', typeof data === 'string'); this.note.textContent = typeof data === 'string' ? data : '';
       if (typeof data === 'string') { this.data = null; cancelAnimationFrame(this.raf); this.raf = 0; return this.host.eventService.renderingFinished(o); }
-      const studio = (o.dataViews[0].metadata?.objects as any)?.look?.style === 'model'; if (studio !== this.studio) { this.studio = studio; this.deck?.dispose(); this.deck = null; const c = this.canvas.cloneNode() as HTMLCanvasElement; this.canvas.replaceWith(c); this.canvas = c; this.grab(); } this.root.classList.toggle('model', studio);
+      const studio = (o.dataViews[0].metadata?.objects as any)?.look?.style === 'model'; if (studio !== this.studio || data.dark !== this.dark) { this.studio = studio; this.dark = data.dark; this.deck?.dispose(); this.deck = null; const c = this.canvas.cloneNode() as HTMLCanvasElement; this.canvas.replaceWith(c); this.canvas = c; this.grab(); } this.root.classList.toggle('model', studio); this.root.classList.toggle('dark', studio && data.dark);
       this.data = data; this.ids = view!.rows!.map((_, i) => this.host.createSelectionIdBuilder().withTable(view!, i).createSelectionId());
       if (data.hold !== null && data.hold !== this.bound) { this.bound = data.hold; this.hold = HOLDS.reduce((a, b) => (Math.abs(b - data.hold!) < Math.abs(a - data.hold!) ? b : a)); }
       const key = JSON.stringify([data.departures, data.seats]); if (key !== this.key) { this.key = key; this.choose(data.departures.find(d => d.name === this.dep?.name) ?? data.departures[0]); }
-      if (!this.deck && !this.root.classList.contains('flat')) try { this.deck = new Deck(this.canvas, this.studio); this.deck.setData(this.dep, data.seats); this.canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); if (e.target !== this.canvas) return; // a canvas already replaced by a change of look
+      if (!this.deck && !this.root.classList.contains('flat')) try { this.deck = new Deck(this.canvas, this.studio, this.dark); this.deck.setData(this.dep, data.seats); this.canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); if (e.target !== this.canvas) return; // a canvas already replaced by a change of look
         this.deck = null; this.root.classList.add('flat'); }); } catch { this.deck = null; this.root.classList.add('flat'); }
       this.deck?.resize(this.w, this.h); if (this.quiet || this.studio) this.intro = 1; this.text(); this.step(0); this.host.eventService.renderingFinished(o); if (!this.filmed) this.go();
     } catch (e) { this.host.eventService.renderingFailed(o, String((e as Error).message)); }
@@ -86,8 +86,8 @@ export class Visual implements powerbi.extensibility.visual.IVisual {
       let at: { x: number; y: number; shown: boolean }, on = !quiet;
       if (t.dataset.group) { const g = this.dep.inbound[+t.dataset.group], left = g.short - p.hold; const v = this.deck.approach(+t.dataset.group, Math.max(.2, left) + g.people * .15); v.y += 2.6; at = this.deck.project(v, this.w, this.h); on = on && left > 0; (t.lastChild as HTMLElement).textContent = this.studio ? (g.short > this.hold && p.settle === 1 ? `${g.people} miss it by ${Math.ceil(left)} min` : `${g.people} on the way, ${Math.max(0, Math.ceil(left))} min`) : `${g.people} people, ${Math.ceil(left)} min away`; t.classList.toggle('late', this.studio && g.short > this.hold && p.settle === 1); }
       else if (t.dataset.seats) at = this.deck.project(new THREE.Vector3(9, 2.6, 0), this.w, this.h);
-      else { at = this.deck.project(this.deck.crowdCentre, this.w, this.h); const late = p.hold > this.dep.buffer; t.textContent = late ? `${this.dep.next} people on the next flight leave late too` : `${this.dep.next} people wait for the next flight`; t.classList.toggle('late', late); }
-      t.style.transform = `translate(${at.x.toFixed(1)}px,${at.y.toFixed(1)}px) translate(-50%,-100%)`; t.style.opacity = on && at.shown && at.x > 40 && at.x < this.w - 40 && ((this.studio && at.y > this.h * .06 && at.y < this.h * .93) || (!this.studio && at.y > this.h * (t.dataset.next ? .27 : .16) && at.y < this.h * .8)) ? '1' : '0';
+      else { at = this.deck.project(this.studio ? this.deck.crowdCentre.clone().add(new THREE.Vector3(-13, 3.4, 0)) : this.deck.crowdCentre, this.w, this.h); const late = p.hold > this.dep.buffer; t.textContent = late ? (this.studio ? `Next flight, ${this.dep.next} people leave late` : `${this.dep.next} people on the next flight leave late too`) : this.studio ? `Next flight, ${this.dep.next} people on time` : `${this.dep.next} people wait for the next flight`; t.classList.toggle('late', late); }
+      t.style.transform = `translate(${at.x.toFixed(1)}px,${at.y.toFixed(1)}px) translate(-50%,-100%)${this.studio ? ' translateY(-16px)' : ''}`; t.style.opacity = on && at.shown && at.x > 40 && at.x < this.w - 40 && ((this.studio && at.y > this.h * .06 && at.y < this.h * .93) || (!this.studio && at.y > this.h * (t.dataset.next ? .27 : .16) && at.y < this.h * .8)) ? '1' : '0';
     }
   }
   private go() { if (!this.raf && !this.filmed && this.data) { this.last = performance.now(); this.raf = requestAnimationFrame(t => this.loop(t)); } }

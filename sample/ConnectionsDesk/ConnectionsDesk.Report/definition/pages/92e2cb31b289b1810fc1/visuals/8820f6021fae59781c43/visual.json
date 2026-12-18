@@ -2,12 +2,12 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.9.0/schema.json",
   "name": "8820f6021fae59781c43",
   "position": {
-    "x": 1088,
-    "y": 612,
-    "z": 12000,
+    "x": 1112,
+    "y": 520,
+    "z": 13000,
     "width": 328,
-    "height": 252,
-    "tabOrder": 12000
+    "height": 380,
+    "tabOrder": 13000
   },
   "visual": {
     "visualType": "image",
@@ -142,7 +142,7 @@
             "altText": {
               "expr": {
                 "Literal": {
-                  "Value": "'Ten seats with the lowest share of days sold'"
+                  "Value": "'Eight seats with the lowest share of days sold'"
                 }
               }
             }
