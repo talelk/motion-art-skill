@@ -1,11 +1,11 @@
 {
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.9.0/schema.json",
-  "name": "d33adaec7744c48dac43",
+  "name": "a0b73b1afa7d7621fe7a",
   "position": {
-    "x": 1000,
+    "x": 570,
     "y": 644,
     "z": 7000,
-    "width": 400,
+    "width": 380,
     "height": 220,
     "tabOrder": 7000
   },
@@ -20,14 +20,14 @@
                 "Column": {
                   "Expression": {
                     "SourceRef": {
-                      "Entity": "Periodes"
+                      "Entity": "Points"
                     }
                   },
-                  "Property": "Période"
+                  "Property": "Stade"
                 }
               },
-              "queryRef": "Periodes.Période",
-              "nativeQueryRef": "Période",
+              "queryRef": "Points.Stade",
+              "nativeQueryRef": "Stade",
               "active": true
             }
           ]
@@ -39,14 +39,14 @@
                 "Measure": {
                   "Expression": {
                     "SourceRef": {
-                      "Entity": "Periodes"
+                      "Entity": "Points"
                     }
                   },
-                  "Property": "Production annuelle"
+                  "Property": "GW du bloc"
                 }
               },
-              "queryRef": "Periodes.Production annuelle",
-              "nativeQueryRef": "Production annuelle"
+              "queryRef": "Points.GW du bloc",
+              "nativeQueryRef": "GW du bloc"
             }
           ]
         }
@@ -58,10 +58,10 @@
               "Column": {
                 "Expression": {
                   "SourceRef": {
-                    "Entity": "Periodes"
+                    "Entity": "Points"
                   }
                 },
-                "Property": "Période"
+                "Property": "Stade"
               }
             },
             "direction": "Ascending"
@@ -255,7 +255,7 @@
                           "Entity": "Desk"
                         }
                       },
-                      "Property": "Color production"
+                      "Property": "Color stade"
                     }
                   }
                 }
@@ -354,7 +354,7 @@
             "altText": {
               "expr": {
                 "Literal": {
-                  "Value": "'Production annuelle en GWh'"
+                  "Value": "'Capacité par étape publiée. Une colonne choisie isole ses points dans la scène'"
                 }
               }
             }

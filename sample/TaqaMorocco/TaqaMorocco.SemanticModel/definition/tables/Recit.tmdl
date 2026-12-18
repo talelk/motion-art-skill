@@ -1,0 +1,29 @@
+table Recit
+
+	measure 'Chapitre choisi' = SELECTEDVALUE ( Recit[Numero], 0 )
+		formatString: 0
+
+	column Chapitre
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Chapitre
+
+	column Numero
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: Numero
+
+	partition Recit = m
+		mode: import
+		source =
+				let
+					Source = #table(type table [#"Chapitre" = text, #"Numero" = Int64.Type], {
+					{"0. Lire le film", 0},
+					{"1. Aujourd'hui", 1},
+					{"2. La cible", 2},
+					{"3. Les usages", 3},
+					{"4. Le territoire", 4},
+					{"5. L'avancement", 5}
+					})
+				in
+					Source

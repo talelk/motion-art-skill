@@ -95,7 +95,7 @@ def check(target):
                 print(f"Functions {model} -> {count} at compatibility level {level}")
 
         def check_text(model):
-            """Mistakes Power BI shows only after opening: coded accents, unquoted accented tables, a bare & in SVG, an empty relationships file."""
+            """Mistakes Power BI shows only after opening: coded accents, unquoted accented tables, a bare & in SVG, an apostrophe inside a name, an empty relationships file."""
             root, found = join(model, "definition") + "/", []
             for f in sorted(f for f in files if f.startswith(root) and f.endswith(".tmdl")):
                 if files[f][0] > LIMIT:
@@ -107,6 +107,9 @@ def check(target):
                         found.append(f"{place} holds a \\u code. Power Query shows it as it is, write the letter itself")
                     if re.search(r"</?[a-z]", line) and any(re.search(r"</?[a-z]", x) and re.search(r"&(?!#?\w+;)", x) for x in strings):
                         found.append(f"{place} has a bare & in SVG text, write &amp;")
+                    name = re.match(r"\s*(?:measure|column|table|partition) '(.*)", line)
+                    if name and not re.match(r"(?:[^']|'')*'\s*(?:=|$)", name[1]):
+                        found.append(f"{place} has a single apostrophe inside a name, double it")
                     if re.match(r"\s*measure\s", line):
                         bare = {t for t in re.findall(r"(?<![\w'\"\]])([^\W\d]\w*)\[", STRING.sub('""', line)) if not t.isascii()}
                         if bare:

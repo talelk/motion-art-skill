@@ -2,10 +2,10 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.9.0/schema.json",
   "name": "810b3df5c0d623e9ded0",
   "position": {
-    "x": 440,
+    "x": 400,
     "y": 20,
     "z": 3000,
-    "width": 520,
+    "width": 640,
     "height": 36,
     "tabOrder": 3000
   },
@@ -32,7 +32,7 @@
             "columnCount": {
               "expr": {
                 "Literal": {
-                  "Value": "4L"
+                  "Value": "5L"
                 }
               }
             },

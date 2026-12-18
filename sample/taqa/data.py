@@ -56,6 +56,58 @@ def projects():
     return rows
 
 
+
+# Le récit : un point pour 100 MW -------------------------------------------------
+CHAPTERS = ["0. Lire le film", "1. Aujourd'hui", "2. La cible", "3. Les usages", "4. Le territoire", "5. L'avancement"]
+STAGES = ["1. Service", "2. Chantier", "3. Offres", "4. Accord", "5. Non publié"]  # courts : ils servent d'axe au graphique natif
+# Technologie, usage, étape publiée, points, latitude, longitude. Les 5 derniers points de l'eau et les 7 derniers de la loi 13-09 n'ont pas d'avancement publié.
+BLOCKS = [("Charbon", "Centrale de Jorf Lasfar", 0, 20, 33.11, -8.63), ("Gaz", "Tahaddart 2 et 3", 2, 14, 35.50, -5.99), ("Gaz", "Tahaddart 1, reprise", 3, 4, 35.50, -5.99),
+          ("Renouvelable", "Hydrogène vert", 3, 20, None, None), ("Renouvelable", "Ligne HVDC", 3, 12, 24.9, -15.1), ("Renouvelable", "Dessalement et eau", 2, 3, None, None),
+          ("Renouvelable", "Dessalement et eau", 4, 5, None, None), ("Renouvelable", "Projets loi 13-09", 1, 1, 35.66, -5.52), ("Renouvelable", "Projets loi 13-09", 4, 7, None, None)]
+STORY_MAP = (470, 100, .93)  # coin et échelle de la carte dans le récit
+CLUSTERS = {"Charbon": (615, 300), "Gaz": (860, 300), "Renouvelable": (1190, 290)}
+TOWERS = {"Centrale de Jorf Lasfar": 540, "Tahaddart": 690, "Hydrogène vert": 840, "Ligne HVDC": 990, "Dessalement et eau": 1140, "Projets loi 13-09": 1290}
+LANES = (150, 222, 280, 356, 466)  # une ligne par étape
+
+
+def seeds(x, y, n, pitch):
+    """Disposition des graines de tournesol : un disque plein sans trous."""
+    return [(x + pitch * math.sqrt(i + .5) * math.cos(i * 2.39996), y + pitch * math.sqrt(i + .5) * math.sin(i * 2.39996)) for i in range(n)]
+
+
+def points():
+    """Cinq positions pour chaque point, une par chapitre. Écrites en texte : la mesure les recopie sans calcul."""
+    rings = [(985 + r * math.cos(2 * math.pi * k / n - math.pi / 2), 322 + r * math.sin(2 * math.pi * k / n - math.pi / 2)) for r, n in ((100, 20), (152, 30), (204, 36)) for k in range(n)]
+    disc = {t: iter(seeds(*CLUSTERS[t], sum(b[3] for b in BLOCKS if b[0] == t), 18.5)) for t in CLUSTERS}
+    tower, lane, spots, rows = {}, {}, {}, []
+    total = {}
+    for _, _, _, n, la, lo in BLOCKS:
+        total[(la, lo)] = total.get((la, lo), 0) + n
+    parked = 0
+    for tech, use, stage_, n, la, lo in BLOCKS:
+        for _ in range(n):
+            i = len(rows)
+            key = "Tahaddart" if tech == "Gaz" else use
+            k = tower[key] = tower.get(key, -1) + 1
+            j = lane[stage_] = lane.get(stage_, -1) + 1
+            if la:
+                x, y = at(la, lo)
+                x, y = STORY_MAP[0] + (x - 560) * STORY_MAP[2], STORY_MAP[1] + (y - 72) * STORY_MAP[2]
+                q = spots[(la, lo)] = spots.get((la, lo), -1) + 1
+                place = seeds(x, y, q + 1, 7.4)[-1] if total[(la, lo)] > 1 else (x + 26, y + 2)
+            else:
+                place = (1140 + 26 * (parked % 7), 300 + 26 * (parked // 7))
+                parked += 1
+            where = [rings[i], next(disc[tech]), (TOWERS[key] + 32 * (k % 3), 462 - 32 * (k // 3)), place, (760 + 25 * (j % 18), LANES[stage_] + 25 * (j // 18))]
+            rows.append((i + 1, tech, use, STAGES[stage_], 100, *(f"{x:.0f}px,{y:.0f}px" for x, y in where)))
+    return rows
+
+
+# Les causes : chaque effet est la variation d'un poste du compte de résultat, au signe de son effet sur le résultat d'exploitation.
+CAUSES = [("Énergie, nette des achats", "l'énergie", "Énergie nette", "des achats", 1), ("Frais de puissance", "la puissance", "Frais de", "puissance", 2), ("Autres revenus et reprises", "les autres produits", "Autres revenus", "et reprises", 3),
+          ("Amortissements et provisions", "les amortissements", "Amortissements", "et provisions", 4), ("Personnel", "le personnel", "Personnel", "", 5), ("Impôts et taxes d'exploitation", "les taxes", "Impôts", "et taxes", 6)]
+GOALS = [94, 95, 96, 97]
+
 TABLES = {
     "Comptes": ([("Année", "int64"), *((f"{k} kDH", "int64") for k in ACCOUNTS)], [(y, *(v[i] for v in ACCOUNTS.values())) for i, y in enumerate(YEARS)]),
     "Etapes": ([("Étape", "string"), ("N", "int64")], [(s, i) for i, s in enumerate(STEPS, 1)]),
@@ -66,6 +118,11 @@ TABLES = {
     "Periodes": ([("Période", "string"), ("Globale", "double"), ("Unités 1 à 4", "double"), ("Unités 5 et 6", "double"), ("Jours", "int64"), ("GWh", "int64"), ("Rang", "int64")], [(*p, i) for i, p in enumerate(PERIODS)]),
     "Arrets": ([("Période", "string"), ("Unité", "int64"), ("Nature", "string"), ("Durée", "int64")], STOPS),
     "Unites": ([("Numéro", "int64"), ("Groupe", "int64")], UNITS),
+    "Recit": ([("Chapitre", "string"), ("Numero", "int64")], [(c, i) for i, c in enumerate(CHAPTERS)]),
+    "Points": ([("Point", "int64"), ("Techno", "string"), ("Destination", "string"), ("Stade", "string"), ("MW", "int64"), *((f"P{k}", "string") for k in range(1, 6))], points()),
+    "Causes": ([("Cause", "string"), ("Sujet", "string"), ("Ligne 1", "string"), ("Ligne 2", "string"), ("Numéro cause", "int64")], CAUSES),
+    "Depart": ([("Depuis", "int64")], [(y,) for y in YEARS[:-1]]),
+    "Objectifs": ([("Objectif", "int64")], [(g,) for g in GOALS]),
     "Desk": ([("Id", "int64")], [(1,)]),
 }
 RELATIONSHIPS = [("Projets", "Metiers", "Métier"), ("Arrets", "Periodes", "Période")]

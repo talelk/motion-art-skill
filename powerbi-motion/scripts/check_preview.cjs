@@ -27,7 +27,8 @@ function measure() {
   const texts = [], problems = [], app = document.getElementById('app'), at = app.getBoundingClientRect(), k = at.width / app.offsetWidth;
   const shown = e => { for (; e && e.nodeType === 1; e = e.parentElement) { const s = getComputedStyle(e); if (s.display === 'none' || s.visibility === 'hidden' || +s.opacity < .15) return false; } return true; };
   for (const part of here.el.querySelectorAll('[data-part]')) {
-    for (const host of part.querySelectorAll('*')) if (host.shadowRoot) for (const t of host.shadowRoot.querySelectorAll('text')) {
+    const drawn = [...[...part.querySelectorAll('*')].flatMap(h => h.shadowRoot ? [...h.shadowRoot.querySelectorAll('text')] : []), ...part.querySelectorAll('svg text')]; // pictures, then the axes of native charts
+    for (const t of drawn) {
       const words = t.textContent.trim(); if (!words || !shown(t)) continue;
       const r = t.getBoundingClientRect(), b = part.getBoundingClientRect(), m = t.getScreenCTM(); if (!r.width || Math.abs(m.b) > .01) continue; // turned text has no useful box
       const size = parseFloat(getComputedStyle(t).fontSize) * m.a, slack = Math.max(0, (r.height - size * .72) / 2); // keep the height of the letters, not of the line

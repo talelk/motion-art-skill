@@ -45,6 +45,29 @@ Vary the hero within a report: a flow, a map, an object drawn to scale, a set of
 - Let the drawing say the sign too. In the Magasin Général report a loss prints extra red bars after the hundredth dinar, and a debt tilts a scale. Keep the default choice of a scenario on a value that changes something: a first option of zero shows an empty answer.
 - `kit.py` holds the shared parts: `headline`, `section`, `open_table`, `tabs_look`, `color`, `formats`. Put a part there only when several reports use it unchanged.
 
+## Story and analysis
+
+A page that only shows figures leaves the work to the reader. Build each page in this order: the question, the computed answer as the title, the causes, and one consequence the reader can change.
+
+- **Write the title in DAX.** It names the largest cause, its sign and its size, and follows the selection. Test the sentence for the default choice, a cleared choice, two equal choices and a reversed period.
+- **Explain a change with a bridge.** `story.bridge` draws one bar per cause, ranked, between two choices. Put the causes in a table with no relationship, with one measure for the effect and one for the rank. Test every pair of periods: the effects must add up to the published change.
+- **Keep one mark for one unit through a whole story.** In the TAQA concept 86 points of 100 MW go from a ring to technologies, uses, a map and stages. Store the places as text in a table, one column per chapter, and let a numbered slicer choose the chapter. `story.travel_css` moves each mark from the previous chapter, and can play all chapters as a film in one picture.
+- **Offer one lever.** A slicer of targets gives what reaching the target brings. Label it "computed" and print the assumption beside it.
+- **Stay within the documents.** An addition of published figures is an analysis. A reason that no document gives is a guess, so leave it out. Show what is missing as its own group: "not published", "no published place".
+
+### Motion inside Power BI
+
+Power BI loads a new picture at each choice. It cannot animate from the old picture to the new one, so the new picture must hold the previous state and start from it. Moves in the order the story is read. Stop within three seconds, except for a film the reader starts. Rest on the final state, which is also what a print or a reader without animation sees.
+
+### Performance and integration
+
+- The preview prints a budget for each page: visuals, pictures, pictures redrawn by a choice, and characters. Aim for 12 visuals or fewer and 28,000 characters or fewer in one picture.
+- Keep the backdrop and any endless motion in a picture that no choice changes. Write places as ready text in the table instead of computing them in DAX for each mark.
+- Avoid blur and shadow filters in a picture that a choice redraws.
+- Keep slicers, tables and charts native, so clicks, export, keyboard and screen readers work. Clicking a native column can dim the marks of a picture: read the choice with `VALUES`.
+- Set `NOTES` on the model: measure name to one sentence. The sentence appears in the Data pane, and pictures and colours go into folders.
+- Frame rates measured in a browser without a graphics card vary a lot between runs. Use them to compare two versions, never as a promise for Power BI.
+
 ## Maps
 
 1. Ask before drawing when a border is disputed. Western Sahara is one case: a Moroccan company shows one Morocco without an inner line, and its own published map is the model. State the choice in the handover.
@@ -70,6 +93,7 @@ The build or a checker stops on the first group. Keep the second group in mind.
 - Caught: a measure named like a column, an accented table name without quotes, a bare `&` in SVG, a coded accent in the data, a picture above 32,767 characters, text over text, cut cells.
 - A table hides a row when all its measures are blank. The preview prints a NOTE. Return a text such as "not published" to keep the row.
 - Slicer choices sort by alphabet. Number the steps: "1. Coal", "2. Gas".
+- A slicer can be cleared. Read a measure at the selected year with `CALCULATE`, or it adds all the years while the title still names one.
 - Never sort one column that mixes units.
 - Place an animated `<use>` with a translated group around it, never with `x` and `y`: a scale then starts from the wrong origin and the object flies across the page. Only a film or a frame taken during the entrance shows it.
 - Repeat a shape with `<use>` and `<defs>`. A hundred keys drawn in full pass the 32,767 character ceiling.

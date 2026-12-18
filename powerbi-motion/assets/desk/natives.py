@@ -111,7 +111,7 @@ class Draw:
             top = number(end); step = (top - low) / 4
         else:
             top = low + step * -(-(top - low) // step)
-        left, right, foot = (50, 18, h - 20) if low < 0 else (40, 6, h - 20)  # room for the minus sign
+        left, right, foot = (50, 18, h - 20) if low < 0 else (46 if top >= 10000 else 40, 6, h - 20)  # room for the minus sign and the fifth digit
         py, n = (lambda a: foot - (foot - 6) * (a - low) / (top - low)), len(rows)
         pitch = (w - left - right) / n
         px = lambda i: left + pitch * (i + .5)
@@ -122,7 +122,7 @@ class Draw:
             out += f"<line x1='{left}' x2='{w}' y1='{py(a):.1f}' y2='{py(a):.1f}' stroke='{grid}' stroke-opacity='{faint:.2f}'/><text x='{left - 8}' y='{py(a) + 4:.1f}' text-anchor='end'>{self.fmt(a, f.replace('.0', '')) if a or '%' in f else 0}</text>"
             a += step
         every = max(1, -(-n * 44 // (w - left)))
-        out += "".join(f"<text x='{px(i):.1f}' y='{h - 2}' text-anchor='middle'>{self.show(x, r[1][0])}</text>" for i, r in enumerate(rows) if i % every == 0)
+        out += "".join(f"<text x='{min(px(i), w - 3.2 * len(str(self.show(x, r[1][0])))):.1f}' y='{h - 2}' text-anchor='middle'>{self.show(x, r[1][0])}</text>" for i, r in enumerate(rows) if i % every == 0)
         if line:
             c, pts = self.color(v["objects"]["lineStyles"][-1]["properties"]["strokeColor"], flt), " ".join(f"{px(i):.1f},{py(r[1][1]):.1f}" for i, r in enumerate(rows))
             out += f"<polygon points='{px(0):.1f},{foot} {pts} {px(n - 1):.1f},{foot}' fill='{c}' fill-opacity='.18'/><polyline points='{pts}' fill='none' stroke='{c}' stroke-width='{number(prop(v, 'lineStyles', 'strokeWidth'))}' stroke-linejoin='round'/>"

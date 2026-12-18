@@ -9,7 +9,7 @@ Build the requested Power BI artifact. Keep a card-only request small. For an ex
 
 ## Choose the design workflow
 
-- For a dashboard about a named company or website, follow [company reports](references/company.md) from start to finish. It covers sources, layouts, maps, checks and the video that goes with every delivery.
+- For a dashboard about a named company or website, follow [company reports](references/company.md) from start to finish. It covers sources, layouts, story and analysis, maps, checks and the video that goes with every delivery.
 - For ChartCraft analysis or recreation, read [product patterns](references/chartcraft.md). Distinguish visual concepts, editable PBIP deliverables, native animated SVG and live applications. Verify current public claims before describing the product.
 - For branding, apply [the design system](references/design.md). Use [brand profiles](assets/design/brands.json) as starting points. Generate themes, DAX and grid coordinates with [the compiler](scripts/design.cjs). Generate an editable offline preview with [the lab builder](scripts/build_lab.cjs) and [its template](assets/design/lab.html). Write outputs to the user's project workspace, keeping the installed examples intact.
 - For inspiration and downloads, search [the curated catalog](assets/design/catalog.json) by category, then check the source and license. Distinguish models of data from 3D assets. Recommend specific resources based on the intended runtime, commercial rights and skill level.

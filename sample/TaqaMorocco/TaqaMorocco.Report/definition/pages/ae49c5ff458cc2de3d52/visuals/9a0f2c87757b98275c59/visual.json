@@ -4,10 +4,10 @@
   "position": {
     "x": 0,
     "y": 600,
-    "z": 5000,
+    "z": 6000,
     "width": 1440,
     "height": 290,
-    "tabOrder": 5000
+    "tabOrder": 6000
   },
   "visual": {
     "visualType": "image",
@@ -142,7 +142,7 @@
             "altText": {
               "expr": {
                 "Literal": {
-                  "Value": "'Chiffre d''affaires, EBITDA et marge d''exploitation depuis 2022, neuf mois 2026'"
+                  "Value": "'Titre du tableau, EBITDA depuis 2022 et neuf mois 2026'"
                 }
               }
             }

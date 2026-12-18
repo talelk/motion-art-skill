@@ -25,7 +25,10 @@ YEAR = [{("Comptes", "Année"): {y}} for y in data.YEARS]
 STEP = [{("Etapes", "Étape"): {s}} for s in data.STEPS]
 JOB = [{}] + [{("Metiers", "Métier"): {m[0]}} for m in data.BUSINESS]
 PERIOD = [{("Periodes", "Période"): {p[0]}} for p in data.PERIODS]
-STATES = {"Card plateau": STEP, "Card projets": JOB, "Card centrale": PERIOD, "Card resultats": YEAR, "Card chiffres": YEAR, "Card etape": [{("Projets", "Projet"): {p[1]}} for p in data.PROJECTS]}
+CHAPTER = [{}] + [{("Recit", "Chapitre"): {c}, ("Recit", "Numero"): {i}} for i, c in enumerate(data.CHAPTERS)] + [{("Recit", "Chapitre"): {data.CHAPTERS[0]}, ("Points", "Stade"): {s}} for s in data.STAGES]
+PAIRS = [{("Depart", "Depuis"): {a}, ("Comptes", "Année"): {b}} for a in data.YEARS[:-1] for b in data.YEARS]
+GOAL = [{**p, ("Objectifs", "Objectif"): {g}} for p in PERIOD for g in data.GOALS]
+STATES = {"Card recit": CHAPTER, "Card lecons": CHAPTER, "Card objectif": GOAL, "Card plateau": STEP, "Card projets": JOB, "Card centrale": PERIOD, "Card resultats": [{}] + PAIRS, "Card chiffres": [{}] + YEAR, "Card etape": [{("Projets", "Projet"): {p[1]}} for p in data.PROJECTS]}
 PAGES = pages(report.base, {"width": 1440, "height": 900, "margin": 16, "gap": 16}, {})
 TOKENS = system.TOKENS["Light"]
 
@@ -76,7 +79,7 @@ class Panels(unittest.TestCase):
                     root = draw(name, flt)
                     text = ET.tostring(root, encoding="unicode")
                     self.assertNotRegex(re.sub(r"base64,[^\"']+", "", text), r"NaN|nan\b|None|\binf\b")
-                    self.assertLessEqual(set(re.findall(r"var\(--([\w-]+)\)", text)), set(TOKENS))
+                    self.assertLessEqual(set(re.findall(r"var\(--([\w-]{2,})\)", text)), set(TOKENS))
                     for e in root.iter():  # une animation CSS de transform remplacerait l'attribut
                         self.assertFalse({"rise", "wide", "pop", "up", "ping", "turn", "puff"} & set((e.get("class") or "").split()) and e.get("transform"), e.attrib)
                         for side in ("width", "height", "stroke-width"):
@@ -101,14 +104,51 @@ class Panels(unittest.TestCase):
 
 
 class Story(unittest.TestCase):
-    def test_river(self):
-        """Une seule échelle : à gauche le chiffre d'affaires, à droite le même plus les reprises."""
-        for flt in YEAR:
-            flows = [e for e in draw("Card resultats", flt).iter(NS + "path") if e.get("class") == "draw"]
-            width = lambda test: sum(float(e.get("stroke-width")) for e in flows if test(e.get("d")))
-            into, other = width(lambda d: d.startswith("M262")), width(lambda d: d.startswith("M658"))
-            self.assertAlmostEqual(into, .019 * ENGINE.run("[CA]", flt), delta=.05)
-            self.assertAlmostEqual(width(lambda d: d.startswith("M680")), into + other, delta=.1)
+    def test_causes_give_the_published_change(self):
+        """Pour chaque paire d'années, les six effets se recalculent depuis les comptes et redonnent l'écart du résultat d'exploitation."""
+        x = {k: dict(zip(data.YEARS, v)) for k, v in data.ACCOUNTS.items()}
+        mine = [lambda y: x["Énergie"][y] - x["Achats"][y], lambda y: x["Puissance"][y], lambda y: x["Autres revenus"][y] + x["Autres produits"][y] + x["Reprises"][y], lambda y: -x["Dotations"][y], lambda y: -x["Personnel"][y], lambda y: -x["Taxes"][y]]
+        unit = 1000 if max(x["Exploitation"].values()) > 1e5 else 1
+        for flt in PAIRS:
+            (a,), (b,) = flt[("Depart", "Depuis")], flt[("Comptes", "Année")]
+            got = [ENGINE.run("[Effet]", {**flt, ("Causes", "Numéro cause"): {k}}) for k in range(1, 7)]
+            for g, f in zip(got, mine):
+                self.assertAlmostEqual(g, (f(b) - f(a)) / unit, delta=.01, msg=(a, b))
+            self.assertAlmostEqual(sum(got), (x["Exploitation"][b] - x["Exploitation"][a]) / unit, delta=.02, msg=(a, b))
+            self.assertEqual(sorted(ENGINE.run("[Rang de la cause]", {**flt, ("Causes", "Numéro cause"): {k}}) for k in range(1, 7)), [1, 2, 3, 4, 5, 6])
+
+    def test_cascade_lands(self):
+        """Le dernier pas de la cascade arrive à la hauteur du pilier d'arrivée."""
+        for flt in PAIRS:
+            if flt[("Depart", "Depuis")] == flt[("Comptes", "Année")]:
+                continue
+            bars = [e for e in draw("Card resultats", flt).iter(NS + "rect") if e.get("width") == "78"]
+            caps, steps = [float(e.get("y")) for e in bars if e.get("height") == "5"], [e for e in bars if e.get("rx") == "3"]
+            self.assertEqual((len(caps), len(steps)), (2, 6))
+            last = max(steps, key=lambda e: float(e.get("x")))
+            self.assertTrue(min(abs(float(last.get("y")) - caps[1]), abs(float(last.get("y")) + float(last.get("height")) - caps[1])) < 2.2, flt)
+
+    def test_points(self):
+        """86 points de 100 MW redonnent les capacités publiées, arrondies, et chaque chapitre les montre tous, sans chevauchement."""
+        rows = data.points()
+        self.assertEqual(len(rows), 86)
+        for tech, _, mw in data.TECHNOLOGIES:
+            self.assertAlmostEqual(100 * sum(r[1] == tech for r in rows), mw, delta=50, msg=tech)
+        for k in range(5, 10):
+            spots = [tuple(float(v) for v in r[k].replace("px", "").split(",")) for r in rows]
+            self.assertEqual(len(set(spots)), 86)
+            self.assertGreater(min((a - c) ** 2 + (b - d) ** 2 for (a, b), (c, d) in itertools.combinations(spots, 2)) ** .5, 8 if k == 8 else 18)
+            for x, y in spots:
+                self.assertTrue(470 < x < 1420 and 60 < y < 540, (k, x, y))
+        for flt in CHAPTER:
+            self.assertEqual(sum(e.tag == NS + "use" for e in draw("Card recit", flt).iter()), 86)
+
+    def test_goal(self):
+        """Un point de disponibilité : production divisée par disponibilité, et un centième des jours."""
+        for name, every, _, _, days, gwh, *_ in data.PERIODS:
+            flt = {("Periodes", "Période"): {name}, ("Objectifs", "Objectif"): {96}}
+            self.assertAlmostEqual(ENGINE.run("[GWh gagnés]", flt), gwh / every * (96 - every), delta=.01)
+            self.assertAlmostEqual(ENGINE.run("[Jours gagnés]", flt), days * (96 - every) / 100, delta=.001)
 
     def test_one_outline(self):
         """Le Maroc est un seul contour, sans ligne intérieure, et il contient Tanger comme Laâyoune et Dakhla."""
@@ -133,7 +173,9 @@ class Story(unittest.TestCase):
         self.assertIn("13 projets, du Nord au Sud,", shown("Card projets", {}))
         self.assertIn("900 Mm³ par an.", shown("Card projets", JOB[1]))
         self.assertIn("soit 29 jours d'arrêt.", shown("Card centrale", PERIOD[3]))
-        self.assertIn("9 restent au groupe.", shown("Card resultats", YEAR[-1]))
+        self.assertIn("perd 470 MDH.", shown("Card resultats", {}))
+        self.assertIn("Première cause : l'énergie, -322 MDH.", shown("Card resultats", {}))
+        self.assertIn("un seul est en chantier.", shown("Card recit", CHAPTER[-6]))
 
     def test_rotors_follow_the_programme(self):
         for flt, unit in zip(PERIOD, (None, (1, 5), (2,), (6,), (3,))):

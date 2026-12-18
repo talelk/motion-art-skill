@@ -18,7 +18,7 @@ SKILL = Path(__file__).resolve().parents[2]
 SCHEMA = "https://developer.microsoft.com/json-schemas/fabric/"
 M_TYPES = {"double": "number", "dateTime": "date", "string": "text", "int64": "Int64.Type"}
 DATA_ROLES = ("blue", "yellow", "sky", "red", "subtle", "ice")
-q = lambda n: f"'{n}'" if not n.isalnum() else n
+q = lambda n: n if n.isalnum() else "'" + n.replace("'", "''") + "'"  # TMDL doubles an apostrophe inside a name
 
 
 # Values and fields ------------------------------------------------------------
@@ -165,14 +165,20 @@ def tmdl_table(b, name, columns, rows, measures=""):
     return "\n".join(out)
 
 
-def measures_tmdl(items):
+def measures_tmdl(items, notes=None):
+    """notes: measure name -> sentence shown in the Data pane. A report that gives notes also gets its pictures and colours sorted into folders."""
     out = []
     for name, (dax, fmt) in items.items():
-        out.append(f"\tmeasure '{name}' = {dax}")
+        if notes and name in notes:
+            out.append(f"\t/// {notes[name]}")
+        out.append("\tmeasure '" + name.replace("'", "''") + f"' = {dax}")
         if fmt:
             out.append(f"\t\tformatString: {fmt}")
         if name.startswith("Card "):
             out.append("\t\tdataCategory: ImageUrl")
+        if notes:
+            kind = {"Card": "Pictures", "Color": "Colours", "Ui": "Colours", "Desk": "Pictures"}.get(name.split(" ")[0])
+            out += [f"\t\tdisplayFolder: {kind}"] if kind else []
         if name == "UI Theme":
             out.append("\t\tisHidden")
         out.append("")
@@ -260,7 +266,7 @@ def write_project(b, target, pages, look, theme_file, functions, culture="en-US"
         write(model + "definition/relationships.tmdl", "\n".join(
             f"relationship {x.lower()}_{y.lower()}\n\tfromColumn: {q(x)}.{q(k)}\n\ttoColumn: {q(y)}.{q(k)}\n" for x, y, k in b.RELATIONSHIPS))
     for table, (columns, rows) in used.items():
-        write(model + f"definition/tables/{table}.tmdl", tmdl_table(b, table, columns, rows, measures_tmdl({**b.MEASURES.get(table, {}), **(extra or {}).get(table, {})})))
+        write(model + f"definition/tables/{table}.tmdl", tmdl_table(b, table, columns, rows, measures_tmdl({**b.MEASURES.get(table, {}), **(extra or {}).get(table, {})}, getattr(b, "NOTES", None))))
     if getattr(b, "SOURCES", None) is not None:
         write("SOURCES.md", register(b))
     print(f"Wrote {target}")

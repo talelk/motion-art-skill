@@ -99,6 +99,12 @@ def render(b, project, out, title, locale="en-US", note=NOTE, font_folder=None, 
         return {"id": info["name"], "name": info["displayName"], "html": "".join(out), "slicers": [{**s, "key": list(s["key"])} for s in slicers], "states": states, "art": shared}
 
     pages = [page(i) for i in order]
+    print("Page | visuals | pictures | redrawn by a choice | heaviest page state, characters")
+    for info, p in zip(order, pages):
+        files = [json.loads(f.read_text())["visual"] for f in (root / info["name"]).glob("visuals/*/visual.json")]
+        seen = list(zip(*p["states"].values()))
+        size = max(sum(len(p["art"][k]) for k in set(s) if isinstance(p["art"][k], str)) for s in p["states"].values())
+        print(f"{info['displayName']} | {len(files)} | {sum(v['visualType'] == 'image' for v in files)} | {sum(len(set(c)) > 1 for c in seen)} of {len(seen)} | {size}" + (" | REVIEW: more than 14 visuals" if len(files) > 14 else ""))
     fonts = "".join(f"@font-face{{font-family:Selawik;font-weight:{w};src:url(data:font/ttf;base64,{base64.b64encode((Path(font_folder) / f'{f}.ttf').read_bytes()).decode()})}}" for f, w in (("selawk", 400), ("selawksb", 600), ("selawkb", 700))) if font_folder and (Path(font_folder) / "selawk.ttf").exists() else ""  # without the fonts the page uses the Segoe UI of the machine
     first = order[0]
     Path(out).write_text(f"""<!doctype html><html lang={locale[:2]}><meta charset=utf-8><meta name=viewport content="width=device-width"><title>{title}</title><style id=fonts>{fonts}</style><style>{''.join(c['css'] for _, c in PACKED.values())}

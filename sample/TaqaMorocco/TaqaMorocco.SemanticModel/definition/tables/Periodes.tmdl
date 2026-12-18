@@ -1,5 +1,7 @@
 table Periodes
 
+	measure 'Période choisie' = SELECTEDVALUE ( Periodes[Période], "2025" )
+
 	measure 'Disponibilité' = SUM ( Periodes[Globale] )
 		formatString: 0.0
 
@@ -15,9 +17,11 @@ table Periodes
 	measure 'Production annuelle' = IF ( SELECTEDVALUE ( Periodes[Période] ) = "S1 2026", BLANK (), [Production] )
 		formatString: #,0
 
+	/// Calcul : (1 - disponibilité) x jours de la période. Moyenne par unité.
 	measure 'Jours équivalents' = ( 1 - DIVIDE ( [Disponibilité], 100 ) ) * SUM ( Periodes[Jours] )
 		formatString: 0
 
+	/// Calcul : production divisée par 2 056 MW x 24 h x jours.
 	measure 'Taux utilisation' = DIVIDE ( 1000 * [Production], 2056 * 24 * SUM ( Periodes[Jours] ) )
 		formatString: 0.0%
 

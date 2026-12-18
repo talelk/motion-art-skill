@@ -142,7 +142,7 @@
             "altText": {
               "expr": {
                 "Literal": {
-                  "Value": "'Du chiffre d''affaires au résultat net, en millions de dirhams'"
+                  "Value": "'Cascade des causes entre deux années, du résultat d''exploitation de départ à celui d''arrivée'"
                 }
               }
             }

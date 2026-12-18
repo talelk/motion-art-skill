@@ -1,0 +1,155 @@
+table Points
+
+	/// Capacité arrondie à 100 MW, un point par tranche.
+	measure 'GW du bloc' = DIVIDE ( SUM ( Points[MW] ), 1000 )
+		formatString: 0.0
+
+	measure 'Barre du bloc' = [GW du bloc]
+		formatString: 0.0
+
+	column Point
+		dataType: int64
+		isHidden
+		summarizeBy: none
+		sourceColumn: Point
+
+	column Techno
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Techno
+
+	column Destination
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Destination
+
+	column Stade
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Stade
+
+	column MW
+		dataType: int64
+		isHidden
+		summarizeBy: none
+		sourceColumn: MW
+
+	column P1
+		dataType: string
+		summarizeBy: none
+		sourceColumn: P1
+
+	column P2
+		dataType: string
+		summarizeBy: none
+		sourceColumn: P2
+
+	column P3
+		dataType: string
+		summarizeBy: none
+		sourceColumn: P3
+
+	column P4
+		dataType: string
+		summarizeBy: none
+		sourceColumn: P4
+
+	column P5
+		dataType: string
+		summarizeBy: none
+		sourceColumn: P5
+
+	partition Points = m
+		mode: import
+		source =
+				let
+					Source = #table(type table [#"Point" = Int64.Type, #"Techno" = text, #"Destination" = text, #"Stade" = text, #"MW" = Int64.Type, #"P1" = text, #"P2" = text, #"P3" = text, #"P4" = text, #"P5" = text], {
+					{1, "Charbon", "Centrale de Jorf Lasfar", "1. Service", 100, "985px,222px", "628px,300px", "540px,462px", "699px,185px", "760px,150px"},
+					{2, "Charbon", "Centrale de Jorf Lasfar", "1. Service", 100, "1016px,227px", "598px,315px", "572px,462px", "687px,191px", "785px,150px"},
+					{3, "Charbon", "Centrale de Jorf Lasfar", "1. Service", 100, "1044px,241px", "618px,271px", "604px,462px", "695px,174px", "810px,150px"},
+					{4, "Charbon", "Centrale de Jorf Lasfar", "1. Service", 100, "1066px,263px", "636px,327px", "540px,430px", "702px,196px", "835px,150px"},
+					{5, "Charbon", "Centrale de Jorf Lasfar", "1. Service", 100, "1080px,291px", "576px,293px", "572px,430px", "678px,182px", "860px,150px"},
+					{6, "Charbon", "Centrale de Jorf Lasfar", "1. Service", 100, "1085px,322px", "652px,277px", "604px,430px", "708px,176px", "885px,150px"},
+					{7, "Charbon", "Centrale de Jorf Lasfar", "1. Service", 100, "1080px,353px", "603px,346px", "540px,398px", "689px,203px", "910px,150px"},
+					{8, "Charbon", "Centrale de Jorf Lasfar", "1. Service", 100, "1066px,381px", "592px,255px", "572px,398px", "684px,167px", "935px,150px"},
+					{9, "Charbon", "Centrale de Jorf Lasfar", "1. Service", 100, "1044px,403px", "666px,319px", "604px,398px", "714px,193px", "960px,150px"},
+					{10, "Charbon", "Centrale de Jorf Lasfar", "1. Service", 100, "1016px,417px", "562px,322px", "540px,366px", "672px,194px", "985px,150px"},
+					{11, "Charbon", "Centrale de Jorf Lasfar", "1. Service", 100, "985px,422px", "640px,246px", "572px,366px", "704px,163px", "1010px,150px"},
+					{12, "Charbon", "Centrale de Jorf Lasfar", "1. Service", 100, "954px,417px", "634px,360px", "604px,366px", "701px,209px", "1035px,150px"},
+					{13, "Charbon", "Centrale de Jorf Lasfar", "1. Service", 100, "926px,403px", "558px,267px", "540px,334px", "671px,172px", "1060px,150px"},
+					{14, "Charbon", "Centrale de Jorf Lasfar", "1. Service", 100, "904px,381px", "681px,285px", "572px,334px", "720px,179px", "1085px,150px"},
+					{15, "Charbon", "Centrale de Jorf Lasfar", "1. Service", 100, "890px,353px", "574px,358px", "604px,334px", "677px,208px", "1110px,150px"},
+					{16, "Charbon", "Centrale de Jorf Lasfar", "1. Service", 100, "885px,322px", "606px,228px", "540px,302px", "690px,156px", "1135px,150px"},
+					{17, "Charbon", "Centrale de Jorf Lasfar", "1. Service", 100, "890px,291px", "672px,348px", "572px,302px", "717px,205px", "1160px,150px"},
+					{18, "Charbon", "Centrale de Jorf Lasfar", "1. Service", 100, "904px,263px", "538px,303px", "604px,302px", "663px,186px", "1185px,150px"},
+					{19, "Charbon", "Centrale de Jorf Lasfar", "1. Service", 100, "926px,241px", "671px,244px", "540px,270px", "716px,163px", "760px,175px"},
+					{20, "Charbon", "Centrale de Jorf Lasfar", "1. Service", 100, "954px,227px", "611px,382px", "572px,270px", "692px,218px", "785px,175px"},
+					{21, "Gaz", "Tahaddart 2 et 3", "3. Offres", 100, "985px,170px", "873px,300px", "690px,462px", "767px,115px", "760px,280px"},
+					{22, "Gaz", "Tahaddart 2 et 3", "3. Offres", 100, "1017px,173px", "843px,315px", "722px,462px", "755px,121px", "785px,280px"},
+					{23, "Gaz", "Tahaddart 2 et 3", "3. Offres", 100, "1047px,183px", "863px,271px", "754px,462px", "763px,103px", "810px,280px"},
+					{24, "Gaz", "Tahaddart 2 et 3", "3. Offres", 100, "1074px,199px", "881px,327px", "690px,430px", "770px,126px", "835px,280px"},
+					{25, "Gaz", "Tahaddart 2 et 3", "3. Offres", 100, "1098px,220px", "821px,293px", "722px,430px", "746px,112px", "860px,280px"},
+					{26, "Gaz", "Tahaddart 2 et 3", "3. Offres", 100, "1117px,246px", "897px,277px", "754px,430px", "776px,105px", "885px,280px"},
+					{27, "Gaz", "Tahaddart 2 et 3", "3. Offres", 100, "1130px,275px", "848px,346px", "690px,398px", "757px,133px", "910px,280px"},
+					{28, "Gaz", "Tahaddart 2 et 3", "3. Offres", 100, "1136px,306px", "837px,255px", "722px,398px", "752px,97px", "935px,280px"},
+					{29, "Gaz", "Tahaddart 2 et 3", "3. Offres", 100, "1136px,338px", "911px,319px", "754px,398px", "782px,122px", "960px,280px"},
+					{30, "Gaz", "Tahaddart 2 et 3", "3. Offres", 100, "1130px,369px", "807px,322px", "690px,366px", "741px,123px", "985px,280px"},
+					{31, "Gaz", "Tahaddart 2 et 3", "3. Offres", 100, "1117px,398px", "885px,246px", "722px,366px", "772px,93px", "1010px,280px"},
+					{32, "Gaz", "Tahaddart 2 et 3", "3. Offres", 100, "1098px,424px", "879px,360px", "754px,366px", "769px,139px", "1035px,280px"},
+					{33, "Gaz", "Tahaddart 2 et 3", "3. Offres", 100, "1074px,445px", "803px,267px", "690px,334px", "739px,102px", "1060px,280px"},
+					{34, "Gaz", "Tahaddart 2 et 3", "3. Offres", 100, "1047px,461px", "926px,285px", "722px,334px", "788px,109px", "1085px,280px"},
+					{35, "Gaz", "Tahaddart 1, reprise", "4. Accord", 100, "1017px,471px", "819px,358px", "754px,334px", "745px,138px", "760px,356px"},
+					{36, "Gaz", "Tahaddart 1, reprise", "4. Accord", 100, "985px,474px", "851px,228px", "690px,302px", "758px,86px", "785px,356px"},
+					{37, "Gaz", "Tahaddart 1, reprise", "4. Accord", 100, "953px,471px", "917px,348px", "722px,302px", "785px,134px", "810px,356px"},
+					{38, "Gaz", "Tahaddart 1, reprise", "4. Accord", 100, "923px,461px", "783px,303px", "754px,302px", "731px,116px", "835px,356px"},
+					{39, "Renouvelable", "Hydrogène vert", "4. Accord", 100, "896px,445px", "1203px,290px", "840px,462px", "1140px,300px", "860px,356px"},
+					{40, "Renouvelable", "Hydrogène vert", "4. Accord", 100, "872px,424px", "1173px,305px", "872px,462px", "1166px,300px", "885px,356px"},
+					{41, "Renouvelable", "Hydrogène vert", "4. Accord", 100, "853px,398px", "1193px,261px", "904px,462px", "1192px,300px", "910px,356px"},
+					{42, "Renouvelable", "Hydrogène vert", "4. Accord", 100, "840px,369px", "1211px,317px", "840px,430px", "1218px,300px", "935px,356px"},
+					{43, "Renouvelable", "Hydrogène vert", "4. Accord", 100, "834px,338px", "1151px,283px", "872px,430px", "1244px,300px", "960px,356px"},
+					{44, "Renouvelable", "Hydrogène vert", "4. Accord", 100, "834px,306px", "1227px,267px", "904px,430px", "1270px,300px", "985px,356px"},
+					{45, "Renouvelable", "Hydrogène vert", "4. Accord", 100, "840px,275px", "1178px,336px", "840px,398px", "1296px,300px", "1010px,356px"},
+					{46, "Renouvelable", "Hydrogène vert", "4. Accord", 100, "853px,246px", "1167px,245px", "872px,398px", "1140px,326px", "1035px,356px"},
+					{47, "Renouvelable", "Hydrogène vert", "4. Accord", 100, "872px,220px", "1241px,309px", "904px,398px", "1166px,326px", "1060px,356px"},
+					{48, "Renouvelable", "Hydrogène vert", "4. Accord", 100, "896px,199px", "1137px,312px", "840px,366px", "1192px,326px", "1085px,356px"},
+					{49, "Renouvelable", "Hydrogène vert", "4. Accord", 100, "923px,183px", "1215px,236px", "872px,366px", "1218px,326px", "1110px,356px"},
+					{50, "Renouvelable", "Hydrogène vert", "4. Accord", 100, "953px,173px", "1209px,350px", "904px,366px", "1244px,326px", "1135px,356px"},
+					{51, "Renouvelable", "Hydrogène vert", "4. Accord", 100, "985px,118px", "1133px,257px", "840px,334px", "1270px,326px", "1160px,356px"},
+					{52, "Renouvelable", "Hydrogène vert", "4. Accord", 100, "1020px,121px", "1256px,275px", "872px,334px", "1296px,326px", "1185px,356px"},
+					{53, "Renouvelable", "Hydrogène vert", "4. Accord", 100, "1055px,130px", "1149px,348px", "904px,334px", "1140px,352px", "760px,381px"},
+					{54, "Renouvelable", "Hydrogène vert", "4. Accord", 100, "1087px,145px", "1181px,218px", "840px,302px", "1166px,352px", "785px,381px"},
+					{55, "Renouvelable", "Hydrogène vert", "4. Accord", 100, "1116px,166px", "1247px,338px", "872px,302px", "1192px,352px", "810px,381px"},
+					{56, "Renouvelable", "Hydrogène vert", "4. Accord", 100, "1141px,191px", "1113px,293px", "904px,302px", "1218px,352px", "835px,381px"},
+					{57, "Renouvelable", "Hydrogène vert", "4. Accord", 100, "1162px,220px", "1246px,234px", "840px,270px", "1244px,352px", "860px,381px"},
+					{58, "Renouvelable", "Hydrogène vert", "4. Accord", 100, "1177px,252px", "1186px,372px", "872px,270px", "1270px,352px", "885px,381px"},
+					{59, "Renouvelable", "Ligne HVDC", "4. Accord", 100, "1186px,287px", "1136px,226px", "990px,462px", "532px,427px", "910px,381px"},
+					{60, "Renouvelable", "Ligne HVDC", "4. Accord", 100, "1189px,322px", "1275px,301px", "1022px,462px", "520px,433px", "935px,381px"},
+					{61, "Renouvelable", "Ligne HVDC", "4. Accord", 100, "1186px,357px", "1118px,340px", "1054px,462px", "528px,416px", "960px,381px"},
+					{62, "Renouvelable", "Ligne HVDC", "4. Accord", 100, "1177px,392px", "1210px,203px", "990px,430px", "535px,438px", "985px,381px"},
+					{63, "Renouvelable", "Ligne HVDC", "4. Accord", 100, "1162px,424px", "1236px,369px", "1022px,430px", "511px,425px", "1010px,381px"},
+					{64, "Renouvelable", "Ligne HVDC", "4. Accord", 100, "1141px,453px", "1101px,262px", "1054px,430px", "541px,418px", "1035px,381px"},
+					{65, "Renouvelable", "Ligne HVDC", "4. Accord", 100, "1116px,478px", "1276px,250px", "990px,398px", "522px,445px", "1060px,381px"},
+					{66, "Renouvelable", "Ligne HVDC", "4. Accord", 100, "1087px,499px", "1153px,379px", "1022px,398px", "517px,409px", "1085px,381px"},
+					{67, "Renouvelable", "Ligne HVDC", "4. Accord", 100, "1055px,514px", "1157px,197px", "1054px,398px", "547px,435px", "1110px,381px"},
+					{68, "Renouvelable", "Ligne HVDC", "4. Accord", 100, "1020px,523px", "1279px,337px", "990px,366px", "506px,436px", "1135px,381px"},
+					{69, "Renouvelable", "Ligne HVDC", "4. Accord", 100, "985px,526px", "1091px,316px", "1022px,366px", "537px,406px", "1160px,381px"},
+					{70, "Renouvelable", "Ligne HVDC", "4. Accord", 100, "950px,523px", "1246px,203px", "1054px,366px", "534px,451px", "1185px,381px"},
+					{71, "Renouvelable", "Dessalement et eau", "3. Offres", 100, "915px,514px", "1208px,394px", "1140px,462px", "1296px,352px", "1110px,280px"},
+					{72, "Renouvelable", "Dessalement et eau", "3. Offres", 100, "883px,499px", "1105px,224px", "1172px,462px", "1140px,378px", "1135px,280px"},
+					{73, "Renouvelable", "Dessalement et eau", "3. Offres", 100, "854px,478px", "1298px,281px", "1204px,462px", "1166px,378px", "1160px,280px"},
+					{74, "Renouvelable", "Dessalement et eau", "5. Non publié", 100, "829px,453px", "1115px,371px", "1140px,430px", "1192px,378px", "760px,466px"},
+					{75, "Renouvelable", "Dessalement et eau", "5. Non publié", 100, "808px,424px", "1191px,178px", "1172px,430px", "1218px,378px", "785px,466px"},
+					{76, "Renouvelable", "Dessalement et eau", "5. Non publié", 100, "793px,392px", "1266px,374px", "1204px,430px", "1244px,378px", "810px,466px"},
+					{77, "Renouvelable", "Dessalement et eau", "5. Non publié", 100, "784px,357px", "1076px,279px", "1140px,398px", "1270px,378px", "835px,466px"},
+					{78, "Renouvelable", "Dessalement et eau", "5. Non publié", 100, "781px,322px", "1283px,220px", "1172px,398px", "1296px,378px", "860px,466px"},
+					{79, "Renouvelable", "Projets loi 13-09", "2. Chantier", 100, "784px,287px", "1169px,406px", "1290px,462px", "800px,112px", "760px,222px"},
+					{80, "Renouvelable", "Projets loi 13-09", "5. Non publié", 100, "793px,252px", "1127px,189px", "1322px,462px", "1140px,404px", "885px,466px"},
+					{81, "Renouvelable", "Projets loi 13-09", "5. Non publié", 100, "808px,220px", "1306px,322px", "1354px,462px", "1166px,404px", "910px,466px"},
+					{82, "Renouvelable", "Projets loi 13-09", "5. Non publié", 100, "829px,191px", "1081px,346px", "1290px,430px", "1192px,404px", "935px,466px"},
+					{83, "Renouvelable", "Projets loi 13-09", "5. Non publié", 100, "854px,166px", "1233px,174px", "1322px,430px", "1218px,404px", "960px,466px"},
+					{84, "Renouvelable", "Projets loi 13-09", "5. Non publié", 100, "883px,145px", "1237px,406px", "1354px,430px", "1244px,404px", "985px,466px"},
+					{85, "Renouvelable", "Projets loi 13-09", "5. Non publié", 100, "915px,130px", "1076px,236px", "1290px,398px", "1270px,404px", "1010px,466px"},
+					{86, "Renouvelable", "Projets loi 13-09", "5. Non publié", 100, "950px,121px", "1312px,252px", "1322px,398px", "1296px,404px", "1035px,466px"}
+					})
+				in
+					Source

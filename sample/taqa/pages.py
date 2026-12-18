@@ -3,83 +3,21 @@
 Le motif est le Q du logo : un anneau et sa barre. Il tourne dans le fond, devient la loupe de la carte et le rotor des turbines.
 À importer après que report.py a mis les couleurs de TAQA Morocco à la place de celles du générateur.
 """
-import json
-from pathlib import Path
-
 import system
 from frame import picture, slicer
-from kit import color, headline, open_table, section as titled
+from kit import color, open_table
 from native import Native
 from system import I, N, RADIUS, S, T, TOKENS, after, box, each, line, role, svg, tone, when, words
 
-from data import LENS, MAP, STEPS, YEARS, at
+from commun import EDGE, GAP, M, NAMES, Q, W, chrome, dec, foot, num, pct, ring, scene, section, signed, stage, stat, title, volt
+from causes import HERO as CASCADE
+from data import CHAPTERS, GOALS, LENS, MAP, STEPS, YEARS, at
+from recit import FACTS as LESSONS, STORY
 
-LOGO = json.loads((Path(__file__).parent / "logo.json").read_text())
-W, M, GAP, EDGE = 1440, 40, 40, 566
-NAMES = ["Transformation", "Projets", "Centrale", "Résultats"]
-Q = chr(34)
-dec = lambda e: f'FORMAT ( {e}, "0.0", "fr-FR" )'
-num = lambda e: f'FORMAT ( {e}, "#,0", "fr-FR" )'
-signed = lambda e: f'FORMAT ( {e}, "+0.0;-0.0;0.0", "fr-FR" )'
-pct = lambda e: f'FORMAT ( 100 * {e}, "0", "fr-FR" ) & " %"'
-
-# Le courant : des points espacés de 5 qui suivent un tracé. La vapeur monte et s'efface.
-system.MOTION = system.MOTION.replace("@media(", "@keyframes puff{from{transform:translate(0,0) scale(.5);opacity:.5}to{transform:translate(26px,-46px) scale(1.9);opacity:0}}.volt{animation:flow 14s linear infinite}.puff{transform-box:fill-box;transform-origin:50% 50%;animation:puff 5s linear infinite}@media(", 1).replace(".fly,.flow,.ping{", ".fly,.flow,.ping,.volt,.puff{")
-
-
-COLORS = {"Ui surface": color([], "surface"), "Ui ink": color([], "ink"), "Ui muted": color([], "muted"), "Color line": color([], "blue"),
+COLORS = {"Color stade": color([('SELECTEDVALUE ( Points[Stade] ) = "2. Chantier"', "volt"), ('SELECTEDVALUE ( Points[Stade] ) = "1. Service"', "coal")], "sky"), "Color effet": color([("[Effet] < 0", "warm-strong")], "volt-strong"),
+          "Ui surface": color([], "surface"), "Ui ink": color([], "ink"), "Ui muted": color([], "muted"), "Color line": color([], "blue"),
           "Color nature": color([('SELECTEDVALUE ( Arrets[Nature] ) = "Révision mineure"', "warm-strong")], "ink"), "Color métier": color([], "sky"),
           "Color production": color([("SELECTEDVALUE ( Periodes[Période] ) = \"2025\"", "teal")], "subtle")}
-
-
-# Éléments communs -------------------------------------------------------------
-def volt(path, seconds=14, width=2.6, hue="volt", delay=0.0):
-    return f"<path class='volt' d='{path}' pathLength='100' stroke-dasharray='.01 4.99' stroke-linecap='round' style='fill:none;stroke:{role(hue)};animation-duration:{seconds}s;animation-delay:-{delay}s' stroke-width='{width}'/>"
-
-
-def ring(r, width, dash, seconds, reverse=False, opacity=1.0):
-    return f"<g class='turn' style='animation-duration:{seconds}s{';animation-direction:reverse' if reverse else ''}'><circle r='{r}' pathLength='100' stroke-dasharray='{dash}' stroke-width='{width}' opacity='{opacity}'/></g>"
-
-
-def stage():
-    """Fond commun : le Q du logo en grand, qui tourne lentement, et la ligne électrique au pied. Aucun filtre ne le change, il ne redémarre donc jamais."""
-    foot = f"M0 {EDGE}H{W}"
-    return svg(W, 600, f"""<defs><linearGradient id='sky' x1='0' y1='0' x2='1' y2='.42'><stop offset='.1' style='stop-color:{role('deep')}'/><stop offset='.62' style='stop-color:{role('blue')}'/><stop offset='1' style='stop-color:{role('lagoon')}'/></linearGradient>
-<radialGradient id='halo'><stop offset='0' style='stop-color:{role('sky')};stop-opacity:.4'/><stop offset='1' style='stop-color:{role('sky')};stop-opacity:0'/></radialGradient>
-<linearGradient id='wire' gradientUnits='userSpaceOnUse' x1='0' y1='0' x2='{W}' y2='0'><stop offset='0' style='stop-color:{role('sky')}'/><stop offset='1' style='stop-color:{role('volt')}'/></linearGradient><clipPath id='in'><path d='M0 0H{W}V{EDGE}H0Z'/></clipPath></defs>
-<rect width='{W}' height='{EDGE}' fill='url(#sky)'/><g clip-path='url(#in)'><circle cx='985' cy='320' r='460' fill='url(#halo)'/>
-<g transform='translate(985 320)' style='fill:none;stroke:{role('coast')}' opacity='.2'>{ring(430, 26, '46 4 46 4', 160)}{ring(380, 1.5, '1 1', 220, True)}{ring(340, 12, '22 3 22 3 47 3', 120, True)}<path d='M256 256L470 470' stroke-width='26'/></g></g>
-<path d='{foot}' stroke='url(#wire)' stroke-width='6'/>{volt(foot, 22, 4, 'white')}""")
-
-
-def mark():
-    """Le logo, depuis les tracés vectoriels du site."""
-    x, y, w, h = LOGO["rect"]
-    return f"<g transform='translate({M} 20) scale(.98)' style='fill:{role('white')}'>" + "".join(f"<path d='{d}'/>" for d in LOGO["paths"]) + "".join(f"<polygon points='{p}'/>" for p in LOGO["polygons"]) + f"<rect x='{x}' y='{y}' width='{w}' height='{h}'/></g>"
-
-
-def chrome(note):
-    return mark() + words(116, 36, "TAQA Morocco", "lead", "white", True) + words(116, 54, "Maquette non officielle", "small", "on-blue") + words(W - M, 43, note, "small", "on-blue", anchor="end")
-
-
-def title(y, one, two, three):
-    """La réponse en deux lignes, puis une précision. Tout est calculé."""
-    return headline(M, y, [(one, "white"), (two, "volt")], three, 32, "on-blue")
-
-
-def scene(body, note, variables="", defs=""):
-    return svg(W, 600, f"<defs>{defs}</defs>{chrome(note)}{body}", variables)
-
-
-section = lambda x, y, w, text, note=None: titled(x, y, w, text, note, rule="teal")
-
-
-def foot(source):
-    return words(M, 284, source, "cap", "muted")
-
-
-def stat(x, y, value, unit, label):
-    return f"<text x='{x - 2}' y='{y}' class='hero' style='fill:{role('white')};font-size:50px'>{value}<tspan class='num' dx='7'>{unit}</tspan></text>" + words(x, y + 24, label, "body", "on-blue")
 
 
 # Transformation : le plateau ----------------------------------------------------
@@ -278,47 +216,16 @@ def curve(column, hue, wide):
 RATES = svg(W, 290, section(M, 22, 440, "Disponibilité par an", "en %, échelle de 89 à 98") + "".join(line(70, 236 - 18 * k, 418, 236 - 18 * k) for k in (1, 4, 7)) + "".join(words(M + 18, 240 - 18 * k, str(89 + k), "cap", "muted", anchor="end") for k in (1, 4, 7))
             + curve("Unités 1 à 4", "sky", 2) + curve("Unités 5 et 6", "subtle", 2) + curve("Globale", "blue", 3.5) + each(PER, words(N(_ax), 258, T("Periodes[Période]"), "cap", "muted", anchor="middle"))
             + each('FILTER ( ALL ( Periodes ), Periodes[Période] = "2025" )', "".join(words(430, N(_ay(c) + f" + {dy}"), T(f'{Q}{t} : {Q} & {dec(f"Periodes[{c}]")}'), "small", h, True) for c, t, h, dy in (("Unités 1 à 4", "1 à 4", "blue", 0), ("Globale", "globale", "ink", 6), ("Unités 5 et 6", "5 et 6", "muted", 8))))
-            + section(M + 520, 22, 380, "Les arrêts de la période") + section(M + 960, 22, 400, "Production annuelle", "GWh") + line(M + 490, 12, M + 490, 262) + line(M + 930, 12, M + 930, 262)
+            + section(M + 520, 22, 380, "Les arrêts de la période") + section(M + 960, 22, 400, "Viser plus haut", "disponibilité visée, %") + box(M + 955, 41, 410, 40, "tray", "tile") + line(M + 490, 12, M + 490, 262) + line(M + 930, 12, M + 930, 262)
             + foot("Sources : présentations des résultats 2023 à 2025 et du 30 juin 2026, rapport ESG 2024 (production 2022). Jours d'arrêt = (1 - disponibilité) × jours. Maximum = 2 056 MW × 24 h × jours. Unité 6 en 2025 : 25 jours, ou 21 selon le rapport annuel."))
 
-# Résultats : du chiffre d'affaires au résultat net ----------------------------------
-PX = 0.019  # pixels par million de dirhams
-IN = [("Frais énergie", "Frais d'énergie", "sky"), ("Frais de puissance", "Frais de puissance", "ice"), ("Autres ventes", "Autres revenus", "sky")]
-OUT = [("Résultat net", "Résultat net", "volt"), ("Part des minoritaires", "Intérêts minoritaires", "coast"), ("Impôts et taxes", "Impôts et taxes", "coast"), ("Frais financiers", "Résultats financier et non courant", "coast"), ("Amortissements", "Amortissements et provisions", "coast"), ("Salaires", "Charges de personnel", "coast"), ("Achats et charges", "Achats et charges externes", "coal")]
-LEFT, MID, RIGHT, TOP_IN, TOP_OUT, TOP_MID, GAP_IN, GAP_OUT = 262, 668, 1120, 272, 92, 226, 14, 29
+GOAL = svg(400, 168, f"""{when("[Écart à l'objectif] > 0", f'''<g class='up'><text x='-1' y='40' class='num' style='fill:{role("volt-strong")}'>{T(f'"+" & {num("[GWh gagnés]")}')}<tspan class='lead' dx='5' style='fill:{role("muted")}'>GWh</tspan></text>{words(0, 60, T('"de production en plus, " & IF ( [Période choisie] = "S1 2026", "sur le semestre", "sur l\'année" )'), "small", "muted")}</g>
+<g class='up' style='animation-delay:.12s'><text x='214' y='40' class='num' style='fill:{role("blue")}'>{T(dec("[Jours gagnés]"))}<tspan class='lead' dx='5' style='fill:{role("muted")}'>jours</tspan></text>{words(215, 60, "de marche en plus par unité", "small", "muted")}</g>''', f"<g class='up'>{words(0, 40, "Cet objectif est déjà atteint.", "title", "volt-strong")}</g>")}
+{box(0, 84, 400, 18, "line", "bar")}<g class='wide'>{box(0, 84, N("4 * [Disponibilité]"), 18, "sky", "bar")}</g><g class='wide' style='animation-delay:.5s'>{box(N("4 * [Disponibilité]"), 84, N("4 * MAX ( 0, [Écart à l'objectif] )"), 18, "volt", 0)}</g>
+{words(0, 122, T(f'{dec("[Disponibilité]")} & " % aujourd\'hui"'.replace("aujourd\'hui", "sur la période")), "small", "blue", True)}{words(400, 122, T('"objectif " & [Objectif choisi] & " %"'), "small", "volt-strong", True, "end")}
+{words(0, 146, "Calcul : production par point de disponibilité inchangée.", "small", "muted")}{words(0, 162, "Les unités 5 et 6 ont atteint 97,0 % en 2022.", "small", "muted")}""")
 
-
-def river():
-    v, left, right = "", "", ""
-    for k, group in (("i", IN), ("o", OUT)):
-        v += "".join(f"VAR __{k}{i} = {PX} * [{m}] " for i, (m, _, _) in enumerate(group))
-    total = lambda k, n: " + ".join(f"__{k}{j}" for j in range(n)) or "0"
-    lanes = lambda path, w, delay: "".join(f"<g transform='translate(0 {N(f'{o} * {w}')})' opacity='.8'>{volt(path, 14, 2.4, 'white', round(delay + k * 1.7, 1))}</g>" for k, o in enumerate((-.3, 0, .3)))
-
-    def ribbon(path, w, hue, wait, rich):
-        return f"<path class='draw' d='{path}' pathLength='100' stroke-dasharray='100' style='stroke:{role(hue)};animation-delay:{wait:.2f}s' stroke-width='{N(w)}' opacity='{'.95' if hue == 'volt' else '.7'}'/>" + (f"<g class='fade' style='animation-delay:{wait + 1:.1f}s'>{lanes(path, w, wait)}</g>" if rich else "")
-    for i, (m, label, hue) in enumerate(IN):
-        a, b = f"{TOP_IN + i * GAP_IN} + {total('i', i)} + __i{i} / 2", f"{TOP_MID} + {total('i', i)} + __i{i} / 2"
-        left += ribbon(f"M{LEFT} {N(a)}C{LEFT + 190} {N(a)} {MID - 190} {N(b)} {MID} {N(b)}", f"__i{i}", hue, .1 * i, i < 2)
-        right += words(M, N(a + " + 4.5"), label, "body", "on-blue") + words(LEFT - 12, N(a + " + 4.5"), T(num(f"[{m}]")), "body", "white", True, "end")
-    for i, (m, label, hue) in enumerate(OUT):
-        a, b = f"{TOP_MID} + {total('o', i)} + __o{i} / 2", f"{TOP_OUT + i * GAP_OUT} + {total('o', i)} + __o{i} / 2"
-        left += ribbon(f"M{MID + 12} {N(a)}C{MID + 210} {N(a)} {RIGHT - 210} {N(b)} {RIGHT} {N(b)}", f"__o{i}", hue, .7 + .08 * i, i in (0, 2, 4, 6))
-        right += f"<g class='up' style='animation-delay:{1.3 + .08 * i:.2f}s'>" + (f"<text x='{RIGHT + 14}' y='{N(b + ' + 10')}' class='hero' style='fill:{role('volt')};font-size:40px'>{T(num(f'[{m}]'))}</text>" + words(N(f"{RIGHT + 112} + IF ( [{m}] >= 1000, 26, 0 )"), N(b + " - 3"), "Résultat net", "body", "white", True) + words(N(f"{RIGHT + 112} + IF ( [{m}] >= 1000, 26, 0 )"), N(b + " + 12"), "part du groupe", "small", "on-blue") if i == 0
-                                                                                        else words(RIGHT + 14, N(b + " + 5"), T(num(f"[{m}]")) + f"<tspan dx='8' class='small' style='font-weight:400;fill:{role('on-blue')}'>{label}</tspan>", "lead", "white", True)) + "</g>"
-    # Les reprises ne sont pas du chiffre d'affaires : elles rejoignent le flux sous la barre.
-    low = f"{TOP_MID} + {PX} * [CA]"
-    left += f"<path class='draw' d='M{MID - 10} {N(low + ' + 40')}C{MID - 10} {N(low + ' + 14')} {MID - 6} {N(low + ' + __g / 2')} {MID + 12} {N(low + ' + __g / 2')}' pathLength='100' stroke-dasharray='100' style='stroke:{role('ice')};animation-delay:.6s' stroke-width='{N('__g')}'/>"
-    right += words(MID - 10, N(low + " + 56"), f"Reprises et autres produits <tspan style='font-weight:600;fill:{role('white')}'>{T(num('[Reprises et divers]'))}</tspan>", "small", "on-blue", anchor="middle")
-    return v + f"VAR __g = {PX} * [Reprises et divers] ", left, right
-
-
-_v, _flows, _labels = river()
-_all = " + ".join(f"__i{j}" for j in range(len(IN)))
-HERO = scene(f"""<g fill='none'>{_flows}</g><g class='rise' style='animation-delay:.45s'><rect x='{MID}' y='{TOP_MID - 4}' width='12' height='{N(_all + ' + 8')}' rx='6' style='fill:{role('white')}'/></g>
-<g class='up' style='animation-delay:.6s'><text x='{MID + 6}' y='{TOP_MID - 18}' text-anchor='middle' class='num' style='fill:{role('white')}'>{T(num('[CA]'))}</text>{words(MID + 6, TOP_MID - 52, "Chiffre d'affaires", "small", "on-blue", anchor="middle")}</g>{_labels}
-{title(124, '"Sur 100 dirhams vendus,"', f'{num("100 * DIVIDE ( [Résultat net], [CA] )")} & " restent au groupe."', f'"Exercice " & __a & ", en millions de dirhams (MDH)."')}{box(M, 218, 372, 36, "tray", "tile")}""", "Comptes consolidés publiés", "VAR __a = [An] " + _v)
-
+# Résultats : la cascade est dans causes.py, le détail ici ---------------------------
 ALL_YEARS = "ALL ( Comptes[Année] )"
 _cw = (W - 2 * M - 3 * GAP) / 4
 _cx = [round(M + i * (_cw + GAP)) for i in range(4)]
@@ -341,14 +248,13 @@ def columns(i, measure, label, top):
 
 
 NINE = [("Chiffre d'affaires", "7 999", "+0,5 %"), ("EBITDA", "2 473", "+2,4 %"), ("Résultat net, part du groupe", "723", "+6,1 %"), ("Endettement net", "5 389", "-7,9 %"), ("Investissements", "643", "225 en 2025")]
-FACTS = svg(W, 290, f"""{fact(0, "Chiffre d'affaires", T(num("[CA]")), "MDH", change("[CA]", "[CA avant]"))}{columns(0, "[CA]", num("[CA]"), "__ca")}
-{fact(1, "EBITDA", T(num("[EBITDA]")), "MDH", change("[EBITDA]", "[EBITDA avant]"))}{columns(1, "[EBITDA]", num("[EBITDA]"), "__eb")}
-{fact(2, "Marge d'exploitation", T(dec("100 * [Marge exploitation]")), "%", f'IF ( ISBLANK ( [Marge avant] ), "Première année de la série", {signed("100 * ( [Marge exploitation] - [Marge avant] )")} & " point sur un an" )')}{columns(2, "[Marge exploitation]", dec("100 * [Marge exploitation]"), "__mg")}
+FACTS = svg(W, 290, f"""{section(M, 22, 2 * _cw + GAP, "Toutes les causes", "effet sur le résultat, MDH")}
+{fact(2, "EBITDA", T(num("[EBITDA choisi]")), "MDH", change("[EBITDA choisi]", "[EBITDA avant]"))}{columns(2, "[EBITDA]", num("[EBITDA]"), "__eb")}
 {section(_cx[3], 22, _cw, "Neuf mois 2026", "MDH, sur un an")}{"".join(words(_cx[3], 66 + 38 * k, a, "body", "muted") + words(_cx[3] + 218, 66 + 38 * k, b, "lead", "ink", True, "end") + words(_cx[3] + _cw, 66 + 38 * k, c, "body", "volt-strong", True, "end") + line(_cx[3], 80 + 38 * k, _cx[3] + _cw, 80 + 38 * k) for k, (a, b, c) in enumerate(NINE))}
-{"".join(line(x - GAP / 2, 12, x - GAP / 2, 258) for x in _cx[1:])}{foot("Sources : comptes consolidés 2023, 2024 et 2025 ; EBITDA des présentations annuelles ; communiqué du 12 novembre 2026 (unités 5 et 6 arrêtées au 30 juin 2026). Maquette non officielle.")}""",
-            f"VAR __a = [An] VAR __ca = MAXX ( {ALL_YEARS}, [CA] ) VAR __eb = MAXX ( {ALL_YEARS}, [EBITDA] ) VAR __mg = MAXX ( {ALL_YEARS}, [Marge exploitation] ) ")
+{"".join(line(x - GAP / 2, 12, x - GAP / 2, 258) for x in _cx[2:])}{foot("Sources : comptes consolidés 2023, 2024 et 2025 ; EBITDA des présentations annuelles ; communiqué du 12 novembre 2026 (unités 5 et 6 arrêtées au 30 juin 2026). Effets calculés. Maquette non officielle.")}""",
+            f"VAR __a = [An] VAR __eb = MAXX ( {ALL_YEARS}, [EBITDA] ) ")
 
-CARDS = {"Card scene": stage(), "Card plateau": ISLAND, "Card capacite": CAPACITY, "Card carte": GROUND, "Card projets": PLACES, "Card projets titres": WORKS, "Card etape": PIPS, "Card centrale": HALL, "Card centrale titres": RATES, "Card resultats": HERO, "Card chiffres": FACTS}
+CARDS = {"Card scene": stage(), "Card recit": STORY, "Card lecons": LESSONS, "Card plateau": ISLAND, "Card capacite": CAPACITY, "Card carte": GROUND, "Card projets": PLACES, "Card projets titres": WORKS, "Card etape": PIPS, "Card centrale": HALL, "Card centrale titres": RATES, "Card objectif": GOAL, "Card resultats": CASCADE, "Card chiffres": FACTS}
 
 
 # Pages ----------------------------------------------------------------------
@@ -361,7 +267,7 @@ def start(b, name, grid, card, alt, under=None):
         picture(b, p, under, (0, 0, W, 600), "Carte du Maroc et loupe sur le Nord", 0)
     picture(b, p, card, (0, 0, W, 600), alt, 0)
     n = Native(b, p)
-    n.tabs((440, 20, 520, 36), len(NAMES))
+    n.tabs((400, 20, 640, 36), len(NAMES))
     o, lit = p.visuals[-1]["visual"]["objects"], b.lit
     o["shape"][0]["properties"]["rectangleRoundedCurve"] = lit("14L")
     for part in o["fill"] + o["text"]:
@@ -373,7 +279,15 @@ def start(b, name, grid, card, alt, under=None):
 def pages(b, grid, guids):
     col, m, r, out = lambda t, c: b.projection("Column", t, c), b.measure, RADIUS["control"], []
     left = {"left": True}
-    p, n = start(b, NAMES[0], grid, "Card plateau", "Le portefeuille de TAQA Morocco, du charbon d'aujourd'hui à la cible 2030")
+    p, n = start(b, NAMES[0], grid, "Card recit", "Quatre-vingt-six points de 100 mégawatts racontent la transformation, du charbon d'aujourd'hui aux chantiers de demain")
+    slicer(b, p, "chapitre", (M + 5, 267, 398, 106), "Recit", "Chapitre", CHAPTERS[0], count=2, rows=3, size=10, radius=r)
+    picture(b, p, "Card lecons", (0, 600, W, 290), "Trois constats calculés, titres du tableau et du graphique", 0)
+    n.table("blocs", (M - 8, 636, 496, 236), [(col("Points", "Destination"), "Bloc", 180, left), (m("GW du bloc"), "GW", 44), (m("Barre du bloc"), " ", 130, {"bar": "teal", **left}), (col("Points", "Stade"), "Étape publiée", 110, left)], (m("GW du bloc"), "Descending"), "Capacité et étape publiée de chaque bloc")
+    open_table(b, p, 1)
+    n.chart("stades", (M + 530, 644, 380, 220), "columnChart", col("Points", "Stade"), m("GW du bloc"), "Color stade", "Capacité par étape publiée. Une colonne choisie isole ses points dans la scène", axis="Categorical")
+    out.append(p)
+
+    p, n = start(b, NAMES[1], grid, "Card plateau", "Le portefeuille de TAQA Morocco, du charbon d'aujourd'hui à la cible 2030")
     slicer(b, p, "etape", (M + 5, 267, 362, 68), "Etapes", "Étape", STEPS[3], count=2, rows=2, size=10, radius=r)
     picture(b, p, "Card capacite", (0, 600, W, 290), "Capacité électrique actuelle et cible 2030", 0)
     n.table("usages", (M + 472, 644, 416, 190), [(col("Renouvelables", "Usage"), "Usage", 190, left), (m("GW prévus"), "GW", 50), (m("Barre GW"), " ", 110, {"bar": "teal", **left}), (m("Part du renouvelable"), "Part", 50)], (m("GW prévus"), "Descending"), "Capacités renouvelables prévues par usage")
@@ -381,7 +295,7 @@ def pages(b, grid, guids):
     n.chart("blocs", (M + 940, 644, 420, 220), "columnChart", col("Metiers", "Métier"), m("Investissement"), "Color métier", "Investissements associés au partenariat, par métier", axis="Categorical")
     out.append(p)
 
-    p, n = start(b, NAMES[1], grid, "Card projets", "Projets de TAQA Morocco sur la carte du Maroc", "Card carte")
+    p, n = start(b, NAMES[2], grid, "Card projets", "Projets de TAQA Morocco sur la carte du Maroc", "Card carte")
     job = slicer(b, p, "metier", (M + 5, 267, 398, 68), "Metiers", "Métier", count=3, rows=2, size=10, radius=r)
     picture(b, p, "Card projets titres", (0, 600, W, 290), "Titres du tableau et du graphique", 0)
     n.table("projets", (M - 8, 644, 924, 220), [(col("Projets", "Projet"), "Projet", 230, left), (col("Metiers", "Métier"), "Métier", 120, left), (m("Capacité projet"), "Taille", 70), (col("Metiers", "Unité"), "Unité", 100, left), (m("Card etape"), "Étapes", 130, left), (col("Projets", "Avancement"), "Avancement", 240, left)],
@@ -390,16 +304,20 @@ def pages(b, grid, guids):
     p.interactions.append((job, n.chart("investissements", (M + 960, 644, 400, 220), "columnChart", col("Metiers", "Métier"), m("Investissement"), "Color métier", "Investissements associés par métier", axis="Categorical")))  # garde tous les métiers à comparer
     out.append(p)
 
-    p, n = start(b, NAMES[2], grid, "Card centrale", "Les six unités de Jorf Lasfar et leur disponibilité")
+    p, n = start(b, NAMES[3], grid, "Card centrale", "Les six unités de Jorf Lasfar et leur disponibilité")
     when_ = slicer(b, p, "periode", (M + 5, 267, 398, 34), "Periodes", "Période", "2025", count=5, size=10, radius=r)
     picture(b, p, "Card centrale titres", (0, 600, W, 290), "Disponibilité par an, titres du tableau et du graphique", 0)
     n.table("arrets", (M + 512, 644, 396, 220), [(col("Arrets", "Unité"), "Unité", 60, left), (col("Arrets", "Nature"), "Nature", 180, {"color": "Color nature", **left}), (m("Jours arrêt"), "Jours", 110)], (col("Arrets", "Unité"), "Ascending"), "Révisions et inspections de la période")
     open_table(b, p)
-    p.interactions.append((when_, n.chart("production", (M + 960, 644, 400, 220), "columnChart", col("Periodes", "Période"), m("Production annuelle"), "Color production", "Production annuelle en GWh", axis="Categorical")))
+    slicer(b, p, "objectif", (M + 960, 646, 400, 30), "Objectifs", "Objectif", GOALS[1], count=4, size=10, radius=r)
+    picture(b, p, "Card objectif", (M + 960, 688, 400, 168), "Production et jours gagnés si la disponibilité atteint l'objectif", 0)
     out.append(p)
 
-    p, n = start(b, NAMES[3], grid, "Card resultats", "Du chiffre d'affaires au résultat net, en millions de dirhams")
-    slicer(b, p, "annee", (M + 5, 222, 362, 28), "Comptes", "Année", 2025, count=4, size=10, radius=r)
-    picture(b, p, "Card chiffres", (0, 600, W, 290), "Chiffre d'affaires, EBITDA et marge d'exploitation depuis 2022, neuf mois 2026", 0)
+    p, n = start(b, NAMES[4], grid, "Card resultats", "Cascade des causes entre deux années, du résultat d'exploitation de départ à celui d'arrivée")
+    slicer(b, p, "depuis", (M + 54, 227, 336, 32), "Depart", "Depuis", YEARS[0], count=3, size=10, radius=r)
+    slicer(b, p, "annee", (M + 54, 267, 336, 32), "Comptes", "Année", YEARS[-1], count=4, size=10, radius=r)
+    picture(b, p, "Card chiffres", (0, 600, W, 290), "Titre du tableau, EBITDA depuis 2022 et neuf mois 2026", 0)
+    n.table("causes", (M - 8, 644, 676, 200), [(col("Causes", "Cause"), "Poste", 220, left), (m("Niveau de départ"), "Départ", 76), (m("Niveau d'arrivée"), "Arrivée", 76), (m("Effet arrondi"), "Effet", 70, {"color": "Color effet"}), (m("Ampleur"), " ", 130, {"bar": "sky", **left})], (m("Effet arrondi"), "Ascending"), "Effet de chaque poste sur le résultat d'exploitation, du plus défavorable au plus favorable")
+    open_table(b, p)
     out.append(p)
     return out

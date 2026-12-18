@@ -1,0 +1,73 @@
+table Causes
+
+	/// Contribution du poste au résultat d'exploitation : positive pour un revenu, négative pour une charge.
+	measure 'Niveau' = SWITCH ( SELECTEDVALUE ( Causes[Numéro cause] ), 1, [Frais énergie] - [Achats et charges], 2, [Frais de puissance], 3, [Autres ventes] + [Reprises et divers], 4, 0 - [Amortissements], 5, 0 - [Salaires], 6, 0 - [Taxes d'exploitation] )
+		formatString: #,0
+
+	measure 'Niveau de départ' = VAR __a = [Année de départ] RETURN CALCULATE ( [Niveau], Comptes[Année] = __a )
+		formatString: #,0
+
+	measure 'Niveau d''arrivée' = VAR __b = [An] RETURN CALCULATE ( [Niveau], Comptes[Année] = __b )
+		formatString: #,0
+
+	measure 'Résultat d''arrivée' = VAR __b = [An] RETURN CALCULATE ( [Résultat exploitation], Comptes[Année] = __b )
+		formatString: #,0
+
+	measure 'Marge d''arrivée' = VAR __b = [An] RETURN CALCULATE ( [Marge exploitation], Comptes[Année] = __b )
+		formatString: 0.0%
+
+	measure 'EBITDA choisi' = VAR __b = [An] RETURN CALCULATE ( [EBITDA], Comptes[Année] = __b )
+		formatString: #,0
+
+	/// Variation du poste entre l'année de départ et l'année choisie, au signe de son effet sur le résultat d'exploitation. La somme des six postes redonne la variation publiée, à l'arrondi près.
+	measure 'Effet' = [Niveau d'arrivée] - [Niveau de départ]
+		formatString: +#,0;-#,0;0
+
+	measure 'Effet arrondi' = ROUND ( [Effet], 0 )
+		formatString: +#,0;-#,0;0
+
+	measure 'Ampleur' = ABS ( [Effet] )
+		formatString: #,0
+
+	measure 'Rang de la cause' = VAR __e = [Effet] VAR __k = SELECTEDVALUE ( Causes[Numéro cause] ) RETURN 1 + COUNTROWS ( FILTER ( ALL ( Causes ), [Effet] < __e || [Effet] = __e && Causes[Numéro cause] < __k ) )
+		formatString: 0
+
+	column Cause
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Cause
+
+	column Sujet
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Sujet
+
+	column 'Ligne 1'
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Ligne 1
+
+	column 'Ligne 2'
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Ligne 2
+
+	column 'Numéro cause'
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: Numéro cause
+
+	partition Causes = m
+		mode: import
+		source =
+				let
+					Source = #table(type table [#"Cause" = text, #"Sujet" = text, #"Ligne 1" = text, #"Ligne 2" = text, #"Numéro cause" = Int64.Type], {
+					{"Énergie, nette des achats", "l'énergie", "Énergie nette", "des achats", 1},
+					{"Frais de puissance", "la puissance", "Frais de", "puissance", 2},
+					{"Autres revenus et reprises", "les autres produits", "Autres revenus", "et reprises", 3},
+					{"Amortissements et provisions", "les amortissements", "Amortissements", "et provisions", 4},
+					{"Personnel", "le personnel", "Personnel", "", 5},
+					{"Impôts et taxes d'exploitation", "les taxes", "Impôts", "et taxes", 6}
+					})
+				in
+					Source

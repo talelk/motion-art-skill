@@ -27,7 +27,7 @@ table Comptes
 	measure 'Amortissements' = DIVIDE ( SUM ( Comptes[Dotations kDH] ), 1000 )
 		formatString: #,0
 
-	measure 'Impôts et taxes' = DIVIDE ( SUM ( Comptes[Impots kDH] ) + SUM ( Comptes[Taxes kDH] ), 1000 )
+	measure 'Taxes d''exploitation' = DIVIDE ( SUM ( Comptes[Taxes kDH] ), 1000 )
 		formatString: #,0
 
 	measure 'Frais financiers' = DIVIDE ( 0 - SUM ( Comptes[Financier kDH] ) - SUM ( Comptes[Non courant kDH] ), 1000 )

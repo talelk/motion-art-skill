@@ -14,4 +14,9 @@ ref table Projets
 ref table Periodes
 ref table Arrets
 ref table Unites
+ref table Recit
+ref table Points
+ref table Causes
+ref table Depart
+ref table Objectifs
 ref table Desk

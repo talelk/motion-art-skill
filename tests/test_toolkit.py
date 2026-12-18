@@ -16,6 +16,7 @@ import extract_logo  # noqa: E402
 import generator  # noqa: E402
 import make_map  # noqa: E402
 import natives  # noqa: E402
+import story  # noqa: E402
 import system  # noqa: E402
 
 NODE = ROOT / "visuals/node_modules/playwright-core"
@@ -32,6 +33,20 @@ class Generator(unittest.TestCase):
         self.assertEqual(generator.literal("Métier"), '"Métier"')
         self.assertEqual(generator.literal('un "mot"\nsuite #(x)'), '"un ""mot""#(lf)suite #(#)(x)"')
         self.assertEqual([generator.literal(v) for v in (None, 1, 2.5)], ["null", "1", "2.5"])
+
+    def test_names_and_notes(self):
+        """TMDL doubles an apostrophe inside a name. A report that gives notes gets them as descriptions, and its pictures in a folder."""
+        items = {"Chiffre d'affaires": ("1", "0"), "Card x": ('"x"', None)}
+        plain, noted = generator.measures_tmdl(items), generator.measures_tmdl(items, {"Chiffre d'affaires": "Ventes."})
+        self.assertIn("\tmeasure 'Chiffre d''affaires' = 1", plain)
+        self.assertNotIn("displayFolder", plain)
+        self.assertIn("\t/// Ventes.\n\tmeasure 'Chiffre d''affaires' = 1", noted)
+        self.assertEqual(noted.count("displayFolder: Pictures"), 1)
+
+    def test_story_rests_on_the_last_chapter(self):
+        css = story.travel_css(6, ("1", "1.3", ".6"))
+        self.assertIn(".film{transform:translate(var(--c)) scale(.6);animation:film 18s", css)
+        self.assertIn("66.6667%,100%".replace("66.6667", "71.6667"), css)
 
     def stops(self, words, **change):
         with self.assertRaises(SystemExit) as e:
