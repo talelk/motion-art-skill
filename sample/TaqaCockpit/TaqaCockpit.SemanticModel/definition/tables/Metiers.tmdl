@@ -25,17 +25,22 @@ table Metiers
 		summarizeBy: none
 		sourceColumn: Rang métier
 
+	column Teinte
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Teinte
+
 	partition Metiers = m
 		mode: import
 		source =
 				let
-					Source = #table(type table [#"Métier" = text, #"Md DH" = number, #"Unité" = text, #"Rang métier" = Int64.Type], {
-					{"Dessalement", 24.8, "Mm³ par an", 0},
-					{"Gaz", 15.5, "MW", 1},
-					{"Hydrogène", null, "MW", 2},
-					{"Renouvelable", 23.7, "MW", 3},
-					{"Réseau", 43.5, "MW", 4},
-					{"Transfert d'eau", 35.6, "Mm³ par an", 5}
+					Source = #table(type table [#"Métier" = text, #"Md DH" = number, #"Unité" = text, #"Rang métier" = Int64.Type, #"Teinte" = text], {
+					{"Dessalement", 24.8, "Mm³ par an", 0, "water"},
+					{"Gaz", 15.5, "MW", 1, "gas"},
+					{"Hydrogène", null, "MW", 2, "green"},
+					{"Renouvelable", 23.7, "MW", 3, "green"},
+					{"Réseau", 43.5, "MW", 4, "water"},
+					{"Transfert d'eau", 35.6, "Mm³ par an", 5, "water"}
 					})
 				in
 					Source

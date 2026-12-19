@@ -1,0 +1,42 @@
+table Etages
+
+	column N
+		dataType: int64
+		isHidden
+		summarizeBy: none
+		sourceColumn: N
+
+	column 'Ordre stade'
+		dataType: int64
+		isHidden
+		summarizeBy: none
+		sourceColumn: Ordre stade
+
+	column Stade
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Stade
+
+	column Étages
+		dataType: double
+		isHidden
+		summarizeBy: none
+		sourceColumn: Étages
+
+	partition Etages = m
+		mode: import
+		source =
+				let
+					Source = #table(type table [#"N" = Int64.Type, #"Ordre stade" = Int64.Type, #"Stade" = text, #"Étages" = number], {
+					{1, 1, "En service", 20.0},
+					{2, 3, "Offres reçues", 14.0},
+					{2, 5, "Accord en cours", 4.0},
+					{3, 2, "En chantier", 1.0},
+					{3, 3, "Offres reçues", 3.0},
+					{3, 5, "Accord en cours", 32.0},
+					{3, 6, "Stade non publié", 12.0},
+					{4, 3, "Offres reçues", 12.5},
+					{4, 4, "Études finies", 4.5}
+					})
+				in
+					Source

@@ -1,0 +1,76 @@
+table Reperes
+
+	column Vue
+		dataType: int64
+		isHidden
+		summarizeBy: none
+		sourceColumn: Vue
+
+	column Titre
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Titre
+
+	column Texte
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Texte
+
+	column X
+		dataType: int64
+		isHidden
+		summarizeBy: none
+		sourceColumn: X
+
+	column Y
+		dataType: int64
+		isHidden
+		summarizeBy: none
+		sourceColumn: Y
+
+	column Large
+		dataType: int64
+		isHidden
+		summarizeBy: none
+		sourceColumn: Large
+
+	column Fil
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Fil
+
+	column 'Point x'
+		dataType: int64
+		isHidden
+		summarizeBy: none
+		sourceColumn: Point x
+
+	column 'Point y'
+		dataType: int64
+		isHidden
+		summarizeBy: none
+		sourceColumn: Point y
+
+	partition Reperes = m
+		mode: import
+		source =
+				let
+					Source = #table(type table [#"Vue" = Int64.Type, #"Titre" = text, #"Texte" = text, #"X" = Int64.Type, #"Y" = Int64.Type, #"Large" = Int64.Type, #"Fil" = text, #"Point x" = Int64.Type, #"Point y" = Int64.Type], {
+					{0, "Charbon, 2 000 MW", "en service à Jorf Lasfar", 526, 62, 168, "M526 82L486 113", 486, 113},
+					{0, "Gaz, 1 800 MW", "à construire ou à reprendre", 572, 142, 185, "M710 182L710 246", 710, 246},
+					{0, "Renouvelable, 4 840 MW", "dont 96 MW en chantier", 4, 78, 169, "M159 118L181 137", 181, 137},
+					{0, "Eau, 1 700 Mm³ par an", "dessalement et transfert", 592, 470, 168, "M606 470L501 378", 501, 378},
+					{0, "Ligne HVDC, 3 000 MW", "1 400 km, transport", 90, 486, 156, "M232 486L259 409", 259, 409},
+					{1, "Centrale de Jorf Lasfar", "2 000 MW, six unités en service", 526, 62, 209, "M526 82L486 98", 486, 98},
+					{2, "Tahaddart 2 et 3", "1 400 MW, offres reçues", 572, 142, 162, "M710 182L710 230", 710, 230},
+					{2, "Tahaddart 1, reprise", "400 MW, acquisition à finaliser", 559, 440, 209, "M573 440L478 323", 478, 323},
+					{3, "Hydrogène vert", "2 000 MW, foncier réservé", 206, 70, 174, "M206 90L181 121", 181, 121},
+					{3, "Éolien, ligne HVDC", "1 200 MW, accord", 4, 100, 143, "M133 140L136 204", 136, 204},
+					{3, "Projets loi 13-09", "840 MW, dont 96 en chantier", 4, 486, 185, "M54 486L54 331", 54, 331},
+					{3, "Pour l'eau", "800 MW, dont 300 en offres", 206, 498, 179, "M220 498L99 305", 99, 305},
+					{4, "Dessalement", "900 Mm³ par an, cinq stations", 571, 452, 197, "M585 452L501 363", 501, 363},
+					{4, "Transfert d'eau", "800 Mm³ par an, offres reçues", 560, 506, 197, "M574 506L460 393", 460, 393},
+					{4, "Ligne HVDC Sud-Centre", "3 000 MW sur 1 400 km, études finies", 60, 486, 238, "M259 486L259 394", 259, 394}
+					})
+				in
+					Source

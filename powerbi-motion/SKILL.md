@@ -13,16 +13,18 @@ Needs Python 3.12. Node.js, Chrome and `playwright-core` serve the browser check
 
 Read the guide of the matching row before writing anything. A request can match two rows.
 
+For any full report or designed page, read [Concept](references/concept.md) first: analyse the trade, find the one idea where its object is the chart, keep one visual language on every page. A page whose main image never moves is refused by `deliver.py`.
+
 | Request | Read | Start from |
 | --- | --- | --- |
 | Demo or concept for a named company or website | [Company reports](references/company.md), all of it | `scripts/new_report.py` |
 | Designed dashboard, impact, ChartCraft style | [Designed pages](references/desk.md) | `assets/desk/` |
 | Application look: side bar, key figures, photographs, dark mode, filter drawer | [Application pages](references/app.md) | `assets/desk/app.py` |
-| ChartCraft itself: analysis or recreation | [Product patterns](references/chartcraft.md) | Its public pages, read today |
+| ChartCraft itself: analysis, recreation, or 21 examples to learn from | [Product patterns](references/chartcraft.md) | Its public pages, read today |
 | One animated card, or cards in an existing report | [KR functions](references/functions.md), [motion patterns](references/motion.md) | [functions.tmdl](assets/dax/functions.tmdl). Below compatibility level 1702: [progress.dax](assets/progress.dax) with [card.visual.json](assets/card.visual.json) |
 | Brand theme, tokens, light and dark | [Design system](references/design.md) | `scripts/design.cjs`, `scripts/build_lab.cjs` |
 | Seats, branches, racks, stores on a plan | [Shape Map](references/shape-map.md) | `scripts/make_plan.py` |
-| 3D scene the reader can turn | [Three.js](references/three.md) | `assets/three/`, or `assets/aircraft/` for one object |
+| 3D scene the reader can turn | [When 3D earns its place](references/concept.md#when-3d-earns-its-place), then [Three.js](references/three.md) | `assets/three/`, or `assets/aircraft/` for one object |
 | Full-screen cinematic scene, only when asked for | [Flight Deck](references/flightdeck.md) | `assets/flightdeck/` |
 | D3, ECharts, GSAP, PixiJS, Lottie, Rive, deck.gl, MapLibre, G6, X6, Babylon.js | [Studio](references/studio.md), experimental | `assets/studio/` |
 | Scenario, routes, logo, write-back, Deneb, model review | [Tool list](references/tools.md) | The matching script |
@@ -31,7 +33,7 @@ Read the guide of the matching row before writing anything. A request can match 
 
 ## Rules for every report
 
-1. **Plan.** Write down the decision, the entity, the time grain, the default selection and the one change worth showing. Done when each page answers one question that you can quote.
+1. **Plan.** Write down the decision, the entity, the time grain, the default selection and the one change worth showing. Done when each page answers one question that you can quote, with an image taken from the trade of the company.
 2. **Keep the truth visible.** Keep supplied data, units and locale. Label invented, computed and assumed figures on the page.
 3. **Let Power BI do the interaction.** Native slicers, tables and charts hold the state and the clicks. SVG image measures draw. A custom visual is for free rotation or continuous rendering, and needs a native alternative when the tenant blocks it.
 4. **Separate figures from drawings.** Business measures return numbers. Display measures return text and geometry, and read every total and threshold from a business measure.
@@ -41,7 +43,7 @@ Read the guide of the matching row before writing anything. A request can match 
 
 ## Check
 
-- Package: `python3 scripts/check.py <ZIP or project folder>`. It runs every offline check. Done at 0 STOP, with each LOOK judged by eye.
+- Package: `python3 scripts/check.py <ZIP or project folder>`. It runs every offline check. Done at 0 STOP, with each LOOK judged by eye. Then judge the captures with [class, not only defects](references/concept.md#8-judge-class-not-only-defects).
 - Report with a browser preview: `node scripts/check_preview.cjs preview.html out/`. Done at 0 to review, after you have looked at the captures.
 - Company report: `python3 scripts/deliver.py <folder>` does both, and writes the ZIP, the preview and the video.
 - Card only: test the SVG at its smallest, usual and largest value, and the measure with no data.

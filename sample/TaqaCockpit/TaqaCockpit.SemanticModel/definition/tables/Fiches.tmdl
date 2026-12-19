@@ -2,6 +2,7 @@ table Fiches
 
 	column Fiche
 		dataType: int64
+		isHidden
 		summarizeBy: none
 		sourceColumn: Fiche
 
@@ -15,26 +16,43 @@ table Fiches
 		summarizeBy: none
 		sourceColumn: Nom
 
-	column Haut
+	column Court
 		dataType: string
 		summarizeBy: none
-		sourceColumn: Haut
+		sourceColumn: Court
 
-	column Bas
-		dataType: string
+	column Taille
+		dataType: int64
+		isHidden
 		summarizeBy: none
-		sourceColumn: Bas
+		sourceColumn: Taille
 
 	column 'Capacité écrite'
 		dataType: string
 		summarizeBy: none
 		sourceColumn: Capacité écrite
 
-	column Colonne
+	column Chiffre
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Chiffre
+
+	column Teinte
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Teinte
+
+	column Cuve
 		dataType: int64
 		isHidden
 		summarizeBy: none
-		sourceColumn: Colonne
+		sourceColumn: Cuve
+
+	column Étape
+		dataType: int64
+		isHidden
+		summarizeBy: none
+		sourceColumn: Étape
 
 	column Place
 		dataType: int64
@@ -42,11 +60,11 @@ table Fiches
 		summarizeBy: none
 		sourceColumn: Place
 
-	column Signe
+	column X
 		dataType: int64
 		isHidden
 		summarizeBy: none
-		sourceColumn: Signe
+		sourceColumn: X
 
 	column 'État écrit'
 		dataType: string
@@ -57,20 +75,20 @@ table Fiches
 		mode: import
 		source =
 				let
-					Source = #table(type table [#"Fiche" = Int64.Type, #"Métier" = text, #"Nom" = text, #"Haut" = text, #"Bas" = text, #"Capacité écrite" = text, #"Colonne" = Int64.Type, #"Place" = Int64.Type, #"Signe" = Int64.Type, #"État écrit" = text], {
-					{1, "Dessalement", "Station de l'Oriental", "Station de l'Oriental", "", "300 Mm³/an", 3, 0, 0, "Offres de construction reçues"},
-					{2, "Dessalement", "Station de Tanger", "Station de Tanger", "", "150 Mm³/an", 3, 1, 0, "Offres de construction reçues"},
-					{3, "Dessalement", "Station de Souss-Massa", "Station de Souss-Massa", "", "350 Mm³/an", 2, 0, 0, "Études finalisées"},
-					{4, "Dessalement", "Station de Guelmim", "Station de Guelmim", "", "50 Mm³/an", 2, 1, 0, "Études finalisées"},
-					{5, "Dessalement", "Station de Tan-Tan", "Station de Tan-Tan", "", "50 Mm³/an", 2, 2, 0, "Études finalisées"},
-					{6, "Gaz", "Tahaddart 1, reprise", "Tahaddart 1, reprise", "", "400 MW", 1, 0, 1, "Acquisition à finaliser"},
-					{7, "Gaz", "Tahaddart 2 et 3", "Tahaddart 2 et 3", "", "1 400 MW", 3, 2, 1, "Offres de construction reçues"},
-					{8, "Hydrogène", "La Copa, renouvelable dédié", "La Copa, renouvelable", "dédié", "2 000 MW", 1, 1, 2, "Foncier réservé"},
-					{9, "Renouvelable", "Parc éolien de Boujmil, phase 1", "Parc éolien de", "Boujmil, phase 1", "96 MW", 5, 0, 3, "En construction"},
-					{10, "Renouvelable", "Éolien lié à la ligne HVDC", "Éolien lié à la ligne", "HVDC", "1 200 MW", 0, 0, 3, "Accord en finalisation (avril 2026)"},
-					{11, "Renouvelable", "Lié au dessalement, phase 1", "Lié au dessalement,", "phase 1", "300 MW", 3, 3, 3, "Premières offres reçues"},
-					{12, "Réseau", "Ligne HVDC Sud-Centre, 1 400 km", "Ligne HVDC Sud-Centre,", "1 400 km", "3 000 MW", 2, 3, 4, "Études finalisées"},
-					{13, "Transfert d'eau", "Du Sebou à l'Oum Er-Rbia", "Du Sebou à l'Oum", "Er-Rbia", "800 Mm³/an", 3, 4, 5, "Offres préliminaires reçues"}
+					Source = #table(type table [#"Fiche" = Int64.Type, #"Métier" = text, #"Nom" = text, #"Court" = text, #"Taille" = Int64.Type, #"Capacité écrite" = text, #"Chiffre" = text, #"Teinte" = text, #"Cuve" = Int64.Type, #"Étape" = Int64.Type, #"Place" = Int64.Type, #"X" = Int64.Type, #"État écrit" = text], {
+					{1, "Renouvelable", "Éolien lié à la ligne HVDC", "Éolien lié à la ligne HVDC", 1200, "1 200 MW", "1 200", "green", 0, 0, 0, 116, "Accord en finalisation (avril 2026)"},
+					{2, "Gaz", "Tahaddart 1, reprise", "Tahaddart 1, reprise", 400, "400 MW", "400", "gas", 0, 1, 0, 329, "Acquisition à finaliser"},
+					{3, "Hydrogène", "La Copa, renouvelable dédié", "La Copa", 2000, "2 000 MW", "2 000", "green", 0, 1, 1, 367, "Foncier réservé"},
+					{4, "Dessalement", "Station de Souss-Massa", "Station de Souss-Massa", 350, "350 Mm³/an", "350", "water", 1, 2, 0, 523, "Études finalisées"},
+					{5, "Dessalement", "Station de Guelmim", "Station de Guelmim", 50, "50 Mm³/an", "50", "water", 1, 2, 1, 561, "Études finalisées"},
+					{6, "Dessalement", "Station de Tan-Tan", "Station de Tan-Tan", 50, "50 Mm³/an", "50", "water", 1, 2, 2, 599, "Études finalisées"},
+					{7, "Réseau", "Ligne HVDC Sud-Centre, 1 400 km", "Ligne HVDC Sud-Centre", 3000, "3 000 MW", "3 000", "water", 0, 2, 3, 637, "Études finalisées"},
+					{8, "Dessalement", "Station de l'Oriental", "Station de l'Oriental", 300, "300 Mm³/an", "300", "water", 1, 3, 0, 736, "Offres de construction reçues"},
+					{9, "Dessalement", "Station de Tanger", "Station de Tanger", 150, "150 Mm³/an", "150", "water", 1, 3, 1, 774, "Offres de construction reçues"},
+					{10, "Gaz", "Tahaddart 2 et 3", "Tahaddart 2 et 3", 1400, "1 400 MW", "1 400", "gas", 0, 3, 2, 812, "Offres de construction reçues"},
+					{11, "Renouvelable", "Lié au dessalement, phase 1", "Lié au dessalement", 300, "300 MW", "300", "green", 0, 3, 3, 850, "Premières offres reçues"},
+					{12, "Transfert d'eau", "Du Sebou à l'Oum Er-Rbia", "Du Sebou à l'Oum Er-Rbia", 800, "800 Mm³/an", "800", "water", 1, 3, 4, 888, "Offres préliminaires reçues"},
+					{13, "Renouvelable", "Parc éolien de Boujmil, phase 1", "Parc éolien de Boujmil", 96, "96 MW", "96", "green", 0, 5, 0, 1276, "En construction"}
 					})
 				in
 					Source

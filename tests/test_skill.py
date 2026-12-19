@@ -9,6 +9,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+import unittest.mock
 from pathlib import Path
 from zipfile import ZipFile
 
@@ -136,16 +137,19 @@ class Bench(unittest.TestCase):
 class Design(unittest.TestCase):
     """The application kit and the check that judges a design."""
 
-    def report(self, style="svg{--ink:#000000;--muted:#777777;--surface:#FFFFFF;}", card="<g class='i'/>var(--ink)", pages=1):
+    def report(self, style="svg{--ink:#000000;--muted:#777777;--surface:#FFFFFF;}", card="<g class='i'/>var(--ink)" + "<path class='go'/>" * 12, pages=1, custom=False):
+        style += ".go{animation:go 1s}"
         tmp = tempfile.TemporaryDirectory()
         self.addCleanup(tmp.cleanup)
         root = Path(tmp.name) / "R.Report/definition/pages"
         for i in range(pages):
             (root / f"p{i}/visuals/a").mkdir(parents=True)
             (root / f"p{i}/page.json").write_text(json.dumps({"displayName": f"P{i}", "width": 1000, "height": 600}))
-            visual = {"visualType": "image", "objects": {"image": [{"properties": {"sourceField": {"expr": {"Measure": {"Property": "Card a"}}}}}]}}
+            visual = {"visualType": "scene1"} if custom else {"visualType": "image", "objects": {"image": [{"properties": {"sourceField": {"expr": {"Measure": {"Property": "Card a"}}}}}]}}
             (root / f"p{i}/visuals/a/visual.json").write_text(json.dumps({"name": "a", "position": {"x": 40, "y": 40, "width": 400, "height": 300}, "visual": visual}))
         (root / "pages.json").write_text(json.dumps({"pageOrder": [f"p{i}" for i in range(pages)]}))
+        if custom:
+            (Path(tmp.name) / "R.Report/CustomVisuals/scene1").mkdir(parents=True)
         tables = Path(tmp.name) / "R.SemanticModel/definition/tables"
         tables.mkdir(parents=True)
         (tables / "Desk.tmdl").write_text(f"table Desk\n\tmeasure 'Desk style' = \"{style}\"\n\tmeasure 'Card a' = \"{card}\"\n")
@@ -153,6 +157,29 @@ class Design(unittest.TestCase):
 
     def test_a_sound_page(self):
         self.assertEqual(self.report(style="svg{--ink:#000000;--muted:#555555;--surface:#FFFFFF;}"), [])
+
+    def test_static_page(self):
+        """A page must hold a large living image: marks that move with the data, or a scene."""
+        sound = "svg{--ink:#000000;--muted:#555555;--surface:#FFFFFF;}"
+        still = ("LOOK", check_design.STATIC)
+        self.assertIn(still, self.report(style=sound, card="<g class='i'/>var(--ink)"))
+        self.assertIn(still, self.report(style=sound, card="<g class='i'/><path class='go'/>"))
+        self.assertNotIn(still, self.report(style=sound, card="<g class='i'/><path class='go'/>CONCATENATEX"))
+        self.assertNotIn(still, self.report(style=sound, custom=True))
+
+    def test_delivery_refuses_static_pages(self):
+        import deliver
+        found = [check.Finding("LOOK", "P", check_design.STATIC)]
+        with unittest.mock.patch.object(deliver.check, "check", return_value=found), contextlib.redirect_stdout(io.StringIO()) as said:
+            with self.assertRaisesRegex(SystemExit, "static pages: P"):
+                deliver.gate("x.zip")
+            deliver.gate("x.zip", "print only, A4")
+        self.assertIn("accepted, print only, A4: P", said.getvalue())
+        with tempfile.TemporaryDirectory() as tmp:
+            (Path(tmp) / "report.py").write_text('NATIVE_ONLY = ""\n')
+            self.assertFalse(deliver.native_only(Path(tmp)))
+            (Path(tmp) / "report.py").write_text('NATIVE_ONLY = "print only, A4"\n')
+            self.assertEqual(deliver.native_only(Path(tmp)), "print only, A4")
 
     def test_unknown_colour_role(self):
         self.assertIn("'warn' is not in tokens.json", [w for level, w in self.report(card="<g class='i'/>var(--warn)") if level == "LOOK"][0])

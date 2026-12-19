@@ -2,11 +2,11 @@
   "name": "TaqaCockpit",
   "dataColors": [
     "#00A0DF",
-    "#087A93",
+    "#14BFA8",
     "#5B6F8C",
-    "#4DE8D2",
-    "#8FA8B8",
-    "#7A5200"
+    "#F08A24",
+    "#3F6FD0",
+    "#4DE8D2"
   ],
   "background": "#FFFFFF",
   "foreground": "#000F37",

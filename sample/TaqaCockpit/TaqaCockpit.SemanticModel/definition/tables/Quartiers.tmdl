@@ -1,0 +1,47 @@
+table Quartiers
+
+	column N
+		dataType: int64
+		isHidden
+		summarizeBy: none
+		sourceColumn: N
+
+	column Quartier
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Quartier
+
+	column Teinte
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Teinte
+
+	column MW
+		dataType: int64
+		isHidden
+		summarizeBy: none
+		sourceColumn: MW
+
+	column 'Md DH'
+		dataType: double
+		isHidden
+		summarizeBy: none
+		sourceColumn: Md DH
+
+	column Écrit
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Écrit
+
+	partition Quartiers = m
+		mode: import
+		source =
+				let
+					Source = #table(type table [#"N" = Int64.Type, #"Quartier" = text, #"Teinte" = text, #"MW" = Int64.Type, #"Md DH" = number, #"Écrit" = text], {
+					{1, "Charbon", "coal", 2000, 0.0, "2 000 MW"},
+					{2, "Gaz", "gas", 1800, 15.5, "1 800 MW"},
+					{3, "Renouvelable", "green", 4840, 23.7, "4 840 MW"},
+					{4, "Eau et réseau", "water", 0, 103.9, "1 700 Mm³/an"}
+					})
+				in
+					Source

@@ -20,16 +20,6 @@
           "name": "TaqaCockpitLight.json",
           "path": "TaqaCockpitLight.json",
           "type": "CustomTheme"
-        },
-        {
-          "name": "eolien.png",
-          "path": "eolien.png",
-          "type": "Image"
-        },
-        {
-          "name": "ligne.png",
-          "path": "ligne.png",
-          "type": "Image"
         }
       ]
     }

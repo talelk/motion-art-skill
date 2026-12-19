@@ -3,6 +3,15 @@ table Technologies
 	measure 'Capacité 2030' = SUM ( Technologies[MW 2030] )
 		formatString: #,0
 
+	measure 'Capacité affichée' = VAR __p = [Pas] RETURN SUMX ( FILTER ( Technologies, Technologies[Rang] <= __p ), Technologies[MW 2030] )
+		formatString: #,0
+
+	measure 'Capacité actuelle' = SUMX ( FILTER ( ALL ( Technologies ), Technologies[Rang] = 1 ), Technologies[MW 2030] )
+		formatString: #,0
+
+	measure 'Multiple' = DIVIDE ( [Capacité affichée], [Capacité actuelle] )
+		formatString: 0.0
+
 	column Technologie
 		dataType: string
 		summarizeBy: none

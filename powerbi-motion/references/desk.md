@@ -6,7 +6,7 @@ Use this for a request such as "make it look like ChartCraft". The worked exampl
 
 ## What makes the page look designed
 
-1. One hero object in the middle, about half the page wide, that carries data: an aircraft cutaway with one figure per passenger, a live route map, an open cabin. Mix the techniques: SVG for maps and pictograms, native visuals for tables, charts and controls, 3D only where the object itself is the data. It stands on a large quiet stage with its controls and legend.
+1. One hero object in the middle, about half the page wide, that carries data: an aircraft cutaway with one figure per passenger, a live route map, an open cabin. Draw it and the panels around it in one visual language, see [Concept](concept.md#3-choose-one-visual-language). Native visuals hold tables, charts and controls. It stands on a large quiet stage with its controls and legend.
 2. Panels of different sizes and forms around it. Never a strip of equal cards. Use people, dots, seats filled to a level, or a native table with picture cells according to the question.
 3. One dark panel for the decision or the densest view. Everything else stays light.
 4. A dark app bar with native page tabs, then the question and the computed answer in one sentence.

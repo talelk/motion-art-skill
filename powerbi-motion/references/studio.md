@@ -4,7 +4,7 @@
 
 In the lab repository, `node visuals/harness.cjs [visual ...] --out folder` runs the packaged file of each type in a sandboxed frame: no data, data, a click, a filter, a new size. It reports LOOK for an error, a network request, an empty panel or an update that never ends, and it needs a graphics card. It does not judge beauty, so look at the captures.
 
-Choose one studio visual as the hero of a report, never several, and keep a native page or chart that tells the same thing. Known limits: the `radial` topology lets names touch the next node on a graph of fewer than ten nodes, so prefer `layered` or `force`. Race gives each item its own colour because bars change places: keep it under eight items. Rive shows only a message until it has a .riv file.
+Use at most one of these visuals on a page, as its hero, and keep a native table or chart beside it that gives the same figures. [Concept](concept.md) says when a library chart is the right technique. Known limits: the `radial` topology lets names touch the next node on a graph of fewer than ten nodes, so prefer `layered` or `force`. Race gives each item its own colour because bars change places: keep it under eight items. Rive shows only a message until it has a .riv file.
 
 | Visual | Library | Data roles | Types |
 | --- | --- | --- | --- |

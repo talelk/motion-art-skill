@@ -2,12 +2,12 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.9.0/schema.json",
   "name": "455fdf87975c46768ebf",
   "position": {
-    "x": 1124,
-    "y": 44,
-    "z": 5000,
-    "width": 288,
+    "x": 718,
+    "y": 76,
+    "z": 6000,
+    "width": 312,
     "height": 36,
-    "tabOrder": 5000
+    "tabOrder": 6000
   },
   "visual": {
     "visualType": "advancedSlicerVisual",
@@ -67,7 +67,7 @@
                           [
                             {
                               "Literal": {
-                                "Value": "'2025'"
+                                "Value": "'S1 2026'"
                               }
                             }
                           ]

@@ -2,12 +2,12 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.9.0/schema.json",
   "name": "d2daf9056c5a515af01f",
   "position": {
-    "x": 224,
-    "y": 560,
-    "z": 11000,
-    "width": 612,
-    "height": 340,
-    "tabOrder": 11000
+    "x": 1124,
+    "y": 72,
+    "z": 9000,
+    "width": 292,
+    "height": 560,
+    "tabOrder": 9000
   },
   "visual": {
     "visualType": "image",
@@ -142,7 +142,7 @@
             "altText": {
               "expr": {
                 "Literal": {
-                  "Value": "'Étape atteinte par chacun des treize projets'"
+                  "Value": "'Blocs rangés par stade publié, et investissement par quartier'"
                 }
               }
             }

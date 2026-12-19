@@ -2,12 +2,12 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.9.0/schema.json",
   "name": "2889a6441cab5f57bf42",
   "position": {
-    "x": 550,
-    "y": 724,
-    "z": 9000,
-    "width": 854,
-    "height": 140,
-    "tabOrder": 9000
+    "x": 36,
+    "y": 582,
+    "z": 10000,
+    "width": 576,
+    "height": 288,
+    "tabOrder": 10000
   },
   "visual": {
     "visualType": "tableEx",
@@ -29,21 +29,6 @@
               "queryRef": "Fiches.Nom",
               "nativeQueryRef": "Nom",
               "displayName": "Projet"
-            },
-            {
-              "field": {
-                "Column": {
-                  "Expression": {
-                    "SourceRef": {
-                      "Entity": "Fiches"
-                    }
-                  },
-                  "Property": "Métier"
-                }
-              },
-              "queryRef": "Fiches.Métier",
-              "nativeQueryRef": "Métier",
-              "displayName": "Métier"
             },
             {
               "field": {
@@ -130,7 +115,7 @@
             "rowPadding": {
               "expr": {
                 "Literal": {
-                  "Value": "4D"
+                  "Value": "0D"
                 }
               }
             }
@@ -301,52 +286,6 @@
                 }
               }
             ],
-            "metadata": "Fiches.Métier"
-          }
-        },
-        {
-          "properties": {
-            "fontColor": {
-              "solid": {
-                "color": {
-                  "expr": {
-                    "Measure": {
-                      "Expression": {
-                        "SourceRef": {
-                          "Entity": "Desk"
-                        }
-                      },
-                      "Property": "Ui ink"
-                    }
-                  }
-                }
-              }
-            },
-            "backColor": {
-              "solid": {
-                "color": {
-                  "expr": {
-                    "Measure": {
-                      "Expression": {
-                        "SourceRef": {
-                          "Entity": "Desk"
-                        }
-                      },
-                      "Property": "Ui surface"
-                    }
-                  }
-                }
-              }
-            }
-          },
-          "selector": {
-            "data": [
-              {
-                "dataViewWildcard": {
-                  "matchingOption": 1
-                }
-              }
-            ],
             "metadata": "Fiches.Capacité écrite"
           }
         },
@@ -416,7 +355,7 @@
             "value": {
               "expr": {
                 "Literal": {
-                  "Value": "250D"
+                  "Value": "220D"
                 }
               }
             }
@@ -430,21 +369,7 @@
             "value": {
               "expr": {
                 "Literal": {
-                  "Value": "140D"
-                }
-              }
-            }
-          },
-          "selector": {
-            "metadata": "Fiches.Métier"
-          }
-        },
-        {
-          "properties": {
-            "value": {
-              "expr": {
-                "Literal": {
-                  "Value": "110D"
+                  "Value": "104D"
                 }
               }
             }
@@ -458,7 +383,7 @@
             "value": {
               "expr": {
                 "Literal": {
-                  "Value": "260D"
+                  "Value": "230D"
                 }
               }
             }
@@ -481,20 +406,6 @@
           },
           "selector": {
             "metadata": "Fiches.Nom"
-          }
-        },
-        {
-          "properties": {
-            "alignment": {
-              "expr": {
-                "Literal": {
-                  "Value": "'Left'"
-                }
-              }
-            }
-          },
-          "selector": {
-            "metadata": "Fiches.Métier"
           }
         },
         {
@@ -607,7 +518,7 @@
             "altText": {
               "expr": {
                 "Literal": {
-                  "Value": "'Liste des projets, métier, capacité et avancement'"
+                  "Value": "'Liste des projets, capacité et avancement'"
                 }
               }
             }

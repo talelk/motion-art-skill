@@ -1,5 +1,6 @@
 """Judge the design of a report built with this skill, on its files: colours, contrast, grid, icons, repeated pictures, layouts that look alike.
 
+A page whose main image never moves is a LOOK: a report of this skill shows something alive on every page.
 It finds what a rule can find. Whether a page is beautiful, or answers its question, still needs your eyes on the captures.
 --against names other reports, to see whether the new one repeats their composition.
 """
@@ -15,8 +16,10 @@ from rules import Finding, measures, show  # noqa: E402
 
 ON = {"surface": ("ink", "muted"), "rail": ("rail-ink", "rail-quiet"), "accent": ("rail-deep",), "accent-soft": ("accent-strong",), "good-soft": ("good",), "bad-soft": ("bad",), "wait-soft": ("wait",)}
 SMALL_TEXT = 4.5  # WCAG contrast for text under 24 px
+HERO = .2  # share of the page that the main image takes
 ALIKE = .7  # share of the page that two layouts cut in the same way
 CELL = 20
+STATIC = "static page: no large image moves. Let the object of the trade carry the figures and answer the choice, see concept.md"
 
 
 def contrast(a, b):
@@ -46,6 +49,23 @@ def colour_findings(dax):
         for t in texts:
             if all(re.fullmatch(r"#[0-9A-Fa-f]{6}", s.get(k, "")) for k in (back, t)) and (c := contrast(s[t], s[back])) < SMALL_TEXT:
                 yield Finding("HINT", "Desk style", f"{t} {s[t]} on {back} {s[back]} has a contrast of {c:.1f}, small text needs {SMALL_TEXT}")
+
+
+def moves(text, animated):
+    """The picture has motion and draws its marks from the data, or tells them one by one."""
+    live = len(re.findall(r"<animate", text)) + sum(c in animated for cs in re.findall(r"class='([^']*)'", text) for c in cs.split())
+    return live >= 12 or (live and "CONCATENATEX" in text)
+
+
+def lives(info, visuals, dax, custom, animated):
+    """A visual of a fifth of the page or more moves: a scene, a map or a drawing. A picture that fills the page is a background."""
+    area = info["width"] * info["height"]
+    for v in visuals:
+        p, kind = v["position"], v["visual"]["visualType"]
+        share = p["width"] * p["height"] / area
+        if share >= HERO and (kind in custom or kind in ("shapeMap", "azureMap", "filledMap", "map") or (kind == "image" and share < .95 and moves(dax.get(measure_of(v), ""), animated))):
+            return True
+    return False
 
 
 def read_pages(report):
@@ -82,6 +102,8 @@ def likeness(a, b):
 def page_findings(report, dax):
     """Grid, icons and pictures shown several times."""
     used, shapes = {}, {}
+    custom = {p.name for p in (Path(report) / "CustomVisuals").glob("*")}
+    animated = set(re.findall(r"\.([\w-]+)\{[^{}]*animation", dax.get("Desk style", "")))
     for info, visuals in read_pages(report):
         title = info["displayName"]
         names = [m for v in visuals if (m := measure_of(v)) and v["position"]["width"] * v["position"]["height"] < .6 * info["width"] * info["height"]]
@@ -93,6 +115,8 @@ def page_findings(report, dax):
         if names and not any("class='i'" in dax.get(m, "") or "class='i " in dax.get(m, "") for m in (*names, *(measure_of(v) for v in visuals))):
             yield Finding("HINT", title, "no icon from the set: an icon beside each title helps the reader find it again")
         shapes[title] = blocks(info, visuals)
+        if names and not lives(info, visuals, dax, custom, animated):
+            yield Finding("LOOK", title, STATIC)
     for m, where in used.items():
         if 2 < len(where) < len(shapes):  # on every page, it is the frame of the report
             yield Finding("HINT", m, f"same picture on {len(where)} pages, say it once")

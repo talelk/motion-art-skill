@@ -1,6 +1,6 @@
 # Application pages
 
-A report that reads like a web application: floating side bar, rounded cards with icons, key figures with their trend, a photograph, light and dark, a filter drawer. No custom visual. The kit is [app.py](../assets/desk/app.py), and it needs the files of a [company report](company.md).
+A report that reads like a web application: floating side bar, rounded cards with icons, key figures with their trend, a photograph, light and dark, a filter drawer. The frame is native. The hero of each page is a living image, chosen with [Concept](concept.md): the kit alone gives a clean page, and a clean static page is refused at delivery. The kit is [app.py](../assets/desk/app.py), and it needs the files of a [company report](company.md).
 
 ## Which card system
 
@@ -15,6 +15,7 @@ Keep one system per report. `app.py` uses the colours, text styles and icons of 
 ## Build a page
 
 1. `kit.dress(folder, locale)` first, then import `app`. Add `app.CSS` to `kit.style(...)`, and one photograph per entity to `MODEL.build(..., resources=...)`.
+   The side bar takes 200 px from the hero. For a wide drawing, put the mark, the tabs and the theme switch in a top header instead, as native visuals placed by the page itself.
 2. `app.page(...)` writes the background, the side bar, the native tabs, the theme switch and the title. The title is the answer, computed by a measure.
 3. Put the cards on four columns with `app.at(column, span, y, height)`. Use at least three sizes, and one dark card for the densest view.
 4. `app.figures([...])` draws the row of key figures in one picture, so it costs one query. Each figure has an icon, its unit, its change and its line. The colour of the change follows its meaning: a falling cost is good.
@@ -35,7 +36,7 @@ The bookmark format follows a Microsoft sample. In the browser preview the drawe
 ## Photographs
 
 - One per entity, where it helps the reader recognise it. A card of figures needs none.
-- `python3 scripts/photo.py source.jpg out.png WIDTH HEIGHT --focus 0.4 0.5` cuts the picture, and rounds its corners so it fits both themes.
+- `python3 scripts/photo.py source.jpg out.png WIDTH HEIGHT --focus 0.4 0.5` cuts the picture, and rounds its corners so it fits both themes. `--duo 061431 4FB3E3` gives it the colours of the brand, which keeps marks readable above it.
 - `app.photo_frame` adds the veil that keeps the words readable.
 - Write the author and the licence on the picture, and « Photo d'illustration » when it does not show the place itself.
 - Record the rights with `scripts/check_assets.py folder --init`. Done at 0 issues.

@@ -6,6 +6,7 @@ Needs Node.js, Chrome, playwright-core (PLAYWRIGHT_FROM) and ffmpeg. Use --no-fi
 """
 import argparse
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -16,6 +17,7 @@ from zipfile import ZIP_DEFLATED, ZipFile
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import check  # noqa: E402
+import check_design  # noqa: E402
 
 HERE = Path(__file__).resolve().parent
 
@@ -37,11 +39,21 @@ def pack(project, target):
             z.write(p, p.relative_to(project).as_posix())
 
 
-def gate(archive):
+def native_only(report):
+    """Reason written in report.py as NATIVE_ONLY = "...", when the reader cannot have anything alive."""
+    found = re.search(r"(?m)^NATIVE_ONLY\s*=\s*(['\"])(.{10,}?)\1", (report / "report.py").read_text(encoding="utf-8"))
+    return found and found[2]
+
+
+def gate(archive, reason=None):
     findings = check.check(archive)
     check.show([f for f in findings if f.level != "HINT"])
     if any(f.level == "STOP" for f in findings):
         sys.exit("FAIL | package checks")
+    if still := [f.place for f in findings if f.words == check_design.STATIC]:
+        if not reason:
+            sys.exit(f"FAIL | static pages: {', '.join(still)}. Read references/concept.md and give each one something alive, or write in report.py why not: NATIVE_ONLY = \"reason\"")
+        print(f"     static pages accepted, {reason}: {', '.join(still)}")
 
 
 def film(report, python, fonts, target):
@@ -66,7 +78,7 @@ def deliver(report, fonts=None, video=True, states=12):
         if (report / "tests").is_dir():
             run("tests of the report", sys.executable, "-m", "unittest", "discover", "-s", "tests", cwd=report)
         pack(projects[0].parent, out / f"{name}.zip")
-        gate(out / f"{name}.zip")
+        gate(out / f"{name}.zip", native_only(report))
         run("preview", *python, "preview", *fonts, cwd=report)
         run("every state looked at", "node", HERE / "check_preview.cjs", report / "preview.html", report / "captures", "--states", states)
         shutil.copy(report / "preview.html", out / f"{name}.html")

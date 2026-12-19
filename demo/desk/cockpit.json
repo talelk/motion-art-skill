@@ -1,14 +1,18 @@
-{"duration": 52, "cursor": "#000F37", "steps": [
-  [0, "Vue d'ensemble", [2025]],
-  [7, "Vue d'ensemble", [2022], "2022"],
-  [11, "Vue d'ensemble", [2025], "2025"],
-  [15, "Projets", [null], "Projets"],
-  [20, "Projets", [null], "Ouvrir les filtres", {"open": "Ouvrir les filtres"}],
-  [23, "Projets", ["Gaz"], "Gaz", {"open": "Ouvrir les filtres"}],
-  [26, "Projets", ["Gaz"], "Voir les projets"],
-  [30, "Centrale", ["2025", 95], "Centrale"],
-  [35, "Centrale", ["2025", 97], "97"],
-  [39, "Finances", [2022, 2025], "Finances"],
-  [45, "Finances", [2022, 2025], "Sombre", {"dark": true}],
-  [48, "Vue d'ensemble", [2025], "Vue d'ensemble", {"dark": true}]
+{"duration": 87, "cursor": "#000F37", "steps": [
+  [0, "Vue d'ensemble", [null, 2025], ""],
+  [8, "Vue d'ensemble", ["2. Gaz", 2025], "2. Gaz"],
+  [13, "Vue d'ensemble", ["3. Renouvelable", 2025], "3. Renouvelable"],
+  [18.5, "Vue d'ensemble", ["4. Eau et réseau", 2025], "4. Eau et réseau"],
+  [23.5, "Vue d'ensemble", ["4. Eau et réseau", 2025], "Sombre", {"dark": true}],
+  [28, "Projets", [null], "Projets", {"dark": true}],
+  [34.5, "Projets", [null], "Ouvrir les filtres", {"dark": true, "open": "Ouvrir les filtres"}],
+  [37, "Projets", ["Renouvelable"], "Renouvelable", {"dark": true, "open": "Ouvrir les filtres"}],
+  [39.5, "Projets", ["Renouvelable"], "Voir les projets", {"dark": true}],
+  [45, "Centrale", ["2025", 95], "Centrale", {"dark": true}],
+  [51, "Centrale", ["S1 2026", 95], "S1 2026", {"dark": true}],
+  [57, "Centrale", ["S1 2026", 97], "97", {"dark": true}],
+  [61.5, "Finances", [2022, 2025], "Finances", {"dark": true}],
+  [69, "Finances", [2023, 2025], "2023", {"dark": true}],
+  [75, "Finances", [2023, 2025], "Clair"],
+  [80, "Vue d'ensemble", [null, 2025], "Vue d'ensemble"]
 ]}

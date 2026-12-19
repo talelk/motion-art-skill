@@ -6,16 +6,20 @@ model Model
 annotation __PBI_TimeIntelligenceEnabled = 0
 
 ref table Comptes
+ref table Etapes
 ref table Technologies
-ref table Metiers
 ref table Projets
 ref table Periodes
 ref table Arrets
-ref table Unites
 ref table Causes
 ref table Depart
 ref table Objectifs
 ref table Desk
+ref table Colonnes
+ref table Etages
+ref table Quartiers
+ref table Reperes
+ref table Metiers
 ref table Fiches
 ref table Theme
 ref table Recette

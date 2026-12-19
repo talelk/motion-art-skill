@@ -8,7 +8,7 @@
   "visualInteractions": [
     {
       "source": "455fdf87975c46768ebf",
-      "target": "b118531b76c28c462ec2",
+      "target": "1831c90b721e050317ac",
       "type": "NoFilter"
     }
   ],
@@ -21,7 +21,7 @@
               "color": {
                 "expr": {
                   "Literal": {
-                    "Value": "'#E4EEF5'"
+                    "Value": "'#DFEBF3'"
                   }
                 }
               }

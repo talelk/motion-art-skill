@@ -4,10 +4,10 @@ Follow these steps for a demo or concept on a real organisation. The deliverable
 
 ## Steps
 
-1. **Read the company first.** Its site for colours, corners and logo. Its annual report, results release and presentation for figures. List the questions its managers ask, one for each page.
+1. **Read the company first.** Its site for colours, corners and logo. Its annual report, results release and presentation for figures. List the questions its managers ask, one for each page. Then follow [Concept](concept.md): the five lists of the trade, three ideas, one visual language for the report.
 2. **Start the report.** `python3 scripts/new_report.py folder ReportName --title "Company, concept" --locale fr-FR` writes a small report that already builds. `python3 folder/report.py preview [font folder]` draws it.
 3. **Fill `data.py`** with figures, sources and totals. The build stops when a table has no source or a total does not add up.
-4. **Choose a layout and a hero** for each page, from the lists below. Finish one page at its real size before the next one.
+4. **Choose a layout** for each page from the list below, and build the living image of its concept as the hero. Finish one page at its real size before the next one.
 5. **Check.** `python3 scripts/deliver.py folder --no-film` builds, tests, packages and looks at every state. Done at 0 STOP and 0 to review, once you have looked at every capture and read every sentence and figure against its document.
 6. **Deliver.** Write the steps of the [video](#video), then run the same command without `--no-film`. The three files are in `folder/delivery`.
 
@@ -38,7 +38,7 @@ Choose a different layout for each client. Two reports with the same stage, the 
 | One object | The same object fills every page and changes form | A short story with few figures, where a custom visual is allowed |
 | Dark field | Dark page, light only where data stands | Networks, energy, live traffic |
 
-Vary the hero within a report: a flow, a map, an object drawn to scale, a set of units. Use a flow of money at most once.
+Vary the subject and the scale of the hero within a report, and keep one visual language: the site, one unit of it, its money, all drawn by the same hand. Use a flow of money at most once.
 
 ## Hero drawings
 
@@ -104,6 +104,10 @@ The build or a checker stops on the first group. Keep the second group in mind.
 
 - Caught: a measure named like a column, an accented table name without quotes, a bare `&` in SVG, a coded accent in the data, a picture longer than Power BI keeps, text over text, cut cells.
 - A table hides a row when all its measures are blank. The preview prints a NOTE. Return a text such as "not published" to keep the row.
+- The simulator stops on a very long chain of `&`. Cut the text into `VAR` parts.
+- `report.py preview | tail` hides a failed build, and the next check reads the old files. Use `set -o pipefail`.
+- Keep a role named `blue` in `tokens.json`: the accent of native tables reads it.
+- Slicer text has one colour for both themes, so put a dark tray behind each slicer.
 - Slicer choices sort by alphabet. Number the steps: "1. Coal", "2. Gas".
 - A slicer can be cleared. Read a measure at the selected year with `CALCULATE`, or it adds all the years while the title still names one.
 - Never sort one column that mixes units.
