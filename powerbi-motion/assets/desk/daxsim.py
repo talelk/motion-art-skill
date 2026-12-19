@@ -95,8 +95,8 @@ class Parser:
                     self.take(",")
             self.take(")")
             return ("call", v, args)
-        if kind == "id":
-            return ("name", v)
+        if kind in ("id", "tab"):
+            return ("name", v.strip("'"))
         raise SyntaxError(f"Unexpected {kind} {v!r}")
 
 
@@ -381,7 +381,7 @@ def _round(a, d):
 
 PLAIN = {"DIVIDE": _divide, "PATHITEM": _pathitem, "ROUND": _round, "FORMAT": fmt, "SQRT": math.sqrt, "SIN": math.sin, "COS": math.cos,
          "BLANK": lambda: None, "TRUE": lambda: True, "FALSE": lambda: False, "ISBLANK": lambda a: a is None,
-         "MOD": lambda a, b: number(a) - b * math.floor(number(a) / b), "INT": lambda a: math.floor(number(a)), "DAY": lambda d: d.day, "LEN": lambda s: len(str(s or "")),
+         "MOD": lambda a, b: number(a) - b * math.floor(number(a) / b), "INT": lambda a: math.floor(number(a)), "DAY": lambda d: d.day, "LEN": lambda s: len(str(s or "").encode("utf-16-le")) // 2,
          "ABS": lambda a: None if a is None else abs(a), "COUNTROWS": lambda t: len(t) or None,
          "MAX": lambda a, b: max(number(a), number(b)), "MIN": lambda a, b: min(number(a), number(b)),
          "CONTAINSSTRING": lambda t, x: x.casefold() in t.casefold(), "SUBSTITUTE": lambda t, a, b: (t or "").replace(a, b)}

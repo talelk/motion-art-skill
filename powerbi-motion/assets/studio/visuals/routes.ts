@@ -49,7 +49,7 @@ export class Visual extends Studio {
     const [w, e, s, n] = [Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)], tilt = this.variant !== "trips";
     const merc = (d: number) => Math.log(Math.tan(Math.PI / 4 + (Math.max(-80, Math.min(80, d)) * Math.PI) / 360));
     const zoom = Math.log2(Math.min((this.width * 0.82) / (Math.max(2, e - w) / 360), (this.height * 0.78) / (Math.max(0.04, merc(n) - merc(s)) / (2 * Math.PI))) / 512);
-    return { longitude: (w + e) / 2, latitude: (s + n) / 2 - (tilt && !globe ? 4 : 0), zoom: globe ? 0.55 : Math.max(0, Math.min(7, zoom)), pitch: tilt && !globe ? 42 : 0, bearing: 0, minZoom: 0, maxZoom: 9 };
+    return { longitude: (w + e) / 2, latitude: (s + n) / 2 - (tilt && !globe ? 4 : 0), zoom: globe ? Math.log2((0.44 * Math.min(this.width, this.height)) / 81.5) : Math.max(0, Math.min(7, zoom)), pitch: tilt && !globe ? 42 : 0, bearing: 0, minZoom: globe ? -1 : 0, maxZoom: 9 };
   }
   private layers(time: number): any[] {
     const on = (r: Route) => this.chosen < 0 || r.at === this.chosen, shade = (r: Route, a: number) => rgb(r.color, on(r) ? a : 30), key = [this.chosen, this.dark], data = this.routes;

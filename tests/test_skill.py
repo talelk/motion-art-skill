@@ -17,6 +17,7 @@ SKILL = ROOT / "powerbi-motion"
 SCRIPTS = SKILL / "scripts"
 sys.path[:0] = [str(SCRIPTS), str(SKILL / "assets/desk")]
 import check  # noqa: E402
+import check_design  # noqa: E402
 import check_layout  # noqa: E402
 import generator  # noqa: E402
 import rules  # noqa: E402
@@ -88,6 +89,92 @@ class Rules(unittest.TestCase):
 
     def test_a_note_reaches_the_model(self):
         self.assertIn("/// Words", generator.measures_tmdl({"A": ("1", "0")}, {"A": "Words"}))
+
+
+class Acceptance(unittest.TestCase):
+    """The hidden page that compares the Power BI engine with known answers."""
+
+    def starter(self, change=lambda s: s, code=""):
+        with tempfile.TemporaryDirectory() as tmp:
+            folder = shutil.copytree(SKILL / "assets/starter", Path(tmp) / "r")
+            (folder / "data.py").write_text(change((folder / "data.py").read_text()))
+            env = os.environ | {"POWERBI_MOTION": str(SKILL), "PYTHONDONTWRITEBYTECODE": "1"}
+            done = subprocess.run([sys.executable, "report.py", "preview"], cwd=folder, capture_output=True, text=True, env=env)
+            pages = [json.loads(p.read_text()) for p in folder.glob("*/*.Report/definition/pages/*/page.json")]
+            html = (folder / "preview.html").read_text() if (folder / "preview.html").exists() else ""
+            return done, pages, html
+
+    def test_hidden_page(self):
+        done, pages, html = self.starter()
+        self.assertEqual(done.returncode, 0, done.stderr)
+        self.assertEqual([p["displayName"] for p in pages if p.get("visibility") == "HiddenInViewMode"], ["Acceptance"])
+        self.assertIn("Sales", html)
+        self.assertNotIn("Acceptance", html)
+
+    def test_a_wrong_expected_figure_stops_the_build(self):
+        done, _, _ = self.starter(lambda s: s.replace("Years[Year] = 2025 )\", 117.0)", "Years[Year] = 2025 )\", 118.0)"))
+        self.assertNotEqual(done.returncode, 0)
+        self.assertIn("Sales 2025: expected 118.0", done.stderr)
+
+    def test_a_report_without_checks_has_no_such_page(self):
+        done, pages, _ = self.starter(lambda s: re.sub(r"(?m)^CHECKS = .*", "CHECKS = []", s))
+        self.assertEqual(done.returncode, 0, done.stderr)
+        self.assertEqual([p["displayName"] for p in pages], ["Sales"])
+
+
+@unittest.skipUnless(shutil.which("node") and (ROOT / "visuals/node_modules/playwright-core").exists() and (ROOT / "build/visuals/race/dist/resources").exists(), "needs Node.js, playwright-core and the packaged visuals")
+class Bench(unittest.TestCase):
+    def test_a_packaged_visual(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            run = lambda *a: subprocess.run(["node", str(ROOT / "visuals/harness.cjs"), *a, "--out", tmp], capture_output=True, text=True)
+            done = run("race")
+            self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
+            self.assertEqual({p.name for p in Path(tmp).iterdir()}, {"race-bars.png", "race-lollipop.png"})
+            self.assertIn("no visual named nothing", run("nothing").stderr)
+
+
+class Design(unittest.TestCase):
+    """The application kit and the check that judges a design."""
+
+    def report(self, style="svg{--ink:#000000;--muted:#777777;--surface:#FFFFFF;}", card="<g class='i'/>var(--ink)", pages=1):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        root = Path(tmp.name) / "R.Report/definition/pages"
+        for i in range(pages):
+            (root / f"p{i}/visuals/a").mkdir(parents=True)
+            (root / f"p{i}/page.json").write_text(json.dumps({"displayName": f"P{i}", "width": 1000, "height": 600}))
+            visual = {"visualType": "image", "objects": {"image": [{"properties": {"sourceField": {"expr": {"Measure": {"Property": "Card a"}}}}}]}}
+            (root / f"p{i}/visuals/a/visual.json").write_text(json.dumps({"name": "a", "position": {"x": 40, "y": 40, "width": 400, "height": 300}, "visual": visual}))
+        (root / "pages.json").write_text(json.dumps({"pageOrder": [f"p{i}" for i in range(pages)]}))
+        tables = Path(tmp.name) / "R.SemanticModel/definition/tables"
+        tables.mkdir(parents=True)
+        (tables / "Desk.tmdl").write_text(f"table Desk\n\tmeasure 'Desk style' = \"{style}\"\n\tmeasure 'Card a' = \"{card}\"\n")
+        return [(f.level, f.words) for f in check_design.inspect(tmp.name)]
+
+    def test_a_sound_page(self):
+        self.assertEqual(self.report(style="svg{--ink:#000000;--muted:#555555;--surface:#FFFFFF;}"), [])
+
+    def test_unknown_colour_role(self):
+        self.assertIn("'warn' is not in tokens.json", [w for level, w in self.report(card="<g class='i'/>var(--warn)") if level == "LOOK"][0])
+
+    def test_contrast_icons_and_layout(self):
+        words = " ".join(w for _, w in self.report(card="var(--ink)", pages=2))
+        for part in ("contrast of 4.5, small text", "no icon", "same layout at 100 %"):
+            self.assertIn(part, words)
+
+    def test_every_icon_is_plain_drawing(self):
+        icons = json.loads((SKILL / "assets/desk/icons.json").read_text())
+        self.assertGreater(len(icons), 100)
+        for name, body in icons.items():
+            self.assertLessEqual(set(re.findall(r"<(\w+)", body)), {"path", "circle", "rect", "line", "polyline", "polygon", "ellipse"}, name)
+            self.assertNotIn('"', body)
+
+    def test_a_bookmark_only_moves_its_own_visuals(self):
+        p = generator.Page("P", {"width": 1440, "height": 900, "margin": 40, "gap": 16}, "", "")
+        a = p.add("a", (0, 0, 10, 10), {"visualType": "image"})
+        made = generator.bookmark(p, "m", "M", {a: False})
+        self.assertEqual(made["options"], {"applyOnlyToTargetVisuals": True, "targetVisualNames": [a], "suppressData": True})
+        self.assertEqual(made["explorationState"]["sections"][p.id]["visualContainers"][a]["singleVisual"]["display"], {"mode": "hidden"})
 
 
 class Look(unittest.TestCase):

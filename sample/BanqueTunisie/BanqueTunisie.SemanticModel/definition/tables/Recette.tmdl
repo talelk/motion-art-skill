@@ -1,0 +1,70 @@
+table Recette
+
+	measure 'Recette obtenu' = SWITCH ( SELECTEDVALUE ( 'Recette'[N] ), 1, FORMAT ( CALCULATE ( [PNB], Comptes[Année] = 2025 ), "0.00", "en-US" ), 2, FORMAT ( CALCULATE ( [Résultat net], Comptes[Année] = 2025 ), "0.00", "en-US" ), 3, FORMAT ( 100 * CALCULATE ( [Coefficient exploitation], Comptes[Année] = 2025 ), "0.00", "en-US" ), 4, FORMAT ( [Points], "0", "en-US" ), 5, FORMAT ( LEN ( [Card scene] ), "0", "en-US" ), 6, FORMAT ( LEN ( CALCULATE ( [Card scene], 'Comptes'[Année] = 2025 ) ), "0", "en-US" ), 7, FORMAT ( LEN ( [Card synthese] ), "0", "en-US" ), 8, FORMAT ( LEN ( CALCULATE ( [Card synthese], 'Comptes'[Année] = 2025 ) ), "0", "en-US" ), 9, FORMAT ( LEN ( [Card logo] ), "0", "en-US" ), 10, FORMAT ( LEN ( CALCULATE ( [Card logo], 'Comptes'[Année] = 2025 ) ), "0", "en-US" ), 11, FORMAT ( LEN ( [Card chiffres] ), "0", "en-US" ), 12, FORMAT ( LEN ( CALCULATE ( [Card chiffres], 'Comptes'[Année] = 2025 ) ), "0", "en-US" ), 13, FORMAT ( LEN ( CALCULATE ( [Card scene], 'Agences'[Région] = "Sud" ) ), "0", "en-US" ), 14, FORMAT ( LEN ( [Card carte] ), "0", "en-US" ), 15, FORMAT ( LEN ( CALCULATE ( [Card carte], 'Agences'[Région] = "Sud" ) ), "0", "en-US" ), 16, FORMAT ( LEN ( [Card reseau] ), "0", "en-US" ), 17, FORMAT ( LEN ( CALCULATE ( [Card reseau], 'Agences'[Région] = "Sud" ) ), "0", "en-US" ), 18, FORMAT ( LEN ( CALCULATE ( [Card logo], 'Agences'[Région] = "Sud" ) ), "0", "en-US" ), 19, FORMAT ( LEN ( [Card reseau titres] ), "0", "en-US" ), 20, FORMAT ( LEN ( CALCULATE ( [Card reseau titres], 'Agences'[Région] = "Sud" ) ), "0", "en-US" ), 21, FORMAT ( LEN ( CALCULATE ( [Card scene], 'Postes'[Vue] = "Paiements" ) ), "0", "en-US" ), 22, FORMAT ( LEN ( [Card croissance] ), "0", "en-US" ), 23, FORMAT ( LEN ( CALCULATE ( [Card croissance], 'Postes'[Vue] = "Paiements" ) ), "0", "en-US" ), 24, FORMAT ( LEN ( CALCULATE ( [Card logo], 'Postes'[Vue] = "Paiements" ) ), "0", "en-US" ), 25, FORMAT ( LEN ( [Card croissance titres] ), "0", "en-US" ), 26, FORMAT ( LEN ( CALCULATE ( [Card croissance titres], 'Postes'[Vue] = "Paiements" ) ), "0", "en-US" ), 27, FORMAT ( LEN ( CALCULATE ( [Card scene], 'Marge'[Variation] = 10, 'Frais'[Variation] = 12 ) ), "0", "en-US" ), 28, FORMAT ( LEN ( [Card simulateur] ), "0", "en-US" ), 29, FORMAT ( LEN ( CALCULATE ( [Card simulateur], 'Marge'[Variation] = 10, 'Frais'[Variation] = 12 ) ), "0", "en-US" ), 30, FORMAT ( LEN ( CALCULATE ( [Card logo], 'Marge'[Variation] = 10, 'Frais'[Variation] = 12 ) ), "0", "en-US" ), 31, FORMAT ( LEN ( [Card simulateur titres] ), "0", "en-US" ), 32, FORMAT ( LEN ( CALCULATE ( [Card simulateur titres], 'Marge'[Variation] = 10, 'Frais'[Variation] = 12 ) ), "0", "en-US" ), "" )
+
+	measure 'Recette verdict' = SWITCH ( SELECTEDVALUE ( 'Recette'[N] ), 1, IF ( ABS ( CALCULATE ( [PNB], Comptes[Année] = 2025 ) - 531.7000 ) <= 0.0500, "OK", "KO" ), 2, IF ( ABS ( CALCULATE ( [Résultat net], Comptes[Année] = 2025 ) - 190.3000 ) <= 0.0500, "OK", "KO" ), 3, IF ( ABS ( 100 * CALCULATE ( [Coefficient exploitation], Comptes[Année] = 2025 ) - 33.1000 ) <= 0.0600, "OK", "KO" ), 4, IF ( ABS ( [Points] - 127 ) <= 0.0005, "OK", "KO" ), 5, IF ( ABS ( LEN ( [Card scene] ) - 6604 ) <= 17, "OK", "KO" ), 6, IF ( ABS ( LEN ( CALCULATE ( [Card scene], 'Comptes'[Année] = 2025 ) ) - 6604 ) <= 17, "OK", "KO" ), 7, IF ( ABS ( LEN ( [Card synthese] ) - 15527 ) <= 39, "OK", "KO" ), 8, IF ( ABS ( LEN ( CALCULATE ( [Card synthese], 'Comptes'[Année] = 2025 ) ) - 15015 ) <= 38, "OK", "KO" ), 9, IF ( ABS ( LEN ( [Card logo] ) - 8632 ) <= 22, "OK", "KO" ), 10, IF ( ABS ( LEN ( CALCULATE ( [Card logo], 'Comptes'[Année] = 2025 ) ) - 8632 ) <= 22, "OK", "KO" ), 11, IF ( ABS ( LEN ( [Card chiffres] ) - 11683 ) <= 30, "OK", "KO" ), 12, IF ( ABS ( LEN ( CALCULATE ( [Card chiffres], 'Comptes'[Année] = 2025 ) ) - 11677 ) <= 30, "OK", "KO" ), 13, IF ( ABS ( LEN ( CALCULATE ( [Card scene], 'Agences'[Région] = "Sud" ) ) - 6604 ) <= 17, "OK", "KO" ), 14, IF ( ABS ( LEN ( [Card carte] ) - 15626 ) <= 40, "OK", "KO" ), 15, IF ( ABS ( LEN ( CALCULATE ( [Card carte], 'Agences'[Région] = "Sud" ) ) - 15626 ) <= 40, "OK", "KO" ), 16, IF ( ABS ( LEN ( [Card reseau] ) - 25464 ) <= 64, "OK", "KO" ), 17, IF ( ABS ( LEN ( CALCULATE ( [Card reseau], 'Agences'[Région] = "Sud" ) ) - 25554 ) <= 64, "OK", "KO" ), 18, IF ( ABS ( LEN ( CALCULATE ( [Card logo], 'Agences'[Région] = "Sud" ) ) - 8632 ) <= 22, "OK", "KO" ), 19, IF ( ABS ( LEN ( [Card reseau titres] ) - 3422 ) <= 9, "OK", "KO" ), 20, IF ( ABS ( LEN ( CALCULATE ( [Card reseau titres], 'Agences'[Région] = "Sud" ) ) - 3422 ) <= 9, "OK", "KO" ), 21, IF ( ABS ( LEN ( CALCULATE ( [Card scene], 'Postes'[Vue] = "Paiements" ) ) - 6604 ) <= 17, "OK", "KO" ), 22, IF ( ABS ( LEN ( [Card croissance] ) - 30643 ) <= 77, "OK", "KO" ), 23, IF ( ABS ( LEN ( CALCULATE ( [Card croissance], 'Postes'[Vue] = "Paiements" ) ) - 8717 ) <= 22, "OK", "KO" ), 24, IF ( ABS ( LEN ( CALCULATE ( [Card logo], 'Postes'[Vue] = "Paiements" ) ) - 8632 ) <= 22, "OK", "KO" ), 25, IF ( ABS ( LEN ( [Card croissance titres] ) - 3250 ) <= 9, "OK", "KO" ), 26, IF ( ABS ( LEN ( CALCULATE ( [Card croissance titres], 'Postes'[Vue] = "Paiements" ) ) - 3250 ) <= 9, "OK", "KO" ), 27, IF ( ABS ( LEN ( CALCULATE ( [Card scene], 'Marge'[Variation] = 10, 'Frais'[Variation] = 12 ) ) - 6604 ) <= 17, "OK", "KO" ), 28, IF ( ABS ( LEN ( [Card simulateur] ) - 16000 ) <= 40, "OK", "KO" ), 29, IF ( ABS ( LEN ( CALCULATE ( [Card simulateur], 'Marge'[Variation] = 10, 'Frais'[Variation] = 12 ) ) - 16000 ) <= 40, "OK", "KO" ), 30, IF ( ABS ( LEN ( CALCULATE ( [Card logo], 'Marge'[Variation] = 10, 'Frais'[Variation] = 12 ) ) - 8632 ) <= 22, "OK", "KO" ), 31, IF ( ABS ( LEN ( [Card simulateur titres] ) - 3302 ) <= 9, "OK", "KO" ), 32, IF ( ABS ( LEN ( CALCULATE ( [Card simulateur titres], 'Marge'[Variation] = 10, 'Frais'[Variation] = 12 ) ) - 3302 ) <= 9, "OK", "KO" ), BLANK () )
+
+	measure 'Recette couleur' = IF ( [Recette verdict] = "OK", "#0F7B4F", "#B3261E" )
+
+	measure 'Recette noir' = "#16202C"
+
+	measure 'Recette blanc' = "#FFFFFF"
+
+	measure 'Card recette' = VAR __ok = COUNTROWS ( FILTER ( ALL ( 'Recette' ), [Recette verdict] = "OK" ) ) + 0 VAR __svg = "<svg xmlns='http://www.w3.org/2000/svg' width='1360' height='108' viewBox='0 0 1360 108'>" & "<style>text{font-family:'Segoe UI',Selawik,Arial,sans-serif}@keyframes go{to{transform:translateX(220px)}}.go{animation:go 2.4s ease-in-out infinite alternate}</style><rect width='1360' height='108' rx='10' style='fill:#F3F6F9'/><circle cx='54' cy='54' r='26' style='fill:" & IF ( __ok = 32, "#0F7B4F", "#B3261E" ) & "'/><path d='" & IF ( __ok = 32, "M42 55l8 8l16 -17", "M44 44l20 20M64 44l-20 20" ) & "' fill='none' stroke='#FFFFFF' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'/><text x='98' y='50' style='font-size:24px;font-weight:600;fill:#16202C'>" & KR.Svg.Text ( __ok & " / 32 contrôles réussis" ) & "</text><text x='98' y='76' style='font-size:14px;fill:#5A6675'>" & KR.Svg.Text ( IF ( __ok = 32, "Le moteur de Power BI donne les valeurs attendues.", "Regarder les lignes KO du tableau." ) ) & "</text><text x='760' y='42' style='font-size:14px;fill:#16202C'>Lettres à vérifier : é è ç à œ, R&amp;D, l'été, 12 %</text><text x='760' y='76' style='font-size:14px;fill:#16202C'>Ce point doit se déplacer sans arrêt.</text><path d='M1080 71h220' stroke='#C9D3DC' stroke-width='3'/><circle class='go' cx='1080' cy='71' r='8' style='fill:#0F7B4F'/></svg>" RETURN "data:image/svg+xml;utf8," & SUBSTITUTE ( SUBSTITUTE ( __svg, "%", "%25" ), "#", "%23" )
+		dataCategory: ImageUrl
+
+	column N
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: N
+
+	column Controle
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Controle
+
+	column Attendu
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Attendu
+
+	partition Recette = m
+		mode: import
+		source =
+				let
+					Source = #table(type table [#"N" = Int64.Type, #"Controle" = text, #"Attendu" = text], {
+					{1, "PNB 2025, MDT", "531.70"},
+					{2, "Résultat net 2025, MDT", "190.30"},
+					{3, "Coefficient d'exploitation 2025, %", "33.10"},
+					{4, "Points de présence", "127"},
+					{5, "Image scene, sans choix", "6604"},
+					{6, "Image scene, avec choix", "6604"},
+					{7, "Image synthese, sans choix", "15527"},
+					{8, "Image synthese, avec choix", "15015"},
+					{9, "Image logo, sans choix", "8632"},
+					{10, "Image logo, avec choix", "8632"},
+					{11, "Image chiffres, sans choix", "11683"},
+					{12, "Image chiffres, avec choix", "11677"},
+					{13, "Image scene, avec choix", "6604"},
+					{14, "Image carte, sans choix", "15626"},
+					{15, "Image carte, avec choix", "15626"},
+					{16, "Image reseau, sans choix", "25464"},
+					{17, "Image reseau, avec choix", "25554"},
+					{18, "Image logo, avec choix", "8632"},
+					{19, "Image reseau titres, sans choix", "3422"},
+					{20, "Image reseau titres, avec choix", "3422"},
+					{21, "Image scene, avec choix", "6604"},
+					{22, "Image croissance, sans choix", "30643"},
+					{23, "Image croissance, avec choix", "8717"},
+					{24, "Image logo, avec choix", "8632"},
+					{25, "Image croissance titres, sans choix", "3250"},
+					{26, "Image croissance titres, avec choix", "3250"},
+					{27, "Image scene, avec choix", "6604"},
+					{28, "Image simulateur, sans choix", "16000"},
+					{29, "Image simulateur, avec choix", "16000"},
+					{30, "Image logo, avec choix", "8632"},
+					{31, "Image simulateur titres, sans choix", "3302"},
+					{32, "Image simulateur titres, avec choix", "3302"}
+					})
+				in
+					Source

@@ -1,0 +1,33 @@
+table Objectifs
+
+	measure 'Objectif choisi' = SELECTEDVALUE ( Objectifs[Objectif], 95 )
+		formatString: 0
+
+	measure 'Écart à l''objectif' = [Objectif choisi] - [Disponibilité]
+		formatString: 0.0
+
+	/// Calcul : production de la période divisée par sa disponibilité, multipliée par les points à gagner. Suppose la même production par point.
+	measure 'GWh gagnés' = DIVIDE ( [Production], [Disponibilité] ) * [Écart à l'objectif]
+		formatString: #,0
+
+	/// Calcul : points de disponibilité à gagner, en jours de marche par unité.
+	measure 'Jours gagnés' = DIVIDE ( [Écart à l'objectif], 100 ) * SUM ( Periodes[Jours] )
+		formatString: 0.0
+
+	column Objectif
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: Objectif
+
+	partition Objectifs = m
+		mode: import
+		source =
+				let
+					Source = #table(type table [#"Objectif" = Int64.Type], {
+					{94},
+					{95},
+					{96},
+					{97}
+					})
+				in
+					Source

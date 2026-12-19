@@ -1,0 +1,33 @@
+table Technologies
+
+	measure 'Capacité 2030' = SUM ( Technologies[MW 2030] )
+		formatString: #,0
+
+	column Technologie
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Technologie
+
+	column Rang
+		dataType: int64
+		isHidden
+		summarizeBy: none
+		sourceColumn: Rang
+
+	column 'MW 2030'
+		dataType: int64
+		isHidden
+		summarizeBy: none
+		sourceColumn: MW 2030
+
+	partition Technologies = m
+		mode: import
+		source =
+				let
+					Source = #table(type table [#"Technologie" = text, #"Rang" = Int64.Type, #"MW 2030" = Int64.Type], {
+					{"Charbon", 1, 2000},
+					{"Gaz", 2, 1800},
+					{"Renouvelable", 3, 4840}
+					})
+				in
+					Source

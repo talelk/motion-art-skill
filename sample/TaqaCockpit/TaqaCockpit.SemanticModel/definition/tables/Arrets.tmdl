@@ -1,0 +1,47 @@
+table Arrets
+
+	measure 'Jours arrêt' = VAR __d = SUM ( Arrets[Durée] ) RETURN IF ( ISBLANK ( COUNTROWS ( Arrets ) ), BLANK (), IF ( ISBLANK ( __d ), "non précisé", "" & __d ) )
+
+	column Période
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Période
+
+	column Unité
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: Unité
+
+	column Nature
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Nature
+
+	column Durée
+		dataType: int64
+		isHidden
+		summarizeBy: none
+		sourceColumn: Durée
+
+	partition Arrets = m
+		mode: import
+		source =
+				let
+					Source = #table(type table [#"Période" = text, #"Unité" = Int64.Type, #"Nature" = text, #"Durée" = Int64.Type], {
+					{"2023", 1, "Révision mineure", 25},
+					{"2023", 5, "Révision mineure", 25},
+					{"2024", 2, "Révision mineure", 25},
+					{"2024", 3, "Inspection", 11},
+					{"2025", 6, "Révision mineure", 25},
+					{"2025", 1, "Inspection", null},
+					{"2025", 3, "Inspection", null},
+					{"2025", 4, "Inspection", null},
+					{"2025", 5, "Inspection", 5},
+					{"S1 2026", 3, "Révision mineure", 25},
+					{"S1 2026", 1, "Inspection", 10},
+					{"S1 2026", 2, "Inspection", 6},
+					{"S1 2026", 5, "Inspection", 10},
+					{"S1 2026", 6, "Inspection", 12}
+					})
+				in
+					Source

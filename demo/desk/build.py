@@ -16,6 +16,7 @@ EDITIONS = {"nouvelair": ("NouvelairDesk", "Nouvelair operations, concept", ("ca
             "keyrus": ("KeyrusDesk", "Keyrus, rapport non officiel", ("keyrus",), "fr-FR", "Aperçu dans un navigateur. Tableaux, graphiques et boutons natifs imités. Pas encore ouvert dans Power BI Desktop."),
             "mg": ("MagasinGeneral", "Magasin Général, rapport non officiel", (), "fr-FR", "Aperçu dans un navigateur. Tableaux, graphiques et boutons natifs imités. Pas encore ouvert dans Power BI Desktop."),
             "smart": ("SmartDesk", "SMART Tunisie, rapport non officiel", (), "fr-FR", "Aperçu dans un navigateur. Tableaux, graphiques et boutons natifs imités. Pas encore ouvert dans Power BI Desktop."),
+            "cockpit": ("TaqaCockpit", "TAQA Morocco, édition application, maquette", (), "fr-FR", "Aperçu dans un navigateur. Tableaux, graphiques et boutons natifs imités. Pas encore ouvert dans Power BI Desktop."),
             "taqa": ("TaqaMorocco", "TAQA Morocco, maquette", (), "fr-FR", "Aperçu dans un navigateur. Tableaux, graphiques et boutons natifs imités. Pas encore ouvert dans Power BI Desktop."),
             "warda": ("WardaDesk", "Warda, concept", (), "fr-FR", "Aperçu du rapport dans un navigateur, données fictives. Tableaux, graphiques et boutons natifs imités. Pas encore ouvert dans Power BI Desktop.")}
 OWN = next((k for k in EDITIONS if k in sys.argv), None)

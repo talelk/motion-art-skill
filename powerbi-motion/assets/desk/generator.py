@@ -65,7 +65,8 @@ class Page:
         self.id = hashlib.sha1(f"page {name}".encode()).hexdigest()[:20]
         self.m, self.gap = grid["margin"], grid["gap"]
         self.inner = grid["width"] - 2 * self.m
-        self.visuals, self.interactions, self.background = [], [], None
+        self.visuals, self.interactions, self.background, self.hidden = [], [], None, False
+        self.bookmarks = []  # (name, title, {visual: shown}) : see app.drawer
         run = lambda t, size, weight: {"textRuns": [{"value": t, "textStyle": {"fontSize": size, "fontWeight": weight}}]}
         self.add("title", (self.m, 20, 780, 72), {
             "visualType": "textbox",
@@ -86,11 +87,21 @@ class Page:
                 "displayOption": "FitToPage", "height": self.grid["height"], "width": self.grid["width"]}
         if self.interactions:
             page["visualInteractions"] = [{"source": a, "target": b, "type": "NoFilter"} for a, b in self.interactions]
+        if self.hidden:
+            page["visibility"] = "HiddenInViewMode"
         if self.background:
             page["objects"] = {"background": [{"properties": {"color": {"solid": {"color": lit(f"'{self.background}'")}}, "transparency": lit("0D")}}]}
         yield f"{self.id}/page.json", page
         for v in self.visuals:
             yield f"{self.id}/visuals/{v['name']}/visual.json", v
+
+
+def bookmark(page, name, title, shown):
+    """A bookmark that only shows or hides the visuals it names. It keeps every choice of the reader. Structure from a report published by Microsoft."""
+    kinds = {v["name"]: v["visual"]["visualType"] for v in page.visuals}
+    state = {n: {"singleVisual": {"visualType": kinds[n], "objects": {}, **({} if on else {"display": {"mode": "hidden"}})}} for n, on in shown.items()}
+    return {"$schema": SCHEMA + "item/report/definition/bookmark/2.1.0/schema.json", "displayName": title, "name": name, "options": {"applyOnlyToTargetVisuals": True, "targetVisualNames": list(shown), "suppressData": True},
+            "explorationState": {"version": "1.3", "activeSection": page.id, "sections": {page.id: {"visualContainers": state}}}}
 
 
 # Checks -----------------------------------------------------------------------
@@ -207,6 +218,11 @@ def report_files(name, pages, look, theme_file, packages, resources):
     yield "StaticResources/RegisteredResources/" + theme_file, look
     for file, (_, text) in resources.items():
         yield "StaticResources/RegisteredResources/" + file, text
+    marks = [(p, *m) for p in pages for m in p.bookmarks]
+    for p, mark, title, shown in marks:
+        yield f"definition/bookmarks/{mark}.bookmark.json", bookmark(p, mark, title, shown)
+    if marks:
+        yield "definition/bookmarks/bookmarks.json", {"$schema": SCHEMA + definition + "bookmarksMetadata/1.0.0/schema.json", "items": [{"name": m[1]} for m in marks]}
     yield "definition/pages/pages.json", {"$schema": SCHEMA + definition + "pagesMetadata/1.0.0/schema.json", "pageOrder": [p.id for p in pages], "activePageName": pages[0].id}
     for p in pages:
         for path, data in p.files():
@@ -250,7 +266,7 @@ def write_project(b, target, pages, look, theme_file, functions, culture="en-US"
     """Write the PBIP folder, once every check has passed and every file is ready. An older build of the same report is replaced.
 
     pages: function (GUID of each custom visual) that returns the pages. visuals: {key: packaged .pbiviz.json}.
-    resources: {file name: (kind, text)}. tables: names to keep. extra: {table: more measures}.
+    resources: {file name: (kind, text or bytes)}, such as {"site.jpg": ("Image", photo)}. tables: names to keep. extra: {table: more measures}.
     """
     check_model(b)
     target, name = Path(target), Path(target).name
@@ -261,6 +277,10 @@ def write_project(b, target, pages, look, theme_file, functions, culture="en-US"
     for _, _, own in packed.values():
         files |= {f"{name}.Report/{path}": data for path, data in own.items()}
     built = pages({key: guid for key, (guid, _, _) in packed.items()})
+    if getattr(b, "CHECKS", None):
+        import recette  # needs kit and native, which read the colours of the report
+        built = recette.attach(b, built, {"width": 1440, "height": 900, "margin": 40, "gap": 16}, functions, culture)
+        check_model(b)
     files |= {f"{name}.Report/{path}": data for path, data in report_files(name, built, look, theme_file, [p for _, p, _ in packed.values()], resources or {})}
     files |= {f"{name}.SemanticModel/{path}": data for path, data in model_files(b, functions, culture, tables, extra)}
     if getattr(b, "SOURCES", None) is not None:
@@ -270,6 +290,9 @@ def write_project(b, target, pages, look, theme_file, functions, culture="en-US"
     for path, data in files.items():
         p = target / path
         p.parent.mkdir(parents=True, exist_ok=True)
+        if isinstance(data, bytes):
+            p.write_bytes(data)
+            continue
         p.write_text(data if isinstance(data, str) else json.dumps(data, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     print(f"Wrote {target}")
 
@@ -279,17 +302,18 @@ class Model:
     json, SKILL, Page = json, SKILL, Page
     lit, field, projection = staticmethod(lit), staticmethod(field), staticmethod(projection)
 
-    def __init__(self, tables, measures, relationships=(), visible=(), sources=None, table_sources=None, totals=(), conflicts=(), notes=None):
+    def __init__(self, tables, measures, relationships=(), visible=(), sources=None, table_sources=None, totals=(), conflicts=(), notes=None, checks=()):
         self.TABLES, self.MEASURES, self.RELATIONSHIPS, self.VISIBLE_NUMBERS = tables, measures, relationships, set(visible)
         self.SOURCES, self.TABLE_SOURCES, self.TOTALS, self.CONFLICTS = sources, table_sources or {}, totals, conflicts
+        self.CHECKS = checks  # figures from the documents, for the acceptance page: see recette.py
         self.NOTES = notes  # {measure: sentence for the Data pane}
 
     def measure(self, name):
         return measure(self, name)
 
-    def build(self, target, pages, culture="en-US", data=DATA_ROLES, visuals=None):
+    def build(self, target, pages, culture="en-US", data=DATA_ROLES, visuals=None, resources=None):
         """pages: function (b, grid, guids). Returns the folder."""
         _, grid, look, functions = compile_tokens()
         name = Path(target).name
-        write_project(self, target, lambda guids: pages(self, grid, guids), own_look(look, name, data), f"{name}Light.json", functions, culture, visuals)
+        write_project(self, target, lambda guids: pages(self, grid, guids), own_look(look, name, data), f"{name}Light.json", functions, culture, visuals, resources)
         return Path(target)

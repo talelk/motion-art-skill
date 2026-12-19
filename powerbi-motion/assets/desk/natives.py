@@ -49,7 +49,8 @@ class Draw:
         for combo in seen:
             here = flt | {g: {x} for g, x in zip(groups, combo, strict=True)}
             cells = [(combo[groups.index(self.column(p))] if self.column(p) else self.run(f"[{p['field']['Measure']['Property']}]", here)) for p in projections]
-            if any(c is not None for p, c in zip(projections, cells, strict=True) if not self.column(p)):
+            figures = [c for p, c in zip(projections, cells, strict=True) if not self.column(p)]
+            if not figures or any(c is not None for c in figures):  # a list without any measure keeps every row
                 out.append((here, cells))
         return out
 
@@ -141,8 +142,10 @@ class Draw:
 
     def tabs(self, v, names):
         c = lambda part, name, state: self.color(prop(v, part, name, state), {})
-        css = f"--on:{c('fill', 'fillColor', 'selected')};--t:{c('text', 'fontColor', 'default')};--ot:{c('text', 'fontColor', 'selected')};--hv:{c('fill', 'fillColor', 'hover')};--r:{100 * number(prop(v, 'shape', 'rectangleRoundedCurve', 'default')) / 50 * .18:.0f}px;gap:{number(prop(v, 'layout', 'cellPadding'))}px;grid-template-columns:repeat({number(prop(v, 'layout', 'columnCount')):.0f},1fr);font-size:{pt(prop(v, 'text', 'fontSize', 'default'))}"
-        return css, "".join(f"<button data-go='{n}'>{n}</button>" for n in names)
+        clear = prop(v, 'fill', 'transparency', 'selected')
+        left = prop(v, 'text', 'leftMargin', 'default')
+        css = f"--on:{'transparent' if clear and number(clear) == 100 else c('fill', 'fillColor', 'selected')};{f'--al:left;--pl:{number(left):.0f}px;' if left else ''}--t:{c('text', 'fontColor', 'default')};--ot:{c('text', 'fontColor', 'selected')};--hv:{c('fill', 'fillColor', 'hover')};--r:{100 * number(prop(v, 'shape', 'rectangleRoundedCurve', 'default')) / 50 * .18:.0f}px;gap:{number(prop(v, 'layout', 'cellPadding'))}px;grid-template-columns:repeat({number(prop(v, 'layout', 'columnCount')):.0f},1fr);font-size:{pt(prop(v, 'text', 'fontSize', 'default'))}"
+        return css, "".join(f"<button data-go='{H.escape(n, quote=True)}'>{H.escape(n)}</button>" for n in names)
 
     def slicer(self, v):
         o, s = v["objects"], "selection:selected"

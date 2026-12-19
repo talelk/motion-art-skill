@@ -32,7 +32,7 @@ MEASURES = {
     "Years": {"Chosen year": ("SELECTEDVALUE ( Years[Year], 2025 )", "0")},
     "Desk": {**{k: (v, None) for k, v in {**pages.CARDS, **pages.COLORS}.items()}, "Desk style": (kit.style(), None)},
 }
-MODEL = generator.Model(data.TABLES, MEASURES, data.RELATIONSHIPS, data.VISIBLE, data.SOURCES, data.TABLE_SOURCES, data.TOTALS, data.CONFLICTS, data.NOTES)
+MODEL = generator.Model(data.TABLES, MEASURES, data.RELATIONSHIPS, data.VISIBLE, data.SOURCES, data.TABLE_SOURCES, data.TOTALS, data.CONFLICTS, data.NOTES, data.CHECKS)
 
 
 def main(task="build", fonts=None):

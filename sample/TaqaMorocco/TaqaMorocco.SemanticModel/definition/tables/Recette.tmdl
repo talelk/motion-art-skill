@@ -1,0 +1,63 @@
+table Recette
+
+	measure 'Recette obtenu' = SWITCH ( SELECTEDVALUE ( 'Recette'[N] ), 1, FORMAT ( CALCULATE ( [EBITDA], Comptes[Année] = 2025 ), "0", "en-US" ), 2, FORMAT ( CALCULATE ( [Résultat exploitation], Comptes[Année] = 2025 ), "0", "en-US" ), 3, FORMAT ( CALCULATE ( [Résultat net], Comptes[Année] = 2025 ), "0", "en-US" ), 4, FORMAT ( SUMX ( ALL ( Causes ), [Effet] ), "0", "en-US" ), 5, FORMAT ( [Capacité 2030], "0", "en-US" ), 6, FORMAT ( [Investissement], "0.00", "en-US" ), 7, FORMAT ( LEN ( [Card scene] ), "0", "en-US" ), 8, FORMAT ( LEN ( [Card recit] ), "0", "en-US" ), 9, FORMAT ( LEN ( CALCULATE ( [Card recit], 'Recit'[Chapitre] = "5. L'avancement" ) ), "0", "en-US" ), 10, FORMAT ( LEN ( [Card lecons] ), "0", "en-US" ), 11, FORMAT ( LEN ( [Card plateau] ), "0", "en-US" ), 12, FORMAT ( LEN ( [Card capacite] ), "0", "en-US" ), 13, FORMAT ( LEN ( [Card carte] ), "0", "en-US" ), 14, FORMAT ( LEN ( [Card projets] ), "0", "en-US" ), 15, FORMAT ( LEN ( CALCULATE ( [Card projets], 'Metiers'[Métier] = "Transfert d'eau" ) ), "0", "en-US" ), 16, FORMAT ( LEN ( [Card projets titres] ), "0", "en-US" ), 17, FORMAT ( LEN ( [Card centrale] ), "0", "en-US" ), 18, FORMAT ( LEN ( CALCULATE ( [Card centrale], 'Periodes'[Période] = "S1 2026", 'Objectifs'[Objectif] = 97 ) ), "0", "en-US" ), 19, FORMAT ( LEN ( [Card centrale titres] ), "0", "en-US" ), 20, FORMAT ( LEN ( [Card objectif] ), "0", "en-US" ), 21, FORMAT ( LEN ( CALCULATE ( [Card objectif], 'Periodes'[Période] = "S1 2026", 'Objectifs'[Objectif] = 97 ) ), "0", "en-US" ), 22, FORMAT ( LEN ( [Card resultats] ), "0", "en-US" ), 23, FORMAT ( LEN ( CALCULATE ( [Card resultats], 'Depart'[Depuis] = 2024, 'Comptes'[Année] = 2025 ) ), "0", "en-US" ), 24, FORMAT ( LEN ( [Card chiffres] ), "0", "en-US" ), "" )
+
+	measure 'Recette verdict' = SWITCH ( SELECTEDVALUE ( 'Recette'[N] ), 1, IF ( ABS ( CALCULATE ( [EBITDA], Comptes[Année] = 2025 ) - 3199 ) <= 0.0032, "OK", "KO" ), 2, IF ( ABS ( CALCULATE ( [Résultat exploitation], Comptes[Année] = 2025 ) - 2443 ) <= 0.5000, "OK", "KO" ), 3, IF ( ABS ( CALCULATE ( [Résultat net], Comptes[Année] = 2025 ) - 981 ) <= 0.5000, "OK", "KO" ), 4, IF ( ABS ( SUMX ( ALL ( Causes ), [Effet] ) - -470 ) <= 0.5000, "OK", "KO" ), 5, IF ( ABS ( [Capacité 2030] - 8640 ) <= 0.0086, "OK", "KO" ), 6, IF ( ABS ( [Investissement] - 143.1000 ) <= 0.0500, "OK", "KO" ), 7, IF ( ABS ( LEN ( [Card scene] ) - 4280 ) <= 11, "OK", "KO" ), 8, IF ( ABS ( LEN ( [Card recit] ) - 27778 ) <= 70, "OK", "KO" ), 9, IF ( ABS ( LEN ( CALCULATE ( [Card recit], 'Recit'[Chapitre] = "5. L'avancement" ) ) - 15846 ) <= 40, "OK", "KO" ), 10, IF ( ABS ( LEN ( [Card lecons] ) - 4518 ) <= 12, "OK", "KO" ), 11, IF ( ABS ( LEN ( [Card plateau] ) - 22676 ) <= 57, "OK", "KO" ), 12, IF ( ABS ( LEN ( [Card capacite] ) - 5017 ) <= 13, "OK", "KO" ), 13, IF ( ABS ( LEN ( [Card carte] ) - 6242 ) <= 16, "OK", "KO" ), 14, IF ( ABS ( LEN ( [Card projets] ) - 10986 ) <= 28, "OK", "KO" ), 15, IF ( ABS ( LEN ( CALCULATE ( [Card projets], 'Metiers'[Métier] = "Transfert d'eau" ) ) - 11000 ) <= 28, "OK", "KO" ), 16, IF ( ABS ( LEN ( [Card projets titres] ) - 3553 ) <= 9, "OK", "KO" ), 17, IF ( ABS ( LEN ( [Card centrale] ) - 11281 ) <= 29, "OK", "KO" ), 18, IF ( ABS ( LEN ( CALCULATE ( [Card centrale], 'Periodes'[Période] = "S1 2026", 'Objectifs'[Objectif] = 97 ) ) - 11148 ) <= 28, "OK", "KO" ), 19, IF ( ABS ( LEN ( [Card centrale titres] ) - 6487 ) <= 17, "OK", "KO" ), 20, IF ( ABS ( LEN ( [Card objectif] ) - 3443 ) <= 9, "OK", "KO" ), 21, IF ( ABS ( LEN ( CALCULATE ( [Card objectif], 'Periodes'[Période] = "S1 2026", 'Objectifs'[Objectif] = 97 ) ) - 3859 ) <= 10, "OK", "KO" ), 22, IF ( ABS ( LEN ( [Card resultats] ) - 10161 ) <= 26, "OK", "KO" ), 23, IF ( ABS ( LEN ( CALCULATE ( [Card resultats], 'Depart'[Depuis] = 2024, 'Comptes'[Année] = 2025 ) ) - 10144 ) <= 26, "OK", "KO" ), 24, IF ( ABS ( LEN ( [Card chiffres] ) - 7025 ) <= 18, "OK", "KO" ), BLANK () )
+
+	measure 'Recette couleur' = IF ( [Recette verdict] = "OK", "#0F7B4F", "#B3261E" )
+
+	measure 'Recette noir' = "#16202C"
+
+	measure 'Recette blanc' = "#FFFFFF"
+
+	measure 'Card recette' = VAR __ok = COUNTROWS ( FILTER ( ALL ( 'Recette' ), [Recette verdict] = "OK" ) ) + 0 VAR __svg = "<svg xmlns='http://www.w3.org/2000/svg' width='1360' height='108' viewBox='0 0 1360 108'>" & "<style>text{font-family:'Segoe UI',Selawik,Arial,sans-serif}@keyframes go{to{transform:translateX(220px)}}.go{animation:go 2.4s ease-in-out infinite alternate}</style><rect width='1360' height='108' rx='10' style='fill:#F3F6F9'/><circle cx='54' cy='54' r='26' style='fill:" & IF ( __ok = 24, "#0F7B4F", "#B3261E" ) & "'/><path d='" & IF ( __ok = 24, "M42 55l8 8l16 -17", "M44 44l20 20M64 44l-20 20" ) & "' fill='none' stroke='#FFFFFF' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'/><text x='98' y='50' style='font-size:24px;font-weight:600;fill:#16202C'>" & KR.Svg.Text ( __ok & " / 24 contrôles réussis" ) & "</text><text x='98' y='76' style='font-size:14px;fill:#5A6675'>" & KR.Svg.Text ( IF ( __ok = 24, "Le moteur de Power BI donne les valeurs attendues.", "Regarder les lignes KO du tableau." ) ) & "</text><text x='760' y='42' style='font-size:14px;fill:#16202C'>Lettres à vérifier : é è ç à œ, R&amp;D, l'été, 12 %</text><text x='760' y='76' style='font-size:14px;fill:#16202C'>Ce point doit se déplacer sans arrêt.</text><path d='M1080 71h220' stroke='#C9D3DC' stroke-width='3'/><circle class='go' cx='1080' cy='71' r='8' style='fill:#0F7B4F'/></svg>" RETURN "data:image/svg+xml;utf8," & SUBSTITUTE ( SUBSTITUTE ( __svg, "%", "%25" ), "#", "%23" )
+		dataCategory: ImageUrl
+		displayFolder: Pictures
+
+	column N
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: N
+
+	column Controle
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Controle
+
+	column Attendu
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Attendu
+
+	partition Recette = m
+		mode: import
+		source =
+				let
+					Source = #table(type table [#"N" = Int64.Type, #"Controle" = text, #"Attendu" = text], {
+					{1, "EBITDA 2025, MDH", "3199"},
+					{2, "Résultat d'exploitation 2025, MDH", "2443"},
+					{3, "Résultat net part du groupe 2025, MDH", "981"},
+					{4, "Somme des six effets, 2022 à 2025", "-470"},
+					{5, "Capacité au terme du programme, MW", "8640"},
+					{6, "Investissements, Md DH", "143.10"},
+					{7, "Image scene, sans choix", "4280"},
+					{8, "Image recit, sans choix", "27778"},
+					{9, "Image recit, avec choix", "15846"},
+					{10, "Image lecons, sans choix", "4518"},
+					{11, "Image plateau, sans choix", "22676"},
+					{12, "Image capacite, sans choix", "5017"},
+					{13, "Image carte, sans choix", "6242"},
+					{14, "Image projets, sans choix", "10986"},
+					{15, "Image projets, avec choix", "11000"},
+					{16, "Image projets titres, sans choix", "3553"},
+					{17, "Image centrale, sans choix", "11281"},
+					{18, "Image centrale, avec choix", "11148"},
+					{19, "Image centrale titres, sans choix", "6487"},
+					{20, "Image objectif, sans choix", "3443"},
+					{21, "Image objectif, avec choix", "3859"},
+					{22, "Image resultats, sans choix", "10161"},
+					{23, "Image resultats, avec choix", "10144"},
+					{24, "Image chiffres, sans choix", "7025"}
+					})
+				in
+					Source

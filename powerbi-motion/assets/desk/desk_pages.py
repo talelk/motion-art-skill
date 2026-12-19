@@ -4,7 +4,7 @@ from pathlib import Path
 
 from frame import TOP, head, picture, slicer, start
 from native import Native
-from system import ICONS, I, N, PAD, RADIUS, S, T, TOKENS, after, box, chip, each, icon, key, line, panel, plate, role, star, svg, tone, when, words
+from system import I, N, PAD, RADIUS, S, T, TOKENS, after, box, chip, each, icon, key, line, panel, plate, role, star, svg, tone, when, words
 
 MAP = json.loads((Path(__file__).parent / "land.json").read_text())  # Natural Earth 1:50m, public domain, equal-area projection around Casablanca
 PICKED = 'VAR __names = CONCATENATEX ( VALUES ( Route[Route] ), Route[Route], " " ) VAR __one = SELECTEDVALUE ( Route[City], "" ) '
@@ -67,6 +67,7 @@ BULLET = svg(CW, CH, box(0, 5, CW, 8, "sunken") + f"<rect class='wide' y='5' wid
              "VAR __max = MAXX ( ALL ( Route ), MAX ( [Delay cost], [Delay budget] ) )", test="NOT ISBLANK ( [Flights] )")
 
 NETWORK = {"Card worst route": WORST, "Card world": WORLD, "Card routes": ROUTES, "Card on time plate": P_ONTIME, "Card missed plate": P_MISSED, "Card route plate": P_TABLE, "Card days cell": STRIP, "Card budget cell": BULLET}
+ICON_SET = ["armchair", "banknote", "calendar-days", "circle-check", "clock", "gauge", "hourglass", "layout-dashboard", "list-ordered", "map", "moon", "moon-star", "palette", "plane", "plane-landing", "route", "split", "sun", "target", "ticket", "timer", "trending-up", "users", "wallet"]  # the icons of this report, out of the larger set in icons.json
 
 
 def network_page(b, grid):
@@ -125,7 +126,7 @@ PARTS = panel(696, 368, "Parts", "layout-dashboard", f"""
 {words(PAD, 80, "Chips", "small", "muted")}{chip(100, 90, '"89% board"', "teal-tint", "teal-strong")}{chip(180, 90, '"46 late"', "red-tint", "red-strong")}{chip(272, 90, '"2 to plan"', "amber-tint", "amber-strong")}{chip(352, 90, '"Neutral"')}
 {words(PAD, 142, "Bar against a budget", "small", "muted")}{box(PAD, 156, 280, 8, "sunken")}<g class='wide'>{box(PAD, 156, 210, 8, "teal")}</g>{box(250, 153, 2, 14, "ink", "mark")}{words(340, 142, "Selected and quiet", "small", "muted")}{box(340, 156, 120, 8, "teal")}{box(472, 156, 120, 8, "teal-soft")}
 {words(PAD, 198, "Legend", "small", "muted")}{key(PAD, 220, "teal", "Already seated")}{key(140, 220, "amber", "Late connection")}{key(270, 220, "red", "Misses it")}
-{words(PAD, 250, "Icons, 2 px line on a 24 grid", "small", "muted")}{"".join(box(PAD + i % 12 * 55, 260 + i // 12 * 44, 38, 38, "teal-tint", "control") + icon(n, PAD + 9 + i % 12 * 55, 269 + i // 12 * 44, 20) for i, n in enumerate(ICONS))}
+{words(PAD, 250, "Icons, 2 px line on a 24 grid", "small", "muted")}{"".join(box(PAD + i % 12 * 55, 260 + i // 12 * 44, 38, 38, "teal-tint", "control") + icon(n, PAD + 9 + i % 12 * 55, 269 + i // 12 * 44, 20) for i, n in enumerate(ICON_SET))}
 {words(PAD, 358, "Lucide icons, ISC licence", "cap", "muted")}""")
 _moves = (("Draw", "routes", "<path class='draw' d='M0 30 Q40 -10 80 12' pathLength='100' stroke-dasharray='100' style='fill:none;stroke:var(--n-teal)' stroke-width='4' stroke-linecap='round'/>"), ("Rise", "columns", "".join(f"<rect class='rise' x='{i * 16}' y='{36 - h}' width='11' height='{h}' rx='{RADIUS['mark']}' style='fill:var(--n-teal);animation-delay:{i * .1:.1f}s'/>" for i, h in enumerate((14, 24, 18, 34, 28)))),
           ("Pop", "people, places", "".join(f"<circle class='pop' cx='{8 + i * 20}' cy='22' r='7' style='fill:var(--n-amber);animation-delay:{i * .12:.2f}s'/>" for i in range(4))), ("Ping", "needs a look", "<circle class='ping' cx='40' cy='20' r='9' style='fill:none;stroke:var(--n-red)' stroke-width='2'/><circle cx='40' cy='20' r='6' style='fill:var(--n-red)'/>"), ("Flow", "live traffic", "<path d='M0 20 H80' style='stroke:var(--n-teal-dim)' stroke-width='4' stroke-linecap='round'/><path class='flow' d='M0 20 H80' pathLength='100' stroke-dasharray='14 86' style='stroke:var(--night-ink)' stroke-width='2' stroke-linecap='round'/>"))

@@ -18,3 +18,4 @@ ref table Region
 ref table Cycle
 ref table Jours
 ref table Desk
+ref table Recette

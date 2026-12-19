@@ -1,0 +1,61 @@
+table Recette
+
+	measure 'Recette obtenu' = SWITCH ( SELECTEDVALUE ( 'Recette'[N] ), 1, FORMAT ( [Flights], "0", "en-US" ), 2, FORMAT ( [Seat count], "0", "en-US" ), 3, FORMAT ( [Late flights], "0", "en-US" ), 4, FORMAT ( LEN ( [Card overview] ), "0", "en-US" ), 5, FORMAT ( LEN ( [Card sea] ), "0", "en-US" ), 6, FORMAT ( LEN ( [Card facts] ), "0", "en-US" ), 7, FORMAT ( LEN ( [Card world] ), "0", "en-US" ), 8, FORMAT ( LEN ( CALCULATE ( [Card world], 'Route'[Base] = "Tunis" ) ), "0", "en-US" ), 9, FORMAT ( LEN ( [Card routes] ), "0", "en-US" ), 10, FORMAT ( LEN ( CALCULATE ( [Card routes], 'Route'[Base] = "Tunis" ) ), "0", "en-US" ), 11, FORMAT ( LEN ( CALCULATE ( [Card sea], 'Route'[Base] = "Tunis" ) ), "0", "en-US" ), 12, FORMAT ( LEN ( [Card network titles] ), "0", "en-US" ), 13, FORMAT ( LEN ( CALCULATE ( [Card network titles], 'Route'[Base] = "Tunis" ) ), "0", "en-US" ), 14, FORMAT ( LEN ( [Card day] ), "0", "en-US" ), 15, FORMAT ( LEN ( CALCULATE ( [Card day], 'Delay'[Minutes] = 90 ) ), "0", "en-US" ), 16, FORMAT ( LEN ( CALCULATE ( [Card sea], 'Delay'[Minutes] = 90 ) ), "0", "en-US" ), 17, FORMAT ( LEN ( [Card rotation costs] ), "0", "en-US" ), 18, FORMAT ( LEN ( CALCULATE ( [Card rotation costs], 'Delay'[Minutes] = 90 ) ), "0", "en-US" ), 19, FORMAT ( LEN ( [Card cabin] ), "0", "en-US" ), 20, FORMAT ( LEN ( CALCULATE ( [Card cabin], 'Seats'[Position] = "Window" ) ), "0", "en-US" ), 21, FORMAT ( LEN ( CALCULATE ( [Card sea], 'Seats'[Position] = "Window" ) ), "0", "en-US" ), 22, FORMAT ( LEN ( [Card seats] ), "0", "en-US" ), 23, FORMAT ( LEN ( CALCULATE ( [Card seats], 'Seats'[Position] = "Window" ) ), "0", "en-US" ), "" )
+
+	measure 'Recette verdict' = SWITCH ( SELECTEDVALUE ( 'Recette'[N] ), 1, IF ( ABS ( [Flights] - 990 ) <= 0.0010, "OK", "KO" ), 2, IF ( ABS ( [Seat count] - 180 ) <= 0.0005, "OK", "KO" ), 3, IF ( ABS ( [Late flights] - 15 ) <= 0.0005, "OK", "KO" ), 4, IF ( ABS ( LEN ( [Card overview] ) - 9466 ) <= 24, "OK", "KO" ), 5, IF ( ABS ( LEN ( [Card sea] ) - 3236 ) <= 9, "OK", "KO" ), 6, IF ( ABS ( LEN ( [Card facts] ) - 9714 ) <= 25, "OK", "KO" ), 7, IF ( ABS ( LEN ( [Card world] ) - 27433 ) <= 69, "OK", "KO" ), 8, IF ( ABS ( LEN ( CALCULATE ( [Card world], 'Route'[Base] = "Tunis" ) ) - 27433 ) <= 69, "OK", "KO" ), 9, IF ( ABS ( LEN ( [Card routes] ) - 31587 ) <= 79, "OK", "KO" ), 10, IF ( ABS ( LEN ( CALCULATE ( [Card routes], 'Route'[Base] = "Tunis" ) ) - 26784 ) <= 67, "OK", "KO" ), 11, IF ( ABS ( LEN ( CALCULATE ( [Card sea], 'Route'[Base] = "Tunis" ) ) - 3236 ) <= 9, "OK", "KO" ), 12, IF ( ABS ( LEN ( [Card network titles] ) - 3184 ) <= 8, "OK", "KO" ), 13, IF ( ABS ( LEN ( CALCULATE ( [Card network titles], 'Route'[Base] = "Tunis" ) ) - 3178 ) <= 8, "OK", "KO" ), 14, IF ( ABS ( LEN ( [Card day] ) - 21992 ) <= 55, "OK", "KO" ), 15, IF ( ABS ( LEN ( CALCULATE ( [Card day], 'Delay'[Minutes] = 90 ) ) - 23017 ) <= 58, "OK", "KO" ), 16, IF ( ABS ( LEN ( CALCULATE ( [Card sea], 'Delay'[Minutes] = 90 ) ) - 3236 ) <= 9, "OK", "KO" ), 17, IF ( ABS ( LEN ( [Card rotation costs] ) - 5883 ) <= 15, "OK", "KO" ), 18, IF ( ABS ( LEN ( CALCULATE ( [Card rotation costs], 'Delay'[Minutes] = 90 ) ) - 5883 ) <= 15, "OK", "KO" ), 19, IF ( ABS ( LEN ( [Card cabin] ) - 8978 ) <= 23, "OK", "KO" ), 20, IF ( ABS ( LEN ( CALCULATE ( [Card cabin], 'Seats'[Position] = "Window" ) ) - 8977 ) <= 23, "OK", "KO" ), 21, IF ( ABS ( LEN ( CALCULATE ( [Card sea], 'Seats'[Position] = "Window" ) ) - 3236 ) <= 9, "OK", "KO" ), 22, IF ( ABS ( LEN ( [Card seats] ) - 6161 ) <= 16, "OK", "KO" ), 23, IF ( ABS ( LEN ( CALCULATE ( [Card seats], 'Seats'[Position] = "Window" ) ) - 6163 ) <= 16, "OK", "KO" ), BLANK () )
+
+	measure 'Recette couleur' = IF ( [Recette verdict] = "OK", "#0F7B4F", "#B3261E" )
+
+	measure 'Recette noir' = "#16202C"
+
+	measure 'Recette blanc' = "#FFFFFF"
+
+	measure 'Card recette' = VAR __ok = COUNTROWS ( FILTER ( ALL ( 'Recette' ), [Recette verdict] = "OK" ) ) + 0 VAR __svg = "<svg xmlns='http://www.w3.org/2000/svg' width='1360' height='108' viewBox='0 0 1360 108'>" & "<style>text{font-family:'Segoe UI',Selawik,Arial,sans-serif}@keyframes go{to{transform:translateX(220px)}}.go{animation:go 2.4s ease-in-out infinite alternate}</style><rect width='1360' height='108' rx='10' style='fill:#F3F6F9'/><circle cx='54' cy='54' r='26' style='fill:" & IF ( __ok = 23, "#0F7B4F", "#B3261E" ) & "'/><path d='" & IF ( __ok = 23, "M42 55l8 8l16 -17", "M44 44l20 20M64 44l-20 20" ) & "' fill='none' stroke='#FFFFFF' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'/><text x='98' y='50' style='font-size:24px;font-weight:600;fill:#16202C'>" & KR.Svg.Text ( __ok & " / 23 checks passed" ) & "</text><text x='98' y='76' style='font-size:14px;fill:#5A6675'>" & KR.Svg.Text ( IF ( __ok = 23, "The Power BI engine returns the expected values.", "Look at the KO rows of the table." ) ) & "</text><text x='760' y='42' style='font-size:14px;fill:#16202C'>Letters to check: é è ç à œ, R&amp;D, l'été, 12 %</text><text x='760' y='76' style='font-size:14px;fill:#16202C'>This dot must keep moving.</text><path d='M1080 71h220' stroke='#C9D3DC' stroke-width='3'/><circle class='go' cx='1080' cy='71' r='8' style='fill:#0F7B4F'/></svg>" RETURN "data:image/svg+xml;utf8," & SUBSTITUTE ( SUBSTITUTE ( __svg, "%", "%25" ), "#", "%23" )
+		dataCategory: ImageUrl
+
+	column N
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: N
+
+	column Controle
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Controle
+
+	column Attendu
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Attendu
+
+	partition Recette = m
+		mode: import
+		source =
+				let
+					Source = #table(type table [#"N" = Int64.Type, #"Controle" = text, #"Attendu" = text], {
+					{1, "Flights in November", "990"},
+					{2, "Seats in the cabin", "180"},
+					{3, "Late flights for 45 minutes", "15"},
+					{4, "Picture overview, no choice", "9466"},
+					{5, "Picture sea, no choice", "3236"},
+					{6, "Picture facts, no choice", "9714"},
+					{7, "Picture world, no choice", "27433"},
+					{8, "Picture world, with choices", "27433"},
+					{9, "Picture routes, no choice", "31587"},
+					{10, "Picture routes, with choices", "26784"},
+					{11, "Picture sea, with choices", "3236"},
+					{12, "Picture network titles, no choice", "3184"},
+					{13, "Picture network titles, with choices", "3178"},
+					{14, "Picture day, no choice", "21992"},
+					{15, "Picture day, with choices", "23017"},
+					{16, "Picture sea, with choices", "3236"},
+					{17, "Picture rotation costs, no choice", "5883"},
+					{18, "Picture rotation costs, with choices", "5883"},
+					{19, "Picture cabin, no choice", "8978"},
+					{20, "Picture cabin, with choices", "8977"},
+					{21, "Picture sea, with choices", "3236"},
+					{22, "Picture seats, no choice", "6161"},
+					{23, "Picture seats, with choices", "6163"}
+					})
+				in
+					Source

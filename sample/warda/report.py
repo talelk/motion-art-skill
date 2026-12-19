@@ -32,6 +32,7 @@ base.MEASURES = MEASURES = {
 base.TABLES, base.RELATIONSHIPS = TABLES, RELATIONSHIPS = data.TABLES, data.RELATIONSHIPS
 base.VISIBLE_NUMBERS = {("Renfort", "Renfort")}
 NAME = "WardaDesk"
+base.CHECKS = [("Demande de la semaine", "[Demande]", 41600), ("Production de la semaine", "[Production]", 37700), ("Manque", "[Manque]", 2400)]  # Données fictives, comptées dans data.py
 
 if __name__ == "__main__":
     base.build_edition(NAME, "Light", deck="design", design=pages.pages, visuals=(), culture="fr-FR", data=("red", "gold", "old-gold", "green", "brown", "durum"))

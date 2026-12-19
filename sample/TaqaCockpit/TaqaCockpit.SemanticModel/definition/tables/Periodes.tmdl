@@ -1,0 +1,81 @@
+table Periodes
+
+	measure 'Période choisie' = SELECTEDVALUE ( Periodes[Période], "2025" )
+
+	measure 'Disponibilité' = SUM ( Periodes[Globale] )
+		formatString: 0.0
+
+	measure 'Disponibilité 1 à 4' = SUM ( Periodes[Unités 1 à 4] )
+		formatString: 0.0
+
+	measure 'Disponibilité 5 et 6' = SUM ( Periodes[Unités 5 et 6] )
+		formatString: 0.0
+
+	measure 'Production' = SUM ( Periodes[GWh] )
+		formatString: #,0
+
+	measure 'Production annuelle' = IF ( SELECTEDVALUE ( Periodes[Période] ) = "S1 2026", BLANK (), [Production] )
+		formatString: #,0
+
+	/// Calcul : (1 - disponibilité) x jours de la période. Moyenne par unité.
+	measure 'Jours équivalents' = ( 1 - DIVIDE ( [Disponibilité], 100 ) ) * SUM ( Periodes[Jours] )
+		formatString: 0
+
+	/// Calcul : production divisée par 2 056 MW x 24 h x jours.
+	measure 'Taux utilisation' = DIVIDE ( 1000 * [Production], 2056 * 24 * SUM ( Periodes[Jours] ) )
+		formatString: 0.0%
+
+	column Période
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Période
+
+	column Globale
+		dataType: double
+		isHidden
+		summarizeBy: none
+		sourceColumn: Globale
+
+	column 'Unités 1 à 4'
+		dataType: double
+		isHidden
+		summarizeBy: none
+		sourceColumn: Unités 1 à 4
+
+	column 'Unités 5 et 6'
+		dataType: double
+		isHidden
+		summarizeBy: none
+		sourceColumn: Unités 5 et 6
+
+	column Jours
+		dataType: int64
+		isHidden
+		summarizeBy: none
+		sourceColumn: Jours
+
+	column GWh
+		dataType: int64
+		isHidden
+		summarizeBy: none
+		sourceColumn: GWh
+
+	column Rang
+		dataType: int64
+		isHidden
+		summarizeBy: none
+		sourceColumn: Rang
+
+	partition Periodes = m
+		mode: import
+		source =
+				let
+					Source = #table(type table [#"Période" = text, #"Globale" = number, #"Unités 1 à 4" = number, #"Unités 5 et 6" = number, #"Jours" = Int64.Type, #"GWh" = Int64.Type, #"Rang" = Int64.Type], {
+					{"2022", 93.9, 92.3, 97.0, 365, 15182, 0},
+					{"2023", 93.7, 94.2, 92.6, 365, 14828, 1},
+					{"2024", 93.0, 91.4, 96.1, 366, 14601, 2},
+					{"2025", 92.1, 93.0, 90.5, 365, 14487, 3},
+					{"S1 2026", 86.6, 86.0, 87.6, 181, 6684, 4}
+					})
+				in
+					Source

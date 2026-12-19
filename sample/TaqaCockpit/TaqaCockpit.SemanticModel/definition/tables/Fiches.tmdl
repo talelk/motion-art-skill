@@ -1,0 +1,76 @@
+table Fiches
+
+	column Fiche
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: Fiche
+
+	column Métier
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Métier
+
+	column Nom
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Nom
+
+	column Haut
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Haut
+
+	column Bas
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Bas
+
+	column 'Capacité écrite'
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Capacité écrite
+
+	column Colonne
+		dataType: int64
+		isHidden
+		summarizeBy: none
+		sourceColumn: Colonne
+
+	column Place
+		dataType: int64
+		isHidden
+		summarizeBy: none
+		sourceColumn: Place
+
+	column Signe
+		dataType: int64
+		isHidden
+		summarizeBy: none
+		sourceColumn: Signe
+
+	column 'État écrit'
+		dataType: string
+		summarizeBy: none
+		sourceColumn: État écrit
+
+	partition Fiches = m
+		mode: import
+		source =
+				let
+					Source = #table(type table [#"Fiche" = Int64.Type, #"Métier" = text, #"Nom" = text, #"Haut" = text, #"Bas" = text, #"Capacité écrite" = text, #"Colonne" = Int64.Type, #"Place" = Int64.Type, #"Signe" = Int64.Type, #"État écrit" = text], {
+					{1, "Dessalement", "Station de l'Oriental", "Station de l'Oriental", "", "300 Mm³/an", 3, 0, 0, "Offres de construction reçues"},
+					{2, "Dessalement", "Station de Tanger", "Station de Tanger", "", "150 Mm³/an", 3, 1, 0, "Offres de construction reçues"},
+					{3, "Dessalement", "Station de Souss-Massa", "Station de Souss-Massa", "", "350 Mm³/an", 2, 0, 0, "Études finalisées"},
+					{4, "Dessalement", "Station de Guelmim", "Station de Guelmim", "", "50 Mm³/an", 2, 1, 0, "Études finalisées"},
+					{5, "Dessalement", "Station de Tan-Tan", "Station de Tan-Tan", "", "50 Mm³/an", 2, 2, 0, "Études finalisées"},
+					{6, "Gaz", "Tahaddart 1, reprise", "Tahaddart 1, reprise", "", "400 MW", 1, 0, 1, "Acquisition à finaliser"},
+					{7, "Gaz", "Tahaddart 2 et 3", "Tahaddart 2 et 3", "", "1 400 MW", 3, 2, 1, "Offres de construction reçues"},
+					{8, "Hydrogène", "La Copa, renouvelable dédié", "La Copa, renouvelable", "dédié", "2 000 MW", 1, 1, 2, "Foncier réservé"},
+					{9, "Renouvelable", "Parc éolien de Boujmil, phase 1", "Parc éolien de", "Boujmil, phase 1", "96 MW", 5, 0, 3, "En construction"},
+					{10, "Renouvelable", "Éolien lié à la ligne HVDC", "Éolien lié à la ligne", "HVDC", "1 200 MW", 0, 0, 3, "Accord en finalisation (avril 2026)"},
+					{11, "Renouvelable", "Lié au dessalement, phase 1", "Lié au dessalement,", "phase 1", "300 MW", 3, 3, 3, "Premières offres reçues"},
+					{12, "Réseau", "Ligne HVDC Sud-Centre, 1 400 km", "Ligne HVDC Sud-Centre,", "1 400 km", "3 000 MW", 2, 3, 4, "Études finalisées"},
+					{13, "Transfert d'eau", "Du Sebou à l'Oum Er-Rbia", "Du Sebou à l'Oum", "Er-Rbia", "800 Mm³/an", 3, 4, 5, "Offres préliminaires reçues"}
+					})
+				in
+					Source

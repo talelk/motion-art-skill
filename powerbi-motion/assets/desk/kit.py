@@ -13,7 +13,8 @@ def dress(folder, locale="en-US"):
     """Put the report's tokens.json in place of the desk colours, and its number format in place of the English one."""
     import native  # reads the desk colours when imported, so it comes before the change
     tokens = json.loads((Path(folder) / "tokens.json").read_text(encoding="utf-8"))
-    system.TOKENS["type"], system.TOKENS["Light"], system.TOKENS["Dark"] = tokens["type"], tokens["colors"], tokens["colors"]
+    system.TOKENS["type"], system.TOKENS["Light"], system.TOKENS["Dark"] = tokens["type"], tokens["colors"], {**tokens["colors"], **tokens.get("dark", {})}
+    system.THEMES[:] = ["Clair", "Sombre"] if locale.startswith("fr") else ["Light", "Dark"]
     system.RADIUS.clear()
     system.RADIUS.update(tokens["radius"])
     system.set_locale(locale)
@@ -29,10 +30,12 @@ def formats(locale):
 
 
 def style(extra=""):
-    """DAX for the style element of a report with a single theme. extra is more CSS, placed before the motion."""
-    sheet = "svg{" + "".join(f"--{k}:{v};" for k, v in TOKENS["Light"].items()) + "}text{font-family:'Segoe UI',Selawik,Arial,sans-serif;fill:var(--ink)}.num,.head,.hero{letter-spacing:-.02em}.num,.hero{font-variant-numeric:tabular-nums}"
+    """DAX for the style element. extra is more CSS, placed before the motion. With a "dark" part in tokens.json, it follows the table Theme."""
+    roles = lambda m: "svg{" + "".join(f"--{k}:{v};" for k, v in TOKENS[m].items()) + "}"
+    both = TOKENS["Dark"] != TOKENS["Light"]
+    sheet = ("" if both else roles("Light")) + "text{font-family:'Segoe UI',Selawik,Arial,sans-serif;fill:var(--ink)}.num,.head,.hero{letter-spacing:-.02em}.num,.hero{font-variant-numeric:tabular-nums}"
     sheet += "".join(f".{k}{{font-size:{s}px;font-weight:{w}}}" for k, (s, w) in TOKENS["type"].items()) + ".b{font-weight:600}" + extra + system.MOTION
-    return f'"<style>{sheet}</style>"'
+    return f'"<style>" & IF ( {system.is_dark()}, "{roles("Dark")}", "{roles("Light")}" ) & "{sheet}</style>"' if both else f'"<style>{sheet}</style>"'
 
 
 def color(tests, last):

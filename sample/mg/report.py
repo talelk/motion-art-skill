@@ -30,6 +30,7 @@ base.MEASURES = MEASURES = {
 base.TABLES, base.RELATIONSHIPS = TABLES, RELATIONSHIPS = data.TABLES, data.RELATIONSHIPS
 base.VISIBLE_NUMBERS = {("Jours", "Jours perdus"), ("Ligne", "Rang ligne"), ("Bilan", "Rang bilan"), ("Mouvement", "Rang mouvement")}
 NAME = "MagasinGeneral"
+base.CHECKS = [("Compte 2023, part du ticket", "[Compte 2023]", -68018), ("Compte 2025, part du ticket", "[Compte 2025]", 92479)]  # Chiffres des avis du CMF
 
 if __name__ == "__main__":
     base.build_edition(NAME, "Light", deck="design", design=pages.pages, visuals=(), culture="fr-FR", data=("red", "blue", "orange", "yellow", "green", "ink"))

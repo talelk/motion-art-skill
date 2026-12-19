@@ -1,14 +1,15 @@
 <style>#cur{position:absolute;left:0;top:0;width:26px;height:26px;z-index:9;pointer-events:none;filter:drop-shadow(0 2px 3px rgba(0,0,0,.35))}.canvas,.tags *,.deck *{transition:none!important}</style>
 <script>
-// t, page, choice, and the label of the control the pointer clicks at that moment
+// t, page, choice, the label of the control the pointer clicks at that moment, and {dark: true, open: "label of the button that opens a drawer"}
 const T=/*STEPS*/[];
 const app=document.getElementById('app'),cur=document.createElement('div');cur.id='cur';cur.innerHTML="<svg viewBox='0 0 26 26'><path d='M4 2 L4 21 L9.5 16 L13 24 L16.5 22.5 L13 14.8 L20.5 14.5 Z' fill='/*CURSOR*/' stroke='#fff' stroke-width='1.8' stroke-linejoin='round'/></svg>";app.append(cur);
 const S3=t=>t*t*(3-2*t),C=t=>Math.min(1,Math.max(0,t)),HOME=[1000,700];let last=-1,drawn=-1;
-const place=i=>{if(!T[i]?.[3])return HOME;const p=P.find(p=>p.name===T[i-1][1]),r=[...p.el.querySelectorAll('button')].find(b=>b.textContent===T[i][3]).getBoundingClientRect(),a=app.getBoundingClientRect(),k=a.width/app.offsetWidth;return[(r.left+r.width/2-a.left)/k+4,(r.top+r.height/2-a.top)/k+4]};
-const show=i=>{const[t,page,choice]=T[i],same=here.name===page;window.clock=t;pick(page,...choice);if(!same||i===0)go(page)};
+const place=i=>{if(!T[i]?.[3])return HOME;const p=P.find(p=>p.name===T[i-1][1]),r=[...p.el.querySelectorAll('button')].find(b=>(b.textContent||b.getAttribute('aria-label'))===T[i][3]).getBoundingClientRect(),a=app.getBoundingClientRect(),k=a.width/app.offsetWidth;return[(r.left+r.width/2-a.left)/k+4,(r.top+r.height/2-a.top)/k+4]};
+const show=i=>{const[t,page,choice]=T[i],same=here.name===page;window.clock=t;pick(page,...choice);if(!same||i===0)go(page);
+ const o=T[i][4]||{},was=T[last]?.[4]||{};if(!!o.dark!==!!was.dark)setTheme(o.dark?1:0);if(o.open!==was.open){document.querySelectorAll('[data-layer]').forEach(e=>e.classList.add('off'));if(o.open)mark(here.el.querySelector(`[aria-label="${o.open}"]`).dataset.mark)}};
 window.tour={duration:/*DURATION*/0,async seek(t){
  const i=T.findLastIndex(q=>t>=q[0]),s=T[i];
- if(i!==last){let from=last+1;if(last<0||i!==last+1){from=i;while(from&&T[from-1][1]===s[1])from--}for(let k=from;k<=i;k++)show(k);last=i}
+ if(i!==last){let from=last+1;if(last<0||i!==last+1){from=i;while(from&&T[from-1][1]===s[1])from--}for(let k=from;k<=i;k++){show(k);last=k}}
  const A=i?place(i):HOME,n=T[i+1],B=n?place(i+1):A,u=n?S3(C((t-(n[0]-1))/.85)):0;
  cur.style.transform=`translate(${A[0]+(B[0]-A[0])*u}px,${A[1]+(B[1]-A[1])*u}px)`;await step(t);
  // After a change the pictures paint once more before the frame is taken.

@@ -1,0 +1,43 @@
+"""Cut a photograph to the shape of its card: crop, size for sharp screens, round the corners.
+
+Usage: python3 photo.py source.jpg out.png WIDTH HEIGHT [--radius 20] [--focus 0.5 0.5]
+WIDTH and HEIGHT are those of the card on the page. Needs Pillow. Record the source, author and licence with check_assets.py.
+"""
+import argparse
+import sys
+from pathlib import Path
+
+
+def cut(source, out, width, height, radius=20, focus=(.5, .5), scale=2):
+    """focus: the point of the photograph to keep in view, as two shares from the top left corner."""
+    from PIL import Image, ImageDraw
+    with Image.open(source) as raw:
+        photo = raw.convert("RGB")
+    size = (width * scale, height * scale)
+    k = max(size[0] / photo.width, size[1] / photo.height)
+    w, h = size[0] / k, size[1] / k
+    x, y = (min(max(f * full - part / 2, 0), full - part) for f, full, part in zip(focus, photo.size, (w, h), strict=True))
+    photo = photo.resize(size, Image.Resampling.LANCZOS, box=(x, y, x + w, y + h))
+    mask = Image.new("L", (size[0] * 2, size[1] * 2), 0)
+    ImageDraw.Draw(mask).rounded_rectangle((0, 0, size[0] * 2 - 1, size[1] * 2 - 1), radius * scale * 2, fill=255)
+    photo.putalpha(mask.resize(size, Image.Resampling.LANCZOS))
+    photo.save(out, optimize=True)  # no reduced palette: it breaks skies into bands
+    return k
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
+    parser.add_argument("source", type=Path)
+    parser.add_argument("out", type=Path)
+    parser.add_argument("width", type=int)
+    parser.add_argument("height", type=int)
+    parser.add_argument("--radius", type=int, default=20)
+    parser.add_argument("--focus", type=float, nargs=2, default=(.5, .5), help="point to keep in view, from 0 to 1, left then top")
+    a = parser.parse_args()
+    try:
+        grown = cut(a.source, a.out, a.width, a.height, a.radius, a.focus)
+    except ImportError:
+        sys.exit("FAIL | Pillow is not installed")
+    except OSError as exc:
+        sys.exit(f"FAIL | {exc}")
+    print(f"Wrote {a.out} | {a.out.stat().st_size // 1024} KB" + (f" | LOOK: the photograph is enlarged {grown:.1f} times" if grown > 1.2 else ""))

@@ -8,10 +8,12 @@ Findings have three levels. STOP: Power BI refuses it or shows something false. 
 | --- | --- | --- |
 | Company report | `python3 scripts/new_report.py folder Name --title "Company, concept" --locale fr-FR` | Builds at once. Then `report.py preview` or `report.py film`. See [company reports](company.md) |
 | Deliver a company report | `python3 scripts/deliver.py folder [--fonts folder] [--no-film]` | Build, tests, ZIP, checks, every state, video. Writes `folder/delivery` only when all of it passed |
-| Every offline check | `python3 scripts/check.py project-or-zip [--hints]` | Links, known mistakes, layout, text fit and model hints. Runs the next three checkers |
+| Every offline check | `python3 scripts/check.py project-or-zip [--hints]` | Links, known mistakes, layout, design, text fit and model hints |
 | Links and known mistakes | `python3 scripts/check_pbip.py project-or-zip` | Reads files only, runs no report code |
 | Rectangles | `python3 scripts/check_layout.py Name.Report` | Outside the page, controls over controls, missing alternative text. Counts a control over a picture without listing it |
-| Look at every state | `node scripts/check_preview.cjs preview.html out/ --states 12` | Text over text, clipped text, cut cells, page errors, one capture per state. `PLAYWRIGHT_FROM` is the folder that has `playwright-core` in its `node_modules`. Add `--flat` to leave 3D visuals out |
+| Design | `python3 scripts/check_design.py project/ [--against folder ...]` | Missing colour roles, contrast, grid, icons, repeated pictures, layouts that look alike. See [application pages](app.md) |
+| Photograph for a card | `python3 scripts/photo.py source.jpg out.png WIDTH HEIGHT [--focus x y]` | Cut, sized and with round corners. Needs Pillow |
+| Look at every state | `node scripts/check_preview.cjs preview.html out/ --states 12` | Text over text, clipped text, cut cells, page errors, one capture per state. Adds the dark theme and the open drawer. With 3D visuals, if the page times out, set `CHROME_ARGS='--use-angle=vulkan --enable-gpu --ignore-gpu-blocklist'`. `PLAYWRIGHT_FROM` is the folder that has `playwright-core` in its `node_modules`. Add `--flat` to leave 3D visuals out |
 | Country or region outline | `python3 -I scripts/make_map.py config.json shapes.shp out.json` | Shapefile to short SVG paths, with `merge` for one outline |
 | Logo shapes | `python3 -I scripts/extract_logo.py logo.svg out.json --source "address, owner"` | Vector shapes only. Reports what it ignored |
 | What-if scenario | `python3 scripts/make_scenario.py assets/scenarios/price.json out/` | Needs a benefit and a cost. Templates: price, staffing, discount, capacity |
@@ -24,5 +26,12 @@ Findings have three levels. STOP: Power BI refuses it or shows something false. 
 | Video | `node scripts/make_video.cjs page.html out.mp4` | Records a page with `window.tour`. Label it as a browser preview |
 | Declarative charts | `assets/deneb/*.json` | Ten templates to import in Deneb 2 |
 | Write-back | `assets/actions/record_decision.py` and `.sql` | Fabric function starter. Tested with a stand-in, never deployed |
+
+## Programs from others
+
+Neither is needed, and neither is part of the skill. Ask before installing one for the user.
+
+- [fab-inspector](https://github.com/NatVanG/fab-inspector) (MIT) reads a report against rules, in Docker. Run it without network on a copy, with the folder mounted read-only. It asks for a `.platform` file beside the report. On our reports it warns about colours outside the theme and tables with many objects: both come from the design and can stay.
+- Microsoft's modeling MCP server, `@microsoft/powerbi-modeling-mcp`, can validate and run DAX against a real model. It starts on Linux. It asks the user to accept Microsoft's licence: that decision is theirs. Point it at a copy of the project.
 
 The write-back starter records a request for approval. Do not extend it to command an operational system without the client's control owner.

@@ -1,0 +1,11 @@
+relationship projets_metiers
+	fromColumn: Projets.Métier
+	toColumn: Metiers.Métier
+
+relationship arrets_periodes
+	fromColumn: Arrets.Période
+	toColumn: Periodes.Période
+
+relationship fiches_metiers
+	fromColumn: Fiches.Métier
+	toColumn: Metiers.Métier

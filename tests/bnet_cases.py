@@ -173,7 +173,8 @@ class Native(unittest.TestCase):
         """Stored in reverse, so the first page has the tab on the right, and the report opens on it."""
         root = ROOT / "sample/BnetFibre/BnetFibre.Report/definition/pages"
         book = json.loads((root / "pages.json").read_text())
-        names = [json.loads((root / i / "page.json").read_text())["displayName"] for i in book["pageOrder"]]
+        pages = [json.loads((root / i / "page.json").read_text()) for i in book["pageOrder"]]
+        names = [p["displayName"] for p in pages if "visibility" not in p]
         self.assertEqual(names, TITLES[::-1])
         self.assertEqual(book["activePageName"], book["pageOrder"][-1])
 

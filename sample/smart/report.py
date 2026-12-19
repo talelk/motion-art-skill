@@ -30,6 +30,7 @@ base.MEASURES = MEASURES = {
 base.TABLES, base.RELATIONSHIPS = TABLES, RELATIONSHIPS = data.TABLES, data.RELATIONSHIPS
 base.VISIBLE_NUMBERS = {("Jours", "Jours"), ("Compte", "Ordre")}
 NAME = "SmartDesk"
+base.CHECKS = [("Ventes 2025, milliers de dinars", "[Montant 2025]", 444491, 1), ("Ventes 2024, milliers de dinars", "[Montant 2024]", 395084, 1), ("Évolution 2025, %", "100 * [Evolution 2025]", 12.5, .05)]  # Chiffres publiés
 
 if __name__ == "__main__":
     base.build_edition(NAME, "Light", deck="design", design=pages.pages, visuals=(), culture="fr-FR", data=("blue", "sky", "navy", "lime", "red", "amber"))

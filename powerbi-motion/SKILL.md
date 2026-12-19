@@ -17,6 +17,7 @@ Read the guide of the matching row before writing anything. A request can match 
 | --- | --- | --- |
 | Demo or concept for a named company or website | [Company reports](references/company.md), all of it | `scripts/new_report.py` |
 | Designed dashboard, impact, ChartCraft style | [Designed pages](references/desk.md) | `assets/desk/` |
+| Application look: side bar, key figures, photographs, dark mode, filter drawer | [Application pages](references/app.md) | `assets/desk/app.py` |
 | ChartCraft itself: analysis or recreation | [Product patterns](references/chartcraft.md) | Its public pages, read today |
 | One animated card, or cards in an existing report | [KR functions](references/functions.md), [motion patterns](references/motion.md) | [functions.tmdl](assets/dax/functions.tmdl). Below compatibility level 1702: [progress.dax](assets/progress.dax) with [card.visual.json](assets/card.visual.json) |
 | Brand theme, tokens, light and dark | [Design system](references/design.md) | `scripts/design.cjs`, `scripts/build_lab.cjs` |
@@ -48,5 +49,7 @@ Read the guide of the matching row before writing anything. A request can match 
 ## Hand over
 
 Give the files, the steps to open them, one selection to try with its expected result, and whether a custom visual is needed. Deliver a PBIP for an editable project. A PBIX only comes from saving in Power BI Desktop.
+
+A report with `CHECKS` has a hidden acceptance page: ask the user to open it in Power BI Desktop and send a screenshot.
 
 Say what was not tested. A checker or a browser shows structure and layout. Only Power BI Desktop shows that the project opens, refreshes, evaluates its DAX and plays its SVG motion.

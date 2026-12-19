@@ -10,6 +10,7 @@ from pathlib import Path
 
 HERE = Path(__file__).parent
 TOKENS, ICONS = (json.loads((HERE / f).read_text()) for f in ("tokens.json", "icons.json"))
+THEMES = ["Light", "Dark"]  # values of Theme[Theme], in the language of the report. kit.dress() changes them
 RADIUS, PAD, BLEED = TOKENS["radius"], TOKENS["grid"]["pad"], 16
 
 N = lambda e: "{{n: " + str(e) + "}}"
@@ -80,12 +81,17 @@ def after(seconds):
     return f"animation-delay:{N(seconds)}s"
 
 
+def is_dark():
+    """DAX test: the reader chose the dark theme."""
+    return f'SELECTEDVALUE ( Theme[Theme], "{THEMES[0]}" ) = "{THEMES[1]}"'
+
+
 def style():
     """DAX for the style element. Theme is a disconnected one-column table."""
     sheet = lambda m: "svg{" + "".join(f"--{k}:{v};" for k, v in TOKENS[m].items()) + "}"
     fixed = "text{font-family:'Segoe UI',Selawik,Arial,sans-serif;fill:var(--ink)}.num,.hero{letter-spacing:-.02em;font-variant-numeric:tabular-nums}"
     fixed += "".join(f".{k}{{font-size:{s}px;font-weight:{w}}}" for k, (s, w) in TOKENS["type"].items()) + ".b{font-weight:600}.i{fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}" + MOTION
-    return f'''"<style>{fixed}" & IF ( SELECTEDVALUE ( Theme[Theme], "Light" ) = "Dark", "{sheet("Dark")}", "{sheet("Light")}" ) & "</style>"'''
+    return f'''"<style>{fixed}" & IF ( {is_dark()}, "{sheet("Dark")}", "{sheet("Light")}" ) & "</style>"'''
 
 
 def svg(w, h, body, variables="", bleed=0, test=None):

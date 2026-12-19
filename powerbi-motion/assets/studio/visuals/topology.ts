@@ -12,10 +12,10 @@ export class Visual extends Studio {
     if (start) for (let grew = true; grew; ) { grew = false; for (const r of this.rows) if (reached.has(String(r.Source)) && !reached.has(String(r.Target))) { reached.add(String(r.Target)); grew = true; } }
     const size = Math.max(16, Math.min(38, 260 / Math.sqrt(names.length)));
     const data = {
-      nodes: names.map(id => ({ id, style: { size, fill: own.has(id) ? this.risk(own.get(id)) : this.muted, stroke: this.paper, lineWidth: 2, opacity: reached.has(id) ? 1 : 0.2, labelText: id, labelFill: this.ink, labelFontSize: 12, labelFontWeight: 600, labelPlacement: "bottom", halo: !!start && reached.has(id), haloStroke: this.risk(1), haloStrokeOpacity: 0.25, haloLineWidth: 10 } })),
+      nodes: names.map(id => ({ id, style: { size, fill: own.has(id) ? this.risk(own.get(id)) : this.muted, stroke: this.paper, lineWidth: 2, opacity: reached.has(id) ? 1 : 0.2, labelText: id, labelFill: this.ink, labelFontSize: 12, labelStroke: this.paper, labelLineWidth: 4, labelFontWeight: 600, labelPlacement: "bottom", halo: !!start && reached.has(id), haloStroke: this.risk(1), haloStrokeOpacity: 0.25, haloLineWidth: 10 } })),
       edges: this.rows.map(r => { const live = reached.has(String(r.Source)); return { id: "e" + r.index, source: String(r.Source), target: String(r.Target), style: { stroke: live ? (start ? this.risk(1) : this.muted) : this.line, lineWidth: live && start ? 3 : 1.5, opacity: live ? 0.9 : 0.35, endArrow: true, endArrowSize: 8 } }; }),
     } as any;
-    const layouts: any = { layered: { type: "antv-dagre", rankdir: "LR", nodesep: 18, ranksep: 60 }, radial: { type: "radial", unitRadius: Math.min(this.width, this.height) / 5, preventOverlap: true, nodeSize: size + 18 }, circular: { type: "circular", radius: Math.min(this.width, this.height) / 2.7 }, force: { type: "force", linkDistance: 90, nodeStrength: 900, preventOverlap: true, nodeSize: size + 14, animated: false } };
+    const layouts: any = { layered: { type: "antv-dagre", rankdir: "LR", nodesep: 18, ranksep: 60 }, radial: { type: "radial", unitRadius: Math.max(size * 3.4, Math.min(this.width, this.height) / 4), preventOverlap: true, nodeSize: size + 44 }, circular: { type: "circular", radius: Math.min(this.width, this.height) / 2.7 }, force: { type: "force", linkDistance: 90, nodeStrength: 900, preventOverlap: true, nodeSize: size + 14, animated: false } };
     if (changed || !this.graph) {
       this.clear();
       this.stage.replaceChildren();

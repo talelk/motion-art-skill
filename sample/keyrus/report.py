@@ -30,6 +30,7 @@ base.MEASURES = MEASURES = {
 base.TABLES, base.RELATIONSHIPS = TABLES, RELATIONSHIPS = data.TABLES, data.RELATIONSHIPS
 base.VISIBLE_NUMBERS = {("Zone", "Rang")}
 NAME = "KeyrusDesk"
+base.CHECKS = [("Chiffre d'affaires S1 2026, M€", "CALCULATE ( [Chiffre d'affaires], Semestre[Semestre] = \"2026 S1\" )", 170.2, .05)]  # Communiqués publiés
 
 if __name__ == "__main__":
     base.build_edition(NAME, "Light", deck="design", design=pages.pages, visuals=("keyrus",), culture="fr-FR", data=("sky", "violet", "orange", "red", "muted", "line"))

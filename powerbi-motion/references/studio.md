@@ -1,6 +1,10 @@
 # Studio custom visuals
 
-**Status: these eleven visuals compile, type-check and package. They have not been drawn in a browser or in Power BI. Treat them as experimental, and test a visual before showing it to a client.**
+**Status: these eleven visuals draw, resize, filter and finish on a bench that plays the host of Power BI in Chrome. None has run in Power BI. Treat them as experimental, and test a visual before showing it to a client.**
+
+In the lab repository, `node visuals/harness.cjs [visual ...] --out folder` runs the packaged file of each type in a sandboxed frame: no data, data, a click, a filter, a new size. It reports LOOK for an error, a network request, an empty panel or an update that never ends, and it needs a graphics card. It does not judge beauty, so look at the captures.
+
+Choose one studio visual as the hero of a report, never several, and keep a native page or chart that tells the same thing. Known limits: the `radial` topology lets names touch the next node on a graph of fewer than ten nodes, so prefer `layered` or `force`. Race gives each item its own colour because bars change places: keep it under eight items. Rive shows only a message until it has a .riv file.
 
 | Visual | Library | Data roles | Types |
 | --- | --- | --- | --- |

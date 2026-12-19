@@ -16,6 +16,8 @@ SOURCES = {}
 TABLE_SOURCES = {"Years": "layout", "Sales": "sample", "Desk": "layout"}
 # (name, parts, published total, rounding allowed)
 TOTALS = [("Sales 2025", [v[-1] for v in SALES.values()], 117.0, .05)]
+# Figures copied from the documents: (label, DAX, expected[, slack]). They fill the hidden "Acceptance" page, where the Power BI engine checks itself.
+CHECKS = [("Sales 2025", "CALCULATE ( [Sales], Years[Year] = 2025 )", 117.0), ("Growth 2025, %", "CALCULATE ( 100 * [Growth], Years[Year] = 2025 )", 12.5, .05)]
 # (figure, value kept, document, value set aside, document, reason)
 CONFLICTS = []
 # {measure: one sentence for the Data pane of Power BI: what it counts, and its formula when you computed it}

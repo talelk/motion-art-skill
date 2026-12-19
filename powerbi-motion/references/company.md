@@ -18,6 +18,7 @@ Follow these steps for a demo or concept on a real organisation. The deliverable
 
 - One figure, one document, one page. `SOURCES` holds title, page, date and the day you read it. `TABLE_SOURCES` links each table to its documents. The build writes both to `SOURCES.md` beside the project.
 - When two documents disagree, keep one and say which. Prefer the audited or most recent one. Record the pair in `CONFLICTS` and put a footnote on the page.
+- Copy three to eight headline figures from the documents into `CHECKS`. They fill the hidden [acceptance page](#acceptance-page).
 - Add every published total to `TOTALS`, with its rounding. The flows of a picture must add up to the totals it shows, so test that too.
 - Label a figure you computed as computed, with its formula. Mark what you obtained by difference.
 - Keep one scope: do not mix group and company accounts, or a half-year and a year.
@@ -87,6 +88,15 @@ The video is part of the delivery, without being asked.
 2. See a few moments first: `python3 folder/report.py film`, then `node scripts/make_video.cjs folder/film.html --still 3,9,15 --out folder/stills`.
 3. `deliver.py` records it, and decodes the file to its end. Look at frames taken from the file itself.
 4. Deliver again after any change to the report. Call the video a browser preview.
+
+## Acceptance page
+
+The preview computes DAX with a simulator. The acceptance page is how someone finds out, in one look, whether the Power BI engine agrees.
+
+- Every report with `CHECKS` gets a hidden last page, "Acceptance" or "Recette". Each row compares the engine with a published figure, or the length of one picture with the length the simulator found, without a choice and with the last choice of every slicer.
+- The build stops when the simulator itself misses an expected value, so a wrong copy of a figure is caught before delivery.
+- Readers never see it: it is hidden in view mode, and absent from the page tabs, the preview and the video. See it here with `preview.render(..., hidden=True)`.
+- Ask for it in the handover: "Open the project in Power BI Desktop, refresh, click the page Acceptance at the bottom and send me a screenshot." A green disc means every row is OK. A still dot means that host does not play SVG motion.
 
 ## Traps
 

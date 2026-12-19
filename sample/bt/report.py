@@ -55,6 +55,8 @@ base.MEASURES = MEASURES = {
 }
 base.TABLES, base.RELATIONSHIPS = TABLES, RELATIONSHIPS = data.TABLES, data.RELATIONSHIPS
 base.VISIBLE_NUMBERS = {("Comptes", "Année"), ("Postes", "Année"), ("Marge", "Variation"), ("Frais", "Variation"), ("Lignes", "N"), ("Agences", "Km du siège")}
+base.CHECKS = [("PNB 2025, MDT", "CALCULATE ( [PNB], Comptes[Année] = 2025 )", 531.7, .05), ("Résultat net 2025, MDT", "CALCULATE ( [Résultat net], Comptes[Année] = 2025 )", 190.3, .05),
+               ("Coefficient d'exploitation 2025, %", "100 * CALCULATE ( [Coefficient exploitation], Comptes[Année] = 2025 )", 33.1, .06), ("Points de présence", "[Points]", 127)]  # Chiffres du rapport annuel 2025
 
 if __name__ == "__main__":
     base.build_edition(NAME, "Light", design=pages.pages, visuals=(), culture=LOCALE)

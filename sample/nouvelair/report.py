@@ -36,6 +36,7 @@ base.TABLES, base.RELATIONSHIPS = TABLES, RELATIONSHIPS = data.TABLES, data.RELA
 base.VISIBLE_NUMBERS = {("Delay", "Minutes"), ("Legs", "Leg"), ("Seats", "Row")}
 seats = lambda: [(0, (r[0], r[2], r[1], r[2], r[3], r[4], r[5])) for r in TABLES["Seats"][1]]  # same shape as the sample's seats, for the browser preview
 NAME = "NouvelairDesk"
+base.CHECKS = [("Flights in November", "[Flights]", 990), ("Seats in the cabin", "[Seat count]", 180), ("Late flights for 45 minutes", "[Late flights]", 15)]  # Synthetic data, totals counted in data.py
 
 if __name__ == "__main__":
     base.build_edition(NAME, "Light", deck="design", design=pages.pages)

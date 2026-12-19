@@ -1,0 +1,27 @@
+table Depart
+
+	measure 'Année de départ' = SELECTEDVALUE ( Depart[Depuis], 2022 )
+		formatString: 0
+
+	measure 'Résultat de départ' = VAR __a = [Année de départ] RETURN CALCULATE ( [Résultat exploitation], Comptes[Année] = __a )
+		formatString: #,0
+
+	measure 'Marge de départ' = VAR __a = [Année de départ] RETURN CALCULATE ( [Marge exploitation], Comptes[Année] = __a )
+		formatString: 0.0%
+
+	column Depuis
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: Depuis
+
+	partition Depart = m
+		mode: import
+		source =
+				let
+					Source = #table(type table [#"Depuis" = Int64.Type], {
+					{2022},
+					{2023},
+					{2024}
+					})
+				in
+					Source

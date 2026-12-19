@@ -4,7 +4,7 @@ Structure follows reports saved by Power BI, and tests/native_names.json checks 
 An SVG plate behind each visual carries the title, so it follows the light and dark switch. Cell text, cell fill, marks and axis
 labels take their colour from measures. Power BI offers no measure for table headers and grid lines, so those use one colour that works on both themes.
 """
-from system import TOKENS
+from system import TOKENS, is_dark
 
 SEMIBOLD = "'" + "''Segoe UI Semibold'', wf_segoe-ui_semibold, helvetica, arial, sans-serif'"
 REGULAR = "'" + "''Segoe UI'', wf_segoe-ui_normal, helvetica, arial, sans-serif'"
@@ -19,7 +19,7 @@ def pick(tests, last):
         for test, role in reversed(tests):
             out = f'IF ( {test}, "{TOKENS[theme][role]}", {out} )'
         return out
-    return f'IF ( SELECTEDVALUE ( Theme[Theme], "Light" ) = "Dark", {chain("Dark")}, {chain("Light")} )'
+    return f'IF ( {is_dark()}, {chain("Dark")}, {chain("Light")} )'
 
 
 COLORS = {"Ui surface": pick([], "surface"), "Ui ink": pick([], "ink"), "Ui muted": pick([], "muted"), "Color line": pick([], "teal"),

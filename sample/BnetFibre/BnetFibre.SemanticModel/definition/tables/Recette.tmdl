@@ -1,0 +1,60 @@
+table Recette
+
+	measure 'Recette obtenu' = SWITCH ( SELECTEDVALUE ( 'Recette'[N] ), 1, FORMAT ( 100 * [First visit rate], "0.00", "en-US" ), 2, FORMAT ( CALCULATE ( [Fixed use], ALL ( Use ) ), "0", "en-US" ), 3, FORMAT ( LEN ( [Card stage] ), "0", "en-US" ), 4, FORMAT ( LEN ( CALCULATE ( [Card stage], 'Quarters'[Quarter] = "2026 Q2" ) ), "0", "en-US" ), 5, FORMAT ( LEN ( [Card homes] ), "0", "en-US" ), 6, FORMAT ( LEN ( CALCULATE ( [Card homes], 'Quarters'[Quarter] = "2026 Q2" ) ), "0", "en-US" ), 7, FORMAT ( LEN ( [Card homes titles] ), "0", "en-US" ), 8, FORMAT ( LEN ( CALCULATE ( [Card homes titles], 'Quarters'[Quarter] = "2026 Q2" ) ), "0", "en-US" ), 9, FORMAT ( LEN ( [Card traffic] ), "0", "en-US" ), 10, FORMAT ( LEN ( CALCULATE ( [Card traffic], 'Quarters'[Quarter] = "2026 Q2" ) ), "0", "en-US" ), 11, FORMAT ( LEN ( [Card traffic titles] ), "0", "en-US" ), 12, FORMAT ( LEN ( CALCULATE ( [Card traffic titles], 'Quarters'[Quarter] = "2026 Q2" ) ), "0", "en-US" ), 13, FORMAT ( LEN ( CALCULATE ( [Card stage], 'Speeds'[Year] = 2024 ) ), "0", "en-US" ), 14, FORMAT ( LEN ( [Card speeds] ), "0", "en-US" ), 15, FORMAT ( LEN ( CALCULATE ( [Card speeds], 'Speeds'[Year] = 2024 ) ), "0", "en-US" ), 16, FORMAT ( LEN ( [Card speeds titles] ), "0", "en-US" ), 17, FORMAT ( LEN ( CALCULATE ( [Card speeds titles], 'Speeds'[Year] = 2024 ) ), "0", "en-US" ), 18, FORMAT ( LEN ( CALCULATE ( [Card stage], 'Rates'[Rate] = "98.2%" ) ), "0", "en-US" ), 19, FORMAT ( LEN ( [Card installs] ), "0", "en-US" ), 20, FORMAT ( LEN ( CALCULATE ( [Card installs], 'Rates'[Rate] = "98.2%" ) ), "0", "en-US" ), 21, FORMAT ( LEN ( [Card installs titles] ), "0", "en-US" ), 22, FORMAT ( LEN ( CALCULATE ( [Card installs titles], 'Rates'[Rate] = "98.2%" ) ), "0", "en-US" ), "" )
+
+	measure 'Recette verdict' = SWITCH ( SELECTEDVALUE ( 'Recette'[N] ), 1, IF ( ABS ( 100 * [First visit rate] - 98.2000 ) <= 0.0500, "OK", "KO" ), 2, IF ( ABS ( CALCULATE ( [Fixed use], ALL ( Use ) ) - 2200 ) <= 0.0022, "OK", "KO" ), 3, IF ( ABS ( LEN ( [Card stage] ) - 3176 ) <= 8, "OK", "KO" ), 4, IF ( ABS ( LEN ( CALCULATE ( [Card stage], 'Quarters'[Quarter] = "2026 Q2" ) ) - 3176 ) <= 8, "OK", "KO" ), 5, IF ( ABS ( LEN ( [Card homes] ) - 17917 ) <= 45, "OK", "KO" ), 6, IF ( ABS ( LEN ( CALCULATE ( [Card homes], 'Quarters'[Quarter] = "2026 Q2" ) ) - 16165 ) <= 41, "OK", "KO" ), 7, IF ( ABS ( LEN ( [Card homes titles] ) - 3090 ) <= 8, "OK", "KO" ), 8, IF ( ABS ( LEN ( CALCULATE ( [Card homes titles], 'Quarters'[Quarter] = "2026 Q2" ) ) - 3090 ) <= 8, "OK", "KO" ), 9, IF ( ABS ( LEN ( [Card traffic] ) - 16077 ) <= 41, "OK", "KO" ), 10, IF ( ABS ( LEN ( CALCULATE ( [Card traffic], 'Quarters'[Quarter] = "2026 Q2" ) ) - 16070 ) <= 41, "OK", "KO" ), 11, IF ( ABS ( LEN ( [Card traffic titles] ) - 3123 ) <= 8, "OK", "KO" ), 12, IF ( ABS ( LEN ( CALCULATE ( [Card traffic titles], 'Quarters'[Quarter] = "2026 Q2" ) ) - 3123 ) <= 8, "OK", "KO" ), 13, IF ( ABS ( LEN ( CALCULATE ( [Card stage], 'Speeds'[Year] = 2024 ) ) - 3176 ) <= 8, "OK", "KO" ), 14, IF ( ABS ( LEN ( [Card speeds] ) - 15541 ) <= 39, "OK", "KO" ), 15, IF ( ABS ( LEN ( CALCULATE ( [Card speeds], 'Speeds'[Year] = 2024 ) ) - 15434 ) <= 39, "OK", "KO" ), 16, IF ( ABS ( LEN ( [Card speeds titles] ) - 3040 ) <= 8, "OK", "KO" ), 17, IF ( ABS ( LEN ( CALCULATE ( [Card speeds titles], 'Speeds'[Year] = 2024 ) ) - 3040 ) <= 8, "OK", "KO" ), 18, IF ( ABS ( LEN ( CALCULATE ( [Card stage], 'Rates'[Rate] = "98.2%" ) ) - 3176 ) <= 8, "OK", "KO" ), 19, IF ( ABS ( LEN ( [Card installs] ) - 8010 ) <= 21, "OK", "KO" ), 20, IF ( ABS ( LEN ( CALCULATE ( [Card installs], 'Rates'[Rate] = "98.2%" ) ) - 8010 ) <= 21, "OK", "KO" ), 21, IF ( ABS ( LEN ( [Card installs titles] ) - 3728 ) <= 10, "OK", "KO" ), 22, IF ( ABS ( LEN ( CALCULATE ( [Card installs titles], 'Rates'[Rate] = "98.2%" ) ) - 3728 ) <= 10, "OK", "KO" ), BLANK () )
+
+	measure 'Recette couleur' = IF ( [Recette verdict] = "OK", "#0F7B4F", "#B3261E" )
+
+	measure 'Recette noir' = "#16202C"
+
+	measure 'Recette blanc' = "#FFFFFF"
+
+	measure 'Card recette' = VAR __ok = COUNTROWS ( FILTER ( ALL ( 'Recette' ), [Recette verdict] = "OK" ) ) + 0 VAR __svg = "<svg xmlns='http://www.w3.org/2000/svg' width='1360' height='108' viewBox='0 0 1360 108'>" & "<style>text{font-family:'Segoe UI',Selawik,Arial,sans-serif}@keyframes go{to{transform:translateX(220px)}}.go{animation:go 2.4s ease-in-out infinite alternate}</style><rect width='1360' height='108' rx='10' style='fill:#F3F6F9'/><circle cx='54' cy='54' r='26' style='fill:" & IF ( __ok = 22, "#0F7B4F", "#B3261E" ) & "'/><path d='" & IF ( __ok = 22, "M42 55l8 8l16 -17", "M44 44l20 20M64 44l-20 20" ) & "' fill='none' stroke='#FFFFFF' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'/><text x='98' y='50' style='font-size:24px;font-weight:600;fill:#16202C'>" & KR.Svg.Text ( __ok & " / 22 checks passed" ) & "</text><text x='98' y='76' style='font-size:14px;fill:#5A6675'>" & KR.Svg.Text ( IF ( __ok = 22, "The Power BI engine returns the expected values.", "Look at the KO rows of the table." ) ) & "</text><text x='760' y='42' style='font-size:14px;fill:#16202C'>Letters to check: é è ç à œ, R&amp;D, l'été, 12 %</text><text x='760' y='76' style='font-size:14px;fill:#16202C'>This dot must keep moving.</text><path d='M1080 71h220' stroke='#C9D3DC' stroke-width='3'/><circle class='go' cx='1080' cy='71' r='8' style='fill:#0F7B4F'/></svg>" RETURN "data:image/svg+xml;utf8," & SUBSTITUTE ( SUBSTITUTE ( __svg, "%", "%25" ), "#", "%23" )
+		dataCategory: ImageUrl
+
+	column N
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: N
+
+	column Controle
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Controle
+
+	column Attendu
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Attendu
+
+	partition Recette = m
+		mode: import
+		source =
+				let
+					Source = #table(type table [#"N" = Int64.Type, #"Controle" = text, #"Attendu" = text], {
+					{1, "First visit rate, %", "98.20"},
+					{2, "Fixed use per line, GB", "2200"},
+					{3, "Picture stage, no choice", "3176"},
+					{4, "Picture stage, with choices", "3176"},
+					{5, "Picture homes, no choice", "17917"},
+					{6, "Picture homes, with choices", "16165"},
+					{7, "Picture homes titles, no choice", "3090"},
+					{8, "Picture homes titles, with choices", "3090"},
+					{9, "Picture traffic, no choice", "16077"},
+					{10, "Picture traffic, with choices", "16070"},
+					{11, "Picture traffic titles, no choice", "3123"},
+					{12, "Picture traffic titles, with choices", "3123"},
+					{13, "Picture stage, with choices", "3176"},
+					{14, "Picture speeds, no choice", "15541"},
+					{15, "Picture speeds, with choices", "15434"},
+					{16, "Picture speeds titles, no choice", "3040"},
+					{17, "Picture speeds titles, with choices", "3040"},
+					{18, "Picture stage, with choices", "3176"},
+					{19, "Picture installs, no choice", "8010"},
+					{20, "Picture installs, with choices", "8010"},
+					{21, "Picture installs titles, no choice", "3728"},
+					{22, "Picture installs titles, with choices", "3728"}
+					})
+				in
+					Source

@@ -38,11 +38,11 @@ export class Visual extends Studio {
     const groups = this.distinct("Group"), lanes = groups.map(g => this.rows.filter(r => String(r.Group) === g)), longest = Math.max(...lanes.map(l => l.length));
     const gapX = this.variant === "floor" ? 1.5 : 1.7, gapZ = this.variant === "floor" ? 1.5 : 2.9, w = longest * gapX, d = groups.length * gapZ;
     const ground = MeshBuilder.CreateBox("ground", { width: w + 2.4, depth: d + 1.6, height: 0.12 }, scene);
-    ground.position.y = -0.07; ground.material = material(this.dark ? "#1B3A52" : "#E3EAF0");
+    ground.position.y = -0.07; ground.material = material(this.dark ? "#1B3A52" : "#B4C2CE");
     const labels: [string, Vector3][] = [];
     lanes.forEach((lane, j) => {
       const z = (j - (groups.length - 1) / 2) * gapZ;
-      labels.push([groups[j], new Vector3(-w / 2 - 0.9, 0.2, z)]);
+      labels.push([groups[j], new Vector3(-w / 2 - 1.3, 0, z)]);
       lane.forEach((r, i) => this.place(scene, material, r, (i - (longest - 1) / 2) * gapX, z));
     });
     this.camera = new ArcRotateCamera("eye", old?.[0] ?? -Math.PI / 2.9, old?.[1] ?? 0.98, old?.[2] ?? Math.max(w * 1.15, d * 1.9, 8) * Math.max(1, 1.5 / (this.width / this.height)), new Vector3(0, 0.6, 0), scene);
@@ -56,6 +56,7 @@ export class Visual extends Studio {
     });
     this.stage.querySelectorAll(".tag").forEach(t => t.remove());
     const tags = labels.map(([name, p]) => [this.element(this.stage, "div", "tag", name), p] as const);
+    tags.forEach(([el]) => { el.style.transform = "translate(-100%,-50%)"; });
     scene.onAfterRenderObservable.add(() => tags.forEach(([el, p]) => { const v = Vector3.Project(p, Matrix.IdentityReadOnly, scene.getTransformMatrix(), this.camera.viewport.toGlobal(this.width, this.height)); el.style.left = v.x + "px"; el.style.top = v.y + "px"; }));
     this.engine.stopRenderLoop();
     await scene.whenReadyAsync();

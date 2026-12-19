@@ -1,0 +1,60 @@
+table Recette
+
+	measure 'Recette obtenu' = SWITCH ( SELECTEDVALUE ( 'Recette'[N] ), 1, FORMAT ( CALCULATE ( [Chiffre d'affaires], Semestre[Semestre] = "2026 S1" ), "0.00", "en-US" ), 2, FORMAT ( LEN ( [Card fond] ), "0", "en-US" ), 3, FORMAT ( LEN ( CALCULATE ( [Card fond], 'Activite'[Activité] = "Pilotage EPM" ) ), "0", "en-US" ), 4, FORMAT ( LEN ( [Card intelligence] ), "0", "en-US" ), 5, FORMAT ( LEN ( CALCULATE ( [Card intelligence], 'Activite'[Activité] = "Pilotage EPM" ) ), "0", "en-US" ), 6, FORMAT ( LEN ( [Card intelligence bas] ), "0", "en-US" ), 7, FORMAT ( LEN ( CALCULATE ( [Card intelligence bas], 'Activite'[Activité] = "Pilotage EPM" ) ), "0", "en-US" ), 8, FORMAT ( LEN ( CALCULATE ( [Card fond], 'Flux'[Flux] = "Ce qui sort" ) ), "0", "en-US" ), 9, FORMAT ( LEN ( [Card transformation] ), "0", "en-US" ), 10, FORMAT ( LEN ( CALCULATE ( [Card transformation], 'Flux'[Flux] = "Ce qui sort" ) ), "0", "en-US" ), 11, FORMAT ( LEN ( [Card transformation bas] ), "0", "en-US" ), 12, FORMAT ( LEN ( CALCULATE ( [Card transformation bas], 'Flux'[Flux] = "Ce qui sort" ) ), "0", "en-US" ), 13, FORMAT ( LEN ( CALCULATE ( [Card fond], 'Zone'[Zone] = "Royaume-Uni" ) ), "0", "en-US" ), 14, FORMAT ( LEN ( [Card monde] ), "0", "en-US" ), 15, FORMAT ( LEN ( CALCULATE ( [Card monde], 'Zone'[Zone] = "Royaume-Uni" ) ), "0", "en-US" ), 16, FORMAT ( LEN ( [Card monde bas] ), "0", "en-US" ), 17, FORMAT ( LEN ( CALCULATE ( [Card monde bas], 'Zone'[Zone] = "Royaume-Uni" ) ), "0", "en-US" ), 18, FORMAT ( LEN ( CALCULATE ( [Card fond], 'Lecture'[Lecture] = "Publié" ) ), "0", "en-US" ), 19, FORMAT ( LEN ( [Card résultat] ), "0", "en-US" ), 20, FORMAT ( LEN ( CALCULATE ( [Card résultat], 'Lecture'[Lecture] = "Publié" ) ), "0", "en-US" ), 21, FORMAT ( LEN ( [Card résultat bas] ), "0", "en-US" ), 22, FORMAT ( LEN ( CALCULATE ( [Card résultat bas], 'Lecture'[Lecture] = "Publié" ) ), "0", "en-US" ), "" )
+
+	measure 'Recette verdict' = SWITCH ( SELECTEDVALUE ( 'Recette'[N] ), 1, IF ( ABS ( CALCULATE ( [Chiffre d'affaires], Semestre[Semestre] = "2026 S1" ) - 170.2000 ) <= 0.0500, "OK", "KO" ), 2, IF ( ABS ( LEN ( [Card fond] ) - 8134 ) <= 21, "OK", "KO" ), 3, IF ( ABS ( LEN ( CALCULATE ( [Card fond], 'Activite'[Activité] = "Pilotage EPM" ) ) - 8134 ) <= 21, "OK", "KO" ), 4, IF ( ABS ( LEN ( [Card intelligence] ) - 3450 ) <= 9, "OK", "KO" ), 5, IF ( ABS ( LEN ( CALCULATE ( [Card intelligence], 'Activite'[Activité] = "Pilotage EPM" ) ) - 3474 ) <= 9, "OK", "KO" ), 6, IF ( ABS ( LEN ( [Card intelligence bas] ) - 5468 ) <= 14, "OK", "KO" ), 7, IF ( ABS ( LEN ( CALCULATE ( [Card intelligence bas], 'Activite'[Activité] = "Pilotage EPM" ) ) - 5468 ) <= 14, "OK", "KO" ), 8, IF ( ABS ( LEN ( CALCULATE ( [Card fond], 'Flux'[Flux] = "Ce qui sort" ) ) - 8134 ) <= 21, "OK", "KO" ), 9, IF ( ABS ( LEN ( [Card transformation] ) - 3326 ) <= 9, "OK", "KO" ), 10, IF ( ABS ( LEN ( CALCULATE ( [Card transformation], 'Flux'[Flux] = "Ce qui sort" ) ) - 3321 ) <= 9, "OK", "KO" ), 11, IF ( ABS ( LEN ( [Card transformation bas] ) - 4450 ) <= 12, "OK", "KO" ), 12, IF ( ABS ( LEN ( CALCULATE ( [Card transformation bas], 'Flux'[Flux] = "Ce qui sort" ) ) - 4450 ) <= 12, "OK", "KO" ), 13, IF ( ABS ( LEN ( CALCULATE ( [Card fond], 'Zone'[Zone] = "Royaume-Uni" ) ) - 8134 ) <= 21, "OK", "KO" ), 14, IF ( ABS ( LEN ( [Card monde] ) - 3206 ) <= 9, "OK", "KO" ), 15, IF ( ABS ( LEN ( CALCULATE ( [Card monde], 'Zone'[Zone] = "Royaume-Uni" ) ) - 3200 ) <= 8, "OK", "KO" ), 16, IF ( ABS ( LEN ( [Card monde bas] ) - 2952 ) <= 8, "OK", "KO" ), 17, IF ( ABS ( LEN ( CALCULATE ( [Card monde bas], 'Zone'[Zone] = "Royaume-Uni" ) ) - 2952 ) <= 8, "OK", "KO" ), 18, IF ( ABS ( LEN ( CALCULATE ( [Card fond], 'Lecture'[Lecture] = "Publié" ) ) - 8134 ) <= 21, "OK", "KO" ), 19, IF ( ABS ( LEN ( [Card résultat] ) - 3467 ) <= 9, "OK", "KO" ), 20, IF ( ABS ( LEN ( CALCULATE ( [Card résultat], 'Lecture'[Lecture] = "Publié" ) ) - 3467 ) <= 9, "OK", "KO" ), 21, IF ( ABS ( LEN ( [Card résultat bas] ) - 8922 ) <= 23, "OK", "KO" ), 22, IF ( ABS ( LEN ( CALCULATE ( [Card résultat bas], 'Lecture'[Lecture] = "Publié" ) ) - 8922 ) <= 23, "OK", "KO" ), BLANK () )
+
+	measure 'Recette couleur' = IF ( [Recette verdict] = "OK", "#0F7B4F", "#B3261E" )
+
+	measure 'Recette noir' = "#16202C"
+
+	measure 'Recette blanc' = "#FFFFFF"
+
+	measure 'Card recette' = VAR __ok = COUNTROWS ( FILTER ( ALL ( 'Recette' ), [Recette verdict] = "OK" ) ) + 0 VAR __svg = "<svg xmlns='http://www.w3.org/2000/svg' width='1360' height='108' viewBox='0 0 1360 108'>" & "<style>text{font-family:'Segoe UI',Selawik,Arial,sans-serif}@keyframes go{to{transform:translateX(220px)}}.go{animation:go 2.4s ease-in-out infinite alternate}</style><rect width='1360' height='108' rx='10' style='fill:#F3F6F9'/><circle cx='54' cy='54' r='26' style='fill:" & IF ( __ok = 22, "#0F7B4F", "#B3261E" ) & "'/><path d='" & IF ( __ok = 22, "M42 55l8 8l16 -17", "M44 44l20 20M64 44l-20 20" ) & "' fill='none' stroke='#FFFFFF' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'/><text x='98' y='50' style='font-size:24px;font-weight:600;fill:#16202C'>" & KR.Svg.Text ( __ok & " / 22 contrôles réussis" ) & "</text><text x='98' y='76' style='font-size:14px;fill:#5A6675'>" & KR.Svg.Text ( IF ( __ok = 22, "Le moteur de Power BI donne les valeurs attendues.", "Regarder les lignes KO du tableau." ) ) & "</text><text x='760' y='42' style='font-size:14px;fill:#16202C'>Lettres à vérifier : é è ç à œ, R&amp;D, l'été, 12 %</text><text x='760' y='76' style='font-size:14px;fill:#16202C'>Ce point doit se déplacer sans arrêt.</text><path d='M1080 71h220' stroke='#C9D3DC' stroke-width='3'/><circle class='go' cx='1080' cy='71' r='8' style='fill:#0F7B4F'/></svg>" RETURN "data:image/svg+xml;utf8," & SUBSTITUTE ( SUBSTITUTE ( __svg, "%", "%25" ), "#", "%23" )
+		dataCategory: ImageUrl
+
+	column N
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: N
+
+	column Controle
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Controle
+
+	column Attendu
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Attendu
+
+	partition Recette = m
+		mode: import
+		source =
+				let
+					Source = #table(type table [#"N" = Int64.Type, #"Controle" = text, #"Attendu" = text], {
+					{1, "Chiffre d'affaires S1 2026, M€", "170.20"},
+					{2, "Image fond, sans choix", "8134"},
+					{3, "Image fond, avec choix", "8134"},
+					{4, "Image intelligence, sans choix", "3450"},
+					{5, "Image intelligence, avec choix", "3474"},
+					{6, "Image intelligence bas, sans choix", "5468"},
+					{7, "Image intelligence bas, avec choix", "5468"},
+					{8, "Image fond, avec choix", "8134"},
+					{9, "Image transformation, sans choix", "3326"},
+					{10, "Image transformation, avec choix", "3321"},
+					{11, "Image transformation bas, sans choix", "4450"},
+					{12, "Image transformation bas, avec choix", "4450"},
+					{13, "Image fond, avec choix", "8134"},
+					{14, "Image monde, sans choix", "3206"},
+					{15, "Image monde, avec choix", "3200"},
+					{16, "Image monde bas, sans choix", "2952"},
+					{17, "Image monde bas, avec choix", "2952"},
+					{18, "Image fond, avec choix", "8134"},
+					{19, "Image résultat, sans choix", "3467"},
+					{20, "Image résultat, avec choix", "3467"},
+					{21, "Image résultat bas, sans choix", "8922"},
+					{22, "Image résultat bas, avec choix", "8922"}
+					})
+				in
+					Source

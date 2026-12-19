@@ -57,6 +57,7 @@ def right_to_left(folder):
     book = json.loads(file.read_text())
     book["pageOrder"].reverse()
     file.write_text(json.dumps(book, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+base.CHECKS = [("First visit rate, %", "100 * [First visit rate]", 98.2, .05), ("Fixed use per line, GB", "CALCULATE ( [Fixed use], ALL ( Use ) )", 2200)]  # Published by the regulator
 
 
 if __name__ == "__main__":

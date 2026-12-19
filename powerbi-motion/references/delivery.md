@@ -12,7 +12,7 @@
 1. Validate the source with a version-compatible Power BI report authoring CLI when available. Parse TMDL with the Microsoft Tabular Object Model and M with the Power Query parser. Distinguish parse success from successful refresh.
 2. Calculate independent expected results from fixtures. Test normal, empty and extreme selections, local number formatting, time boundaries, and at least one scenario with a cost. Provide short DAX queries for reproduction. Use the actual DAX engine when available. State explicitly when using a simulation.
 3. Decode sample image URIs, parse XML and render at presentation size. Check the start, middle and final frame, including the static appearance when animations are disabled. Verify that chart markers land on their paths. Check for clipping, lost labels and stale selections.
-4. Extract a fresh copy away from the build folder. In Power BI Desktop open the project, refresh, exercise filters, test navigation, switch visual variants and check the native edition independently when possible. Check the requested publishing environment separately if authorized.
+4. Extract a fresh copy away from the build folder. In Power BI Desktop open the project, refresh, exercise filters, test navigation, switch visual variants and check the native edition independently when possible. Check the requested publishing environment separately if authorized. A report with an [acceptance page](company.md#acceptance-page) does the first part by itself: one screenshot of that page shows the figures, the pictures, the accents and the motion.
 
 ## When Desktop reports a missing definition.pbir
 
