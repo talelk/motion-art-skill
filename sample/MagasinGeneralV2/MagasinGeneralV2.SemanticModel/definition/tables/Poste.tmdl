@@ -1,0 +1,53 @@
+table Poste
+
+	column 'Exercice ticket'
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Exercice ticket
+
+	column Poste
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Poste
+
+	column Ordre
+		dataType: int64
+		isHidden
+		summarizeBy: none
+		sourceColumn: Ordre
+
+	column Couleur
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Couleur
+
+	column Dinars
+		dataType: int64
+		isHidden
+		summarizeBy: none
+		sourceColumn: Dinars
+
+	partition Poste = m
+		mode: import
+		source =
+				let
+					Source = #table(type table [#"Exercice ticket" = text, #"Poste" = text, #"Ordre" = Int64.Type, #"Couleur" = text, #"Dinars" = Int64.Type], {
+					{"2022", "Marchandises", 1, "ink", 768754622},
+					{"2022", "Personnel", 2, "blue", 72720261},
+					{"2022", "Banque, nette", 3, "orange", 22861946},
+					{"2022", "Tout le reste, net", 4, "stone", 48465200},
+					{"2023", "Marchandises", 1, "ink", 827388581},
+					{"2023", "Personnel", 2, "blue", 77628230},
+					{"2023", "Banque, nette", 3, "orange", 18980072},
+					{"2023", "Tout le reste, net", 4, "stone", 94567518},
+					{"2024", "Marchandises", 1, "ink", 880821195},
+					{"2024", "Personnel", 2, "blue", 84216363},
+					{"2024", "Banque, nette", 3, "orange", 11380374},
+					{"2024", "Tout le reste, net", 4, "stone", 68797786},
+					{"2025", "Marchandises", 1, "ink", 975114000},
+					{"2025", "Personnel", 2, "blue", 93917000},
+					{"2025", "Banque, nette", 3, "orange", 4845000},
+					{"2025", "Tout le reste, net", 4, "stone", 81939343}
+					})
+				in
+					Source

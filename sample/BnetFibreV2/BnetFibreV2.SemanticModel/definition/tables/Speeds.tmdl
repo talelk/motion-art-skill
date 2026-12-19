@@ -1,0 +1,79 @@
+table Speeds
+
+	measure 'Speed share' = DIVIDE ( SUM ( Speeds[Percent] ), 100 )
+		formatString: 0%
+
+	measure 'Speed bar' = [Speed share]
+		formatString: 0%
+
+	measure 'Speed share 2018' = VAR __r = SELECTEDVALUE ( Speeds[Rank] ) RETURN DIVIDE ( SUMX ( FILTER ( ALL ( Speeds ), Speeds[Year] = 2018 && Speeds[Rank] = __r ), Speeds[Percent] ), 100 )
+		formatString: 0%
+
+	measure 'Fast share' = VAR __slow = SUMX ( FILTER ( Speeds, Speeds[Rank] = 5 ), Speeds[Percent] ) RETURN IF ( NOT ISBLANK ( __slow ), 1 - DIVIDE ( __slow, 100 ) )
+		formatString: 0%
+
+	column Year
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: Year
+
+	column Tier
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Tier
+
+	column Rank
+		dataType: int64
+		isHidden
+		summarizeBy: none
+		sourceColumn: Rank
+
+	column Percent
+		dataType: int64
+		isHidden
+		summarizeBy: none
+		sourceColumn: Percent
+
+	partition Speeds = m
+		mode: import
+		source =
+				let
+					Source = #table(type table [#"Year" = Int64.Type, #"Tier" = text, #"Rank" = Int64.Type, #"Percent" = Int64.Type], {
+					{2018, "جيجابت واحد فأكثر", 1, 0},
+					{2018, "من 500 ميجابت إلى أقل من جيجابت", 2, 0},
+					{2018, "من 300 إلى أقل من 500 ميجابت", 3, 0},
+					{2018, "من 100 إلى أقل من 300 ميجابت", 4, 2},
+					{2018, "أقل من 100 ميجابت", 5, 97},
+					{2019, "جيجابت واحد فأكثر", 1, 0},
+					{2019, "من 500 ميجابت إلى أقل من جيجابت", 2, 0},
+					{2019, "من 300 إلى أقل من 500 ميجابت", 3, 0},
+					{2019, "من 100 إلى أقل من 300 ميجابت", 4, 5},
+					{2019, "أقل من 100 ميجابت", 5, 94},
+					{2020, "جيجابت واحد فأكثر", 1, 0},
+					{2020, "من 500 ميجابت إلى أقل من جيجابت", 2, 0},
+					{2020, "من 300 إلى أقل من 500 ميجابت", 3, 0},
+					{2020, "من 100 إلى أقل من 300 ميجابت", 4, 5},
+					{2020, "أقل من 100 ميجابت", 5, 95},
+					{2021, "جيجابت واحد فأكثر", 1, 0},
+					{2021, "من 500 ميجابت إلى أقل من جيجابت", 2, 4},
+					{2021, "من 300 إلى أقل من 500 ميجابت", 3, 0},
+					{2021, "من 100 إلى أقل من 300 ميجابت", 4, 16},
+					{2021, "أقل من 100 ميجابت", 5, 80},
+					{2022, "جيجابت واحد فأكثر", 1, 1},
+					{2022, "من 500 ميجابت إلى أقل من جيجابت", 2, 4},
+					{2022, "من 300 إلى أقل من 500 ميجابت", 3, 0},
+					{2022, "من 100 إلى أقل من 300 ميجابت", 4, 17},
+					{2022, "أقل من 100 ميجابت", 5, 78},
+					{2023, "جيجابت واحد فأكثر", 1, 1},
+					{2023, "من 500 ميجابت إلى أقل من جيجابت", 2, 4},
+					{2023, "من 300 إلى أقل من 500 ميجابت", 3, 2},
+					{2023, "من 100 إلى أقل من 300 ميجابت", 4, 60},
+					{2023, "أقل من 100 ميجابت", 5, 32},
+					{2024, "جيجابت واحد فأكثر", 1, 1},
+					{2024, "من 500 ميجابت إلى أقل من جيجابت", 2, 4},
+					{2024, "من 300 إلى أقل من 500 ميجابت", 3, 2},
+					{2024, "من 100 إلى أقل من 300 ميجابت", 4, 78},
+					{2024, "أقل من 100 ميجابت", 5, 14}
+					})
+				in
+					Source

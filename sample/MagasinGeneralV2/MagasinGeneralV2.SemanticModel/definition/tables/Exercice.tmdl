@@ -1,0 +1,33 @@
+table Exercice
+
+	column Exercice
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Exercice
+
+	column 'Chiffre annuel'
+		dataType: int64
+		isHidden
+		summarizeBy: none
+		sourceColumn: Chiffre annuel
+
+	column 'Solde net'
+		dataType: int64
+		isHidden
+		summarizeBy: none
+		sourceColumn: Solde net
+
+	partition Exercice = m
+		mode: import
+		source =
+				let
+					Source = #table(type table [#"Exercice" = text, #"Chiffre annuel" = Int64.Type, #"Solde net" = Int64.Type], {
+					{"2020", 935452, null},
+					{"2021", 928332, null},
+					{"2022", 916979, 4177},
+					{"2023", 984555, -34009},
+					{"2024", 1041473, -3743},
+					{"2025", 1161085, 5270}
+					})
+				in
+					Source

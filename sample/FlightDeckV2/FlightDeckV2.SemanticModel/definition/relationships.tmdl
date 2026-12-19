@@ -1,0 +1,3 @@
+relationship connections_departures
+	fromColumn: Connections.Departure
+	toColumn: Departures.Departure

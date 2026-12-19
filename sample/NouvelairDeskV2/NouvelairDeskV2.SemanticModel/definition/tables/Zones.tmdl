@@ -1,0 +1,51 @@
+table Zones
+
+	column Row
+		dataType: int64
+		isHidden
+		summarizeBy: none
+		sourceColumn: Row
+
+	column Rows
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Rows
+
+	partition Zones = m
+		mode: import
+		source =
+				let
+					Source = #table(type table [#"Row" = Int64.Type, #"Rows" = text], {
+					{1, "01 to 05"},
+					{2, "01 to 05"},
+					{3, "01 to 05"},
+					{4, "01 to 05"},
+					{5, "01 to 05"},
+					{6, "06 to 10"},
+					{7, "06 to 10"},
+					{8, "06 to 10"},
+					{9, "06 to 10"},
+					{10, "06 to 10"},
+					{11, "11 to 15"},
+					{12, "11 to 15"},
+					{13, "11 to 15"},
+					{14, "11 to 15"},
+					{15, "11 to 15"},
+					{16, "16 to 20"},
+					{17, "16 to 20"},
+					{18, "16 to 20"},
+					{19, "16 to 20"},
+					{20, "16 to 20"},
+					{21, "21 to 25"},
+					{22, "21 to 25"},
+					{23, "21 to 25"},
+					{24, "21 to 25"},
+					{25, "21 to 25"},
+					{26, "26 to 30"},
+					{27, "26 to 30"},
+					{28, "26 to 30"},
+					{29, "26 to 30"},
+					{30, "26 to 30"}
+					})
+				in
+					Source

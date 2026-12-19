@@ -1,0 +1,15 @@
+relationship compte_choix
+	fromColumn: Compte.'Exercice choisi'
+	toColumn: Choix.'Exercice choisi'
+
+relationship segment_gamme
+	fromColumn: Segment.'Année gamme'
+	toColumn: Gamme.'Année gamme'
+
+relationship marque_gamme
+	fromColumn: Marque.'Année gamme'
+	toColumn: Gamme.'Année gamme'
+
+relationship compte_pieces
+	fromColumn: Compte.Ordre
+	toColumn: Pieces.Ordre

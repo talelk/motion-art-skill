@@ -1,0 +1,51 @@
+table Days
+
+	column Date
+		dataType: dateTime
+		formatString: d mmm
+		summarizeBy: none
+		sourceColumn: Date
+
+	column Day
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: Day
+
+	partition Days = m
+		mode: import
+		source =
+				let
+					Source = #table(type table [#"Date" = date, #"Day" = Int64.Type], {
+					{#date(2026, 11, 1), 1},
+					{#date(2026, 11, 2), 2},
+					{#date(2026, 11, 3), 3},
+					{#date(2026, 11, 4), 4},
+					{#date(2026, 11, 5), 5},
+					{#date(2026, 11, 6), 6},
+					{#date(2026, 11, 7), 7},
+					{#date(2026, 11, 8), 8},
+					{#date(2026, 11, 9), 9},
+					{#date(2026, 11, 10), 10},
+					{#date(2026, 11, 11), 11},
+					{#date(2026, 11, 12), 12},
+					{#date(2026, 11, 13), 13},
+					{#date(2026, 11, 14), 14},
+					{#date(2026, 11, 15), 15},
+					{#date(2026, 11, 16), 16},
+					{#date(2026, 11, 17), 17},
+					{#date(2026, 11, 18), 18},
+					{#date(2026, 11, 19), 19},
+					{#date(2026, 11, 20), 20},
+					{#date(2026, 11, 21), 21},
+					{#date(2026, 11, 22), 22},
+					{#date(2026, 11, 23), 23},
+					{#date(2026, 11, 24), 24},
+					{#date(2026, 11, 25), 25},
+					{#date(2026, 11, 26), 26},
+					{#date(2026, 11, 27), 27},
+					{#date(2026, 11, 28), 28},
+					{#date(2026, 11, 29), 29},
+					{#date(2026, 11, 30), 30}
+					})
+				in
+					Source

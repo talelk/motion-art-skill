@@ -1,0 +1,43 @@
+table Debouche
+
+	column Débouché
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Débouché
+
+	column Marché
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Marché
+
+	column Rang
+		dataType: int64
+		isHidden
+		summarizeBy: none
+		sourceColumn: Rang
+
+	column Assiette
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Assiette
+
+	column Couvert
+		dataType: int64
+		isHidden
+		summarizeBy: none
+		sourceColumn: Couvert
+
+	partition Debouche = m
+		mode: import
+		source =
+				let
+					Source = #table(type table [#"Débouché" = text, #"Marché" = text, #"Rang" = Int64.Type, #"Assiette" = text, #"Couvert" = Int64.Type], {
+					{"Épiceries", "Tunisie", 1, "1. Épiceries", 0},
+					{"Grossistes", "Tunisie", 2, "2. Grossistes", 1},
+					{"Grandes surfaces", "Tunisie", 3, "3. Grandes surfaces", 2},
+					{"Libye", "Export", 4, "4. Libye", 3},
+					{"Algérie", "Export", 5, "6. Algérie", 5},
+					{"Autres pays", "Export", 6, "5. Autres pays", 4}
+					})
+				in
+					Source

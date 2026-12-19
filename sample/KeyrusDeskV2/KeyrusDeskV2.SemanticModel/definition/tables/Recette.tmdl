@@ -1,0 +1,70 @@
+table Recette
+
+	measure 'Recette obtenu' = SWITCH ( SELECTEDVALUE ( 'Recette'[N] ), 1, FORMAT ( CALCULATE ( [Chiffre d'affaires], Semestre[Semestre] = "2026 S1" ), "0.00", "en-US" ), 2, FORMAT ( LEN ( [Card fond] ), "0", "en-US" ), 3, FORMAT ( LEN ( [Card ciel] ), "0", "en-US" ), 4, FORMAT ( LEN ( [Card figures] ), "0", "en-US" ), 5, FORMAT ( LEN ( CALCULATE ( [Card figures], 'Questions'[Question] = "3. Par résultat", 'Activite'[Activité] = "Pilotage EPM", 'Theme'[Theme] = "Papier" ) ), "0", "en-US" ), 6, FORMAT ( LEN ( [Card étoiles] ), "0", "en-US" ), 7, FORMAT ( LEN ( CALCULATE ( [Card étoiles], 'Questions'[Question] = "3. Par résultat", 'Activite'[Activité] = "Pilotage EPM", 'Theme'[Theme] = "Papier" ) ), "0", "en-US" ), 8, FORMAT ( LEN ( [Card lecture ciel] ), "0", "en-US" ), 9, FORMAT ( LEN ( CALCULATE ( [Card lecture ciel], 'Questions'[Question] = "3. Par résultat", 'Activite'[Activité] = "Pilotage EPM", 'Theme'[Theme] = "Papier" ) ), "0", "en-US" ), 10, FORMAT ( LEN ( [Card marge ciel] ), "0", "en-US" ), 11, FORMAT ( LEN ( [Card source ciel] ), "0", "en-US" ), 12, FORMAT ( LEN ( [Card cadran] ), "0", "en-US" ), 13, FORMAT ( LEN ( [Card pose] ), "0", "en-US" ), 14, FORMAT ( LEN ( [Card amas] ), "0", "en-US" ), 15, FORMAT ( LEN ( CALCULATE ( [Card amas], 'Flux'[Flux] = "Ce qui sort", 'Operation'[Opération] = "8. Profit&", 'Theme'[Theme] = "Papier" ) ), "0", "en-US" ), 16, FORMAT ( LEN ( [Card lecture pose] ), "0", "en-US" ), 17, FORMAT ( LEN ( CALCULATE ( [Card lecture pose], 'Flux'[Flux] = "Ce qui sort", 'Operation'[Opération] = "8. Profit&", 'Theme'[Theme] = "Papier" ) ), "0", "en-US" ), 18, FORMAT ( LEN ( [Card source pose] ), "0", "en-US" ), 19, FORMAT ( LEN ( [Card disque] ), "0", "en-US" ), 20, FORMAT ( LEN ( [Card terres] ), "0", "en-US" ), 21, FORMAT ( LEN ( CALCULATE ( [Card terres], 'Zone'[Zone] = "Royaume-Uni", 'Theme'[Theme] = "Papier" ) ), "0", "en-US" ), 22, FORMAT ( LEN ( [Card zones] ), "0", "en-US" ), 23, FORMAT ( LEN ( CALCULATE ( [Card zones], 'Zone'[Zone] = "Royaume-Uni", 'Theme'[Theme] = "Papier" ) ), "0", "en-US" ), 24, FORMAT ( LEN ( [Card lecture monde] ), "0", "en-US" ), 25, FORMAT ( LEN ( CALCULATE ( [Card lecture monde], 'Zone'[Zone] = "Royaume-Uni", 'Theme'[Theme] = "Papier" ) ), "0", "en-US" ), 26, FORMAT ( LEN ( [Card source monde] ), "0", "en-US" ), 27, FORMAT ( LEN ( [Card lunette] ), "0", "en-US" ), 28, FORMAT ( LEN ( [Card lumière] ), "0", "en-US" ), 29, FORMAT ( LEN ( [Card titre lunette] ), "0", "en-US" ), 30, FORMAT ( LEN ( [Card conclusion lunette] ), "0", "en-US" ), 31, FORMAT ( LEN ( [Card marge lunette] ), "0", "en-US" ), 32, FORMAT ( LEN ( [Card source lunette] ), "0", "en-US" ), "" )
+
+	measure 'Recette verdict' = SWITCH ( SELECTEDVALUE ( 'Recette'[N] ), 1, IF ( ABS ( CALCULATE ( [Chiffre d'affaires], Semestre[Semestre] = "2026 S1" ) - 170.2000 ) <= 0.0500, "OK", "KO" ), 2, IF ( ABS ( LEN ( [Card fond] ) - 10595 ) <= 27, "OK", "KO" ), 3, IF ( ABS ( LEN ( [Card ciel] ) - 11078 ) <= 28, "OK", "KO" ), 4, IF ( ABS ( LEN ( [Card figures] ) - 15212 ) <= 39, "OK", "KO" ), 5, IF ( ABS ( LEN ( CALCULATE ( [Card figures], 'Questions'[Question] = "3. Par résultat", 'Activite'[Activité] = "Pilotage EPM", 'Theme'[Theme] = "Papier" ) ) - 4906 ) <= 13, "OK", "KO" ), 6, IF ( ABS ( LEN ( [Card étoiles] ) - 18453 ) <= 47, "OK", "KO" ), 7, IF ( ABS ( LEN ( CALCULATE ( [Card étoiles], 'Questions'[Question] = "3. Par résultat", 'Activite'[Activité] = "Pilotage EPM", 'Theme'[Theme] = "Papier" ) ) - 21134 ) <= 53, "OK", "KO" ), 8, IF ( ABS ( LEN ( [Card lecture ciel] ) - 5350 ) <= 14, "OK", "KO" ), 9, IF ( ABS ( LEN ( CALCULATE ( [Card lecture ciel], 'Questions'[Question] = "3. Par résultat", 'Activite'[Activité] = "Pilotage EPM", 'Theme'[Theme] = "Papier" ) ) - 5358 ) <= 14, "OK", "KO" ), 10, IF ( ABS ( LEN ( [Card marge ciel] ) - 8775 ) <= 22, "OK", "KO" ), 11, IF ( ABS ( LEN ( [Card source ciel] ) - 3679 ) <= 10, "OK", "KO" ), 12, IF ( ABS ( LEN ( [Card cadran] ) - 8155 ) <= 21, "OK", "KO" ), 13, IF ( ABS ( LEN ( [Card pose] ) - 18709 ) <= 47, "OK", "KO" ), 14, IF ( ABS ( LEN ( [Card amas] ) - 15197 ) <= 38, "OK", "KO" ), 15, IF ( ABS ( LEN ( CALCULATE ( [Card amas], 'Flux'[Flux] = "Ce qui sort", 'Operation'[Opération] = "8. Profit&", 'Theme'[Theme] = "Papier" ) ) - 15631 ) <= 40, "OK", "KO" ), 16, IF ( ABS ( LEN ( [Card lecture pose] ) - 5071 ) <= 13, "OK", "KO" ), 17, IF ( ABS ( LEN ( CALCULATE ( [Card lecture pose], 'Flux'[Flux] = "Ce qui sort", 'Operation'[Opération] = "8. Profit&", 'Theme'[Theme] = "Papier" ) ) - 5023 ) <= 13, "OK", "KO" ), 18, IF ( ABS ( LEN ( [Card source pose] ) - 3687 ) <= 10, "OK", "KO" ), 19, IF ( ABS ( LEN ( [Card disque] ) - 4407 ) <= 12, "OK", "KO" ), 20, IF ( ABS ( LEN ( [Card terres] ) - 26744 ) <= 67, "OK", "KO" ), 21, IF ( ABS ( LEN ( CALCULATE ( [Card terres], 'Zone'[Zone] = "Royaume-Uni", 'Theme'[Theme] = "Papier" ) ) - 26746 ) <= 67, "OK", "KO" ), 22, IF ( ABS ( LEN ( [Card zones] ) - 6332 ) <= 16, "OK", "KO" ), 23, IF ( ABS ( LEN ( CALCULATE ( [Card zones], 'Zone'[Zone] = "Royaume-Uni", 'Theme'[Theme] = "Papier" ) ) - 6710 ) <= 17, "OK", "KO" ), 24, IF ( ABS ( LEN ( [Card lecture monde] ) - 5212 ) <= 14, "OK", "KO" ), 25, IF ( ABS ( LEN ( CALCULATE ( [Card lecture monde], 'Zone'[Zone] = "Royaume-Uni", 'Theme'[Theme] = "Papier" ) ) - 5177 ) <= 13, "OK", "KO" ), 26, IF ( ABS ( LEN ( [Card source monde] ) - 3662 ) <= 10, "OK", "KO" ), 27, IF ( ABS ( LEN ( [Card lunette] ) - 12079 ) <= 31, "OK", "KO" ), 28, IF ( ABS ( LEN ( [Card lumière] ) - 11107 ) <= 28, "OK", "KO" ), 29, IF ( ABS ( LEN ( [Card titre lunette] ) - 4176 ) <= 11, "OK", "KO" ), 30, IF ( ABS ( LEN ( [Card conclusion lunette] ) - 4262 ) <= 11, "OK", "KO" ), 31, IF ( ABS ( LEN ( [Card marge lunette] ) - 13503 ) <= 34, "OK", "KO" ), 32, IF ( ABS ( LEN ( [Card source lunette] ) - 3685 ) <= 10, "OK", "KO" ), BLANK () )
+
+	measure 'Recette couleur' = IF ( [Recette verdict] = "OK", "#0F7B4F", "#B3261E" )
+
+	measure 'Recette noir' = "#16202C"
+
+	measure 'Recette blanc' = "#FFFFFF"
+
+	measure 'Card recette' = VAR __ok = COUNTROWS ( FILTER ( ALL ( 'Recette' ), [Recette verdict] = "OK" ) ) + 0 VAR __svg = "<svg xmlns='http://www.w3.org/2000/svg' width='1360' height='108' viewBox='0 0 1360 108'>" & "<style>text{font-family:'Segoe UI',Selawik,Arial,sans-serif}@keyframes go{to{transform:translateX(220px)}}.go{animation:go 2.4s ease-in-out infinite alternate}</style><rect width='1360' height='108' rx='10' style='fill:#F3F6F9'/><circle cx='54' cy='54' r='26' style='fill:" & IF ( __ok = 32, "#0F7B4F", "#B3261E" ) & "'/><path d='" & IF ( __ok = 32, "M42 55l8 8l16 -17", "M44 44l20 20M64 44l-20 20" ) & "' fill='none' stroke='#FFFFFF' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'/><text x='98' y='50' style='font-size:24px;font-weight:600;fill:#16202C'>" & KR.Svg.Text ( __ok & " / 32 contrôles réussis" ) & "</text><text x='98' y='76' style='font-size:14px;fill:#5A6675'>" & KR.Svg.Text ( IF ( __ok = 32, "Le moteur de Power BI donne les valeurs attendues.", "Regarder les lignes KO du tableau." ) ) & "</text><text x='760' y='42' style='font-size:14px;fill:#16202C'>Lettres à vérifier : é è ç à œ, R&amp;D, l'été, 12 %</text><text x='760' y='76' style='font-size:14px;fill:#16202C'>Ce point doit se déplacer sans arrêt.</text><path d='M1080 71h220' stroke='#C9D3DC' stroke-width='3'/><circle class='go' cx='1080' cy='71' r='8' style='fill:#0F7B4F'/></svg>" RETURN "data:image/svg+xml;utf8," & SUBSTITUTE ( SUBSTITUTE ( __svg, "%", "%25" ), "#", "%23" )
+		dataCategory: ImageUrl
+
+	column N
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: N
+
+	column Controle
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Controle
+
+	column Attendu
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Attendu
+
+	partition Recette = m
+		mode: import
+		source =
+				let
+					Source = #table(type table [#"N" = Int64.Type, #"Controle" = text, #"Attendu" = text], {
+					{1, "Chiffre d'affaires S1 2026, M€", "170.20"},
+					{2, "Image fond, sans choix", "10595"},
+					{3, "Image ciel, sans choix", "11078"},
+					{4, "Image figures, sans choix", "15212"},
+					{5, "Image figures, avec choix", "4906"},
+					{6, "Image étoiles, sans choix", "18453"},
+					{7, "Image étoiles, avec choix", "21134"},
+					{8, "Image lecture ciel, sans choix", "5350"},
+					{9, "Image lecture ciel, avec choix", "5358"},
+					{10, "Image marge ciel, sans choix", "8775"},
+					{11, "Image source ciel, sans choix", "3679"},
+					{12, "Image cadran, sans choix", "8155"},
+					{13, "Image pose, sans choix", "18709"},
+					{14, "Image amas, sans choix", "15197"},
+					{15, "Image amas, avec choix", "15631"},
+					{16, "Image lecture pose, sans choix", "5071"},
+					{17, "Image lecture pose, avec choix", "5023"},
+					{18, "Image source pose, sans choix", "3687"},
+					{19, "Image disque, sans choix", "4407"},
+					{20, "Image terres, sans choix", "26744"},
+					{21, "Image terres, avec choix", "26746"},
+					{22, "Image zones, sans choix", "6332"},
+					{23, "Image zones, avec choix", "6710"},
+					{24, "Image lecture monde, sans choix", "5212"},
+					{25, "Image lecture monde, avec choix", "5177"},
+					{26, "Image source monde, sans choix", "3662"},
+					{27, "Image lunette, sans choix", "12079"},
+					{28, "Image lumière, sans choix", "11107"},
+					{29, "Image titre lunette, sans choix", "4176"},
+					{30, "Image conclusion lunette, sans choix", "4262"},
+					{31, "Image marge lunette, sans choix", "13503"},
+					{32, "Image source lunette, sans choix", "3685"}
+					})
+				in
+					Source

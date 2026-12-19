@@ -1,0 +1,23 @@
+model Model
+	culture: en-US
+	defaultPowerBIDataSourceVersion: powerBI_V3
+	sourceQueryCulture: en-US
+
+annotation __PBI_TimeIntelligenceEnabled = 0
+
+ref table Daily
+ref table Route
+ref table Legs
+ref table Delay
+ref table Seats
+ref table Desk
+ref table Days
+ref table Clouds
+ref table Places
+ref table Arcs
+ref table Layers
+ref table Keys
+ref table Steps
+ref table Zones
+ref table Theme
+ref table Recette

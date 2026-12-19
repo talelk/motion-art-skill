@@ -1,0 +1,72 @@
+table Zone
+
+	measure 'Croissance' = SUM ( Zone[Variation] )
+		formatString: +0.0;-0.0;0.0
+
+	column Zone
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Zone
+
+	column Variation
+		dataType: double
+		isHidden
+		summarizeBy: none
+		sourceColumn: Variation
+
+	column Base
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Base
+
+	column Latitude
+		dataType: double
+		isHidden
+		summarizeBy: none
+		sourceColumn: Latitude
+
+	column Longitude
+		dataType: double
+		isHidden
+		summarizeBy: none
+		sourceColumn: Longitude
+
+	column Dx
+		dataType: int64
+		isHidden
+		summarizeBy: none
+		sourceColumn: Dx
+
+	column Dy
+		dataType: int64
+		isHidden
+		summarizeBy: none
+		sourceColumn: Dy
+
+	column Commentaire
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Commentaire
+
+	column Rang
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: Rang
+
+	partition Zone = m
+		mode: import
+		source =
+				let
+					Source = #table(type table [#"Zone" = text, #"Variation" = number, #"Base" = text, #"Latitude" = number, #"Longitude" = number, #"Dx" = Int64.Type, #"Dy" = Int64.Type, #"Commentaire" = text, #"Rang" = Int64.Type], {
+					{"France", 9.6, "organique", 46.8, 2.4, 64, 4, "Les taux d'occupation ont retrouvé le niveau du marché au 2e trimestre.", 2},
+					{"Royaume-Uni", -9.5, "non précisée", 54, -2, -58, -8, "Pression sur les prix et cycles de vente plus longs.", 8},
+					{"Ibérique", -7.7, "non précisée", 40, -4, -54, 18, "Pression sur les prix et cycles de vente plus longs.", 7},
+					{"Benelux", 3.2, "non précisée", 51.8, 5, 48, -38, "En progrès dans une Europe pénalisée hors de France.", 3},
+					{"Israël", 11.5, "non précisée", 31.5, 34.9, 16, -30, "La filiale israélienne Vision.bi a été cédée le 31 août 2026.", 1},
+					{"Amérique du Nord", -17.7, "constante", 41, -98, 0, -30, "Le chiffre d'affaires recule, mais la rentabilité s'améliore.", 9},
+					{"Amérique latine", -3.8, "non précisée", -12, -55, -8, 30, "Le recul a lieu malgré une bonne dynamique commerciale au Brésil.", 6},
+					{"Afrique et Moyen-Orient", 0.9, "non précisée", 5, 20, 0, 34, "Une zone quasi stable au premier semestre.", 4},
+					{"Asie", -3.1, "non précisée", 25, 104, 40, -16, "Vuealta, présent à Singapour, a rejoint le groupe en janvier 2026.", 5}
+					})
+				in
+					Source

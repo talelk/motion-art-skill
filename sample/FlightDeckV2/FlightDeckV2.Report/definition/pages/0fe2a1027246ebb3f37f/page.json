@@ -1,0 +1,66 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/page/2.0.0/schema.json",
+  "name": "0fe2a1027246ebb3f37f",
+  "displayName": "Cost",
+  "displayOption": "FitToPage",
+  "height": 900,
+  "width": 1440,
+  "visualInteractions": [
+    {
+      "source": "6b1673719948abad22ba",
+      "target": "98483bf5c81764824210",
+      "type": "NoFilter"
+    },
+    {
+      "source": "6b1673719948abad22ba",
+      "target": "451a768b64e018f9e8ec",
+      "type": "NoFilter"
+    },
+    {
+      "source": "6b1673719948abad22ba",
+      "target": "1b08cd7bffbcb4a61b44",
+      "type": "NoFilter"
+    },
+    {
+      "source": "6b1673719948abad22ba",
+      "target": "fcea7c134355ee769104",
+      "type": "NoFilter"
+    },
+    {
+      "source": "6b1673719948abad22ba",
+      "target": "623bc33a756e40dcf51a",
+      "type": "NoFilter"
+    },
+    {
+      "source": "623bc33a756e40dcf51a",
+      "target": "6b1673719948abad22ba",
+      "type": "NoFilter"
+    }
+  ],
+  "objects": {
+    "background": [
+      {
+        "properties": {
+          "color": {
+            "solid": {
+              "color": {
+                "expr": {
+                  "Literal": {
+                    "Value": "'#070A10'"
+                  }
+                }
+              }
+            }
+          },
+          "transparency": {
+            "expr": {
+              "Literal": {
+                "Value": "0D"
+              }
+            }
+          }
+        }
+      }
+    ]
+  }
+}

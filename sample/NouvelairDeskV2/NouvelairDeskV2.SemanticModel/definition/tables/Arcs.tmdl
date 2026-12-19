@@ -1,0 +1,84 @@
+table Arcs
+
+	column Route
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Route
+
+	column Path
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Path
+
+	column 'Mid x'
+		dataType: double
+		isHidden
+		summarizeBy: none
+		sourceColumn: Mid x
+
+	column 'Mid y'
+		dataType: double
+		isHidden
+		summarizeBy: none
+		sourceColumn: Mid y
+
+	column Heading
+		dataType: double
+		isHidden
+		summarizeBy: none
+		sourceColumn: Heading
+
+	column 'Arc order'
+		dataType: int64
+		isHidden
+		summarizeBy: none
+		sourceColumn: Arc order
+
+	column 'From code'
+		dataType: string
+		summarizeBy: none
+		sourceColumn: From code
+
+	column 'To code'
+		dataType: string
+		summarizeBy: none
+		sourceColumn: To code
+
+	column Trip
+		dataType: double
+		isHidden
+		summarizeBy: none
+		sourceColumn: Trip
+
+	partition Arcs = m
+		mode: import
+		source =
+				let
+					Source = #table(type table [#"Route" = text, #"Path" = text, #"Mid x" = number, #"Mid y" = number, #"Heading" = number, #"Arc order" = Int64.Type, #"From code" = text, #"To code" = text, #"Trip" = number], {
+					{"TUN-CDG", "M972.0 589.3Q838.7 433.7 820.5 229.6", 880.3, 450.0, 64.2, 1, "TUN", "CDG", 11.1},
+					{"DJE-CDG", "M986.7 674.7Q832.4 478.6 820.5 229.6", 882.2, 500.6, 66.6, 2, "DJE", "CDG", 12.7},
+					{"MIR-CDG", "M985.8 619.6Q840.7 450.9 820.5 229.6", 885.9, 468.6, 64.1, 3, "MIR", "CDG", 11.8},
+					{"TUN-ALG", "M972.0 589.3Q887.6 613.4 804.8 584.1", 901.4, 600.1, 358.9, 4, "TUN", "ALG", 7.1},
+					{"TUN-LYS", "M972.0 589.3Q874.8 474.1 862.4 323.9", 905.3, 486.4, 64.6, 5, "TUN", "LYS", 9.3},
+					{"TUN-MRS", "M972.0 589.3Q889.7 509.3 869.2 396.5", 913.8, 516.3, 59.0, 6, "TUN", "MRS", 8.0},
+					{"TUN-NCE", "M972.0 589.3Q908.6 497.9 910.0 386.6", 930.2, 509.0, 70.1, 7, "TUN", "NCE", 7.9},
+					{"DJE-LYS", "M986.7 674.7Q868.4 519.2 862.4 323.9", 907.1, 537.1, 67.6, 8, "DJE", "LYS", 10.8},
+					{"DJE-MRS", "M986.7 674.7Q883.5 554.4 869.2 396.5", 915.7, 567.0, 64.2, 9, "DJE", "MRS", 9.5},
+					{"DJE-NTE", "M986.7 674.7Q797.8 511.0 739.0 268.0", 851.0, 523.2, 55.7, 10, "DJE", "NTE", 12.7},
+					{"MIR-DUS", "M985.8 619.6Q874.6 405.2 908.6 166.0", 918.0, 435.1, 77.4, 11, "MIR", "DUS", 12.4},
+					{"MIR-FRA", "M985.8 619.6Q897.1 416.5 942.9 199.8", 935.0, 446.6, 81.2, 12, "MIR", "FRA", 11.7},
+					{"MIR-HAJ", "M985.8 619.6Q896.6 380.4 962.9 133.9", 938.3, 417.4, 84.4, 13, "MIR", "HAJ", 12.9},
+					{"MIR-LYS", "M985.8 619.6Q876.8 491.5 862.4 323.9", 910.9, 505.0, 64.4, 14, "MIR", "LYS", 9.9},
+					{"MIR-NCE", "M985.8 619.6Q910.6 515.2 910.0 386.6", 935.8, 527.6, 69.0, 15, "MIR", "NCE", 8.5},
+					{"TUN-BRU", "M972.0 589.3Q851.2 399.3 863.2 174.6", 894.0, 423.6, 72.4, 16, "TUN", "BRU", 11.9},
+					{"TUN-CMN", "M972.0 589.3Q764.2 683.4 540.5 639.4", 794.6, 644.0, 350.4, 17, "TUN", "CMN", 12.0},
+					{"TUN-FRA", "M972.0 589.3Q895.2 399.2 942.9 199.8", 929.4, 428.0, 82.8, 18, "TUN", "FRA", 11.1},
+					{"TUN-GVA", "M972.0 589.3Q886.5 464.1 889.6 312.5", 915.8, 479.5, 70.5, 19, "TUN", "GVA", 9.3},
+					{"TUN-IST", "M972.0 589.3Q1204.6 569.5 1382.5 418.4", 1157.7, 549.5, 160.3, 20, "TUN", "IST", 12.1},
+					{"TUN-LGW", "M972.0 589.3Q807.0 398.6 783.4 147.5", 858.3, 418.5, 64.0, 21, "TUN", "LGW", 12.8},
+					{"TUN-MAD", "M972.0 589.3Q797.0 573.1 664.0 458.4", 832.4, 558.3, 20.1, 22, "TUN", "MAD", 10.1},
+					{"TUN-MUC", "M972.0 589.3Q1038.4 427.5 998.5 257.2", 1009.0, 451.9, 97.5, 23, "TUN", "MUC", 10.1},
+					{"TUN-MXP", "M972.0 589.3Q921.0 465.9 951.1 335.9", 943.5, 484.5, 82.4, 24, "TUN", "MXP", 8.7}
+					})
+				in
+					Source

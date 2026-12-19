@@ -1,0 +1,85 @@
+table Recette
+
+	measure 'Recette obtenu' = SWITCH ( SELECTEDVALUE ( 'Recette'[N] ), 1, FORMAT ( [Flights], "0", "en-US" ), 2, FORMAT ( [Missed connections], "0", "en-US" ), 3, FORMAT ( [Delay cost], "0", "en-US" ), 4, FORMAT ( [Delay budget], "0", "en-US" ), 5, FORMAT ( LEN ( [Card hall month] ), "0", "en-US" ), 6, FORMAT ( LEN ( [Card headline] ), "0", "en-US" ), 7, FORMAT ( LEN ( CALCULATE ( [Card headline], 'Theme'[Theme] = "Light", 'Route'[Route] = "CMN-RAK", 'Calendar'[Days] = "22-30" ) ), "0", "en-US" ), 8, FORMAT ( LEN ( [Card board words] ), "0", "en-US" ), 9, FORMAT ( LEN ( CALCULATE ( [Card board words], 'Theme'[Theme] = "Light", 'Route'[Route] = "CMN-RAK", 'Calendar'[Days] = "22-30" ) ), "0", "en-US" ), 10, FORMAT ( LEN ( [Card board figures] ), "0", "en-US" ), 11, FORMAT ( LEN ( CALCULATE ( [Card board figures], 'Theme'[Theme] = "Light", 'Route'[Route] = "CMN-RAK", 'Calendar'[Days] = "22-30" ) ), "0", "en-US" ), 12, FORMAT ( LEN ( [Card lamps] ), "0", "en-US" ), 13, FORMAT ( LEN ( CALCULATE ( [Card lamps], 'Theme'[Theme] = "Light", 'Route'[Route] = "CMN-RAK", 'Calendar'[Days] = "22-30" ) ), "0", "en-US" ), 14, FORMAT ( LEN ( [Card clock] ), "0", "en-US" ), 15, FORMAT ( LEN ( CALCULATE ( [Card clock], 'Theme'[Theme] = "Light", 'Route'[Route] = "CMN-RAK", 'Calendar'[Days] = "22-30" ) ), "0", "en-US" ), 16, FORMAT ( LEN ( [Card late flights] ), "0", "en-US" ), 17, FORMAT ( LEN ( CALCULATE ( [Card late flights], 'Theme'[Theme] = "Light", 'Route'[Route] = "CMN-RAK", 'Calendar'[Days] = "22-30" ) ), "0", "en-US" ), 18, FORMAT ( LEN ( [Card without] ), "0", "en-US" ), 19, FORMAT ( LEN ( CALCULATE ( [Card without], 'Theme'[Theme] = "Light", 'Route'[Route] = "CMN-RAK", 'Calendar'[Days] = "22-30" ) ), "0", "en-US" ), 20, FORMAT ( LEN ( [Card seats] ), "0", "en-US" ), 21, FORMAT ( LEN ( CALCULATE ( [Card seats], 'Theme'[Theme] = "Light", 'Route'[Route] = "CMN-RAK", 'Calendar'[Days] = "22-30" ) ), "0", "en-US" ), 22, FORMAT ( LEN ( [Card hall days] ), "0", "en-US" ), 23, FORMAT ( LEN ( [Card days headline] ), "0", "en-US" ), 24, FORMAT ( LEN ( CALCULATE ( [Card days headline], 'Theme'[Theme] = "Light", 'Route'[Route] = "CMN-RAK", 'Calendar'[Day] = 30 ) ), "0", "en-US" ), 25, FORMAT ( LEN ( [Card wall] ), "0", "en-US" ), 26, FORMAT ( LEN ( CALCULATE ( [Card wall], 'Theme'[Theme] = "Light", 'Route'[Route] = "CMN-RAK", 'Calendar'[Day] = 30 ) ), "0", "en-US" ), 27, FORMAT ( LEN ( [Card day light] ), "0", "en-US" ), 28, FORMAT ( LEN ( CALCULATE ( [Card day light], 'Theme'[Theme] = "Light", 'Route'[Route] = "CMN-RAK", 'Calendar'[Day] = 30 ) ), "0", "en-US" ), 29, FORMAT ( LEN ( [Card day unit] ), "0", "en-US" ), 30, FORMAT ( LEN ( CALCULATE ( [Card day unit], 'Theme'[Theme] = "Light", 'Route'[Route] = "CMN-RAK", 'Calendar'[Day] = 30 ) ), "0", "en-US" ), 31, FORMAT ( LEN ( [Card sheet] ), "0", "en-US" ), 32, FORMAT ( LEN ( CALCULATE ( [Card sheet], 'Theme'[Theme] = "Light", 'Route'[Route] = "CMN-RAK", 'Calendar'[Day] = 30 ) ), "0", "en-US" ), 33, FORMAT ( LEN ( [Card hall cost] ), "0", "en-US" ), 34, FORMAT ( LEN ( [Card cost headline] ), "0", "en-US" ), 35, FORMAT ( LEN ( CALCULATE ( [Card cost headline], 'Theme'[Theme] = "Light", 'Route'[Route] = "CMN-RAK", 'Goal'[Goal] = "As flown" ) ), "0", "en-US" ), 36, FORMAT ( LEN ( [Card counter] ), "0", "en-US" ), 37, FORMAT ( LEN ( CALCULATE ( [Card counter], 'Theme'[Theme] = "Light", 'Route'[Route] = "CMN-RAK", 'Goal'[Goal] = "As flown" ) ), "0", "en-US" ), 38, FORMAT ( LEN ( [Card budget] ), "0", "en-US" ), 39, FORMAT ( LEN ( CALCULATE ( [Card budget], 'Theme'[Theme] = "Light", 'Route'[Route] = "CMN-RAK", 'Goal'[Goal] = "As flown" ) ), "0", "en-US" ), 40, FORMAT ( LEN ( [Card lines] ), "0", "en-US" ), 41, FORMAT ( LEN ( CALCULATE ( [Card lines], 'Theme'[Theme] = "Light", 'Route'[Route] = "CMN-RAK", 'Goal'[Goal] = "As flown" ) ), "0", "en-US" ), 42, FORMAT ( LEN ( [Card cost lamps] ), "0", "en-US" ), 43, FORMAT ( LEN ( CALCULATE ( [Card cost lamps], 'Theme'[Theme] = "Light", 'Route'[Route] = "CMN-RAK", 'Goal'[Goal] = "As flown" ) ), "0", "en-US" ), 44, FORMAT ( LEN ( [Card running] ), "0", "en-US" ), 45, FORMAT ( LEN ( CALCULATE ( [Card running], 'Theme'[Theme] = "Light", 'Route'[Route] = "CMN-RAK", 'Goal'[Goal] = "As flown" ) ), "0", "en-US" ), 46, FORMAT ( LEN ( [Card goal] ), "0", "en-US" ), 47, FORMAT ( LEN ( CALCULATE ( [Card goal], 'Theme'[Theme] = "Light", 'Route'[Route] = "CMN-RAK", 'Goal'[Goal] = "As flown" ) ), "0", "en-US" ), "" )
+
+	measure 'Recette verdict' = SWITCH ( SELECTEDVALUE ( 'Recette'[N] ), 1, IF ( ABS ( [Flights] - 630 ) <= 0.0006, "OK", "KO" ), 2, IF ( ABS ( [Missed connections] - 846 ) <= 0.0008, "OK", "KO" ), 3, IF ( ABS ( [Delay cost] - 2550000 ) <= 2.5500, "OK", "KO" ), 4, IF ( ABS ( [Delay budget] - 2646000 ) <= 2.6460, "OK", "KO" ), 5, IF ( ABS ( LEN ( [Card hall month] ) - 26183 ) <= 66, "OK", "KO" ), 6, IF ( ABS ( LEN ( [Card headline] ) - 3085 ) <= 8, "OK", "KO" ), 7, IF ( ABS ( LEN ( CALCULATE ( [Card headline], 'Theme'[Theme] = "Light", 'Route'[Route] = "CMN-RAK", 'Calendar'[Days] = "22-30" ) ) - 3104 ) <= 8, "OK", "KO" ), 8, IF ( ABS ( LEN ( [Card board words] ) - 22669 ) <= 57, "OK", "KO" ), 9, IF ( ABS ( LEN ( CALCULATE ( [Card board words], 'Theme'[Theme] = "Light", 'Route'[Route] = "CMN-RAK", 'Calendar'[Days] = "22-30" ) ) - 18720 ) <= 47, "OK", "KO" ), 10, IF ( ABS ( LEN ( [Card board figures] ) - 20030 ) <= 51, "OK", "KO" ), 11, IF ( ABS ( LEN ( CALCULATE ( [Card board figures], 'Theme'[Theme] = "Light", 'Route'[Route] = "CMN-RAK", 'Calendar'[Days] = "22-30" ) ) - 16325 ) <= 41, "OK", "KO" ), 12, IF ( ABS ( LEN ( [Card lamps] ) - 3450 ) <= 9, "OK", "KO" ), 13, IF ( ABS ( LEN ( CALCULATE ( [Card lamps], 'Theme'[Theme] = "Light", 'Route'[Route] = "CMN-RAK", 'Calendar'[Days] = "22-30" ) ) - 3271 ) <= 9, "OK", "KO" ), 14, IF ( ABS ( LEN ( [Card clock] ) - 4237 ) <= 11, "OK", "KO" ), 15, IF ( ABS ( LEN ( CALCULATE ( [Card clock], 'Theme'[Theme] = "Light", 'Route'[Route] = "CMN-RAK", 'Calendar'[Days] = "22-30" ) ) - 4229 ) <= 11, "OK", "KO" ), 16, IF ( ABS ( LEN ( [Card late flights] ) - 11093 ) <= 28, "OK", "KO" ), 17, IF ( ABS ( LEN ( CALCULATE ( [Card late flights], 'Theme'[Theme] = "Light", 'Route'[Route] = "CMN-RAK", 'Calendar'[Days] = "22-30" ) ) - 6378 ) <= 16, "OK", "KO" ), 18, IF ( ABS ( LEN ( [Card without] ) - 10116 ) <= 26, "OK", "KO" ), 19, IF ( ABS ( LEN ( CALCULATE ( [Card without], 'Theme'[Theme] = "Light", 'Route'[Route] = "CMN-RAK", 'Calendar'[Days] = "22-30" ) ) - 10134 ) <= 26, "OK", "KO" ), 20, IF ( ABS ( LEN ( [Card seats] ) - 12476 ) <= 32, "OK", "KO" ), 21, IF ( ABS ( LEN ( CALCULATE ( [Card seats], 'Theme'[Theme] = "Light", 'Route'[Route] = "CMN-RAK", 'Calendar'[Days] = "22-30" ) ) - 12607 ) <= 32, "OK", "KO" ), 22, IF ( ABS ( LEN ( [Card hall days] ) - 19817 ) <= 50, "OK", "KO" ), 23, IF ( ABS ( LEN ( [Card days headline] ) - 3100 ) <= 8, "OK", "KO" ), 24, IF ( ABS ( LEN ( CALCULATE ( [Card days headline], 'Theme'[Theme] = "Light", 'Route'[Route] = "CMN-RAK", 'Calendar'[Day] = 30 ) ) - 3087 ) <= 8, "OK", "KO" ), 25, IF ( ABS ( LEN ( [Card wall] ) - 19366 ) <= 49, "OK", "KO" ), 26, IF ( ABS ( LEN ( CALCULATE ( [Card wall], 'Theme'[Theme] = "Light", 'Route'[Route] = "CMN-RAK", 'Calendar'[Day] = 30 ) ) - 17748 ) <= 45, "OK", "KO" ), 27, IF ( ABS ( LEN ( [Card day light] ) - 3217 ) <= 9, "OK", "KO" ), 28, IF ( ABS ( LEN ( CALCULATE ( [Card day light], 'Theme'[Theme] = "Light", 'Route'[Route] = "CMN-RAK", 'Calendar'[Day] = 30 ) ) - 3192 ) <= 8, "OK", "KO" ), 29, IF ( ABS ( LEN ( [Card day unit] ) - 13613 ) <= 35, "OK", "KO" ), 30, IF ( ABS ( LEN ( CALCULATE ( [Card day unit], 'Theme'[Theme] = "Light", 'Route'[Route] = "CMN-RAK", 'Calendar'[Day] = 30 ) ) - 13880 ) <= 35, "OK", "KO" ), 31, IF ( ABS ( LEN ( [Card sheet] ) - 12729 ) <= 32, "OK", "KO" ), 32, IF ( ABS ( LEN ( CALCULATE ( [Card sheet], 'Theme'[Theme] = "Light", 'Route'[Route] = "CMN-RAK", 'Calendar'[Day] = 30 ) ) - 12830 ) <= 33, "OK", "KO" ), 33, IF ( ABS ( LEN ( [Card hall cost] ) - 20793 ) <= 52, "OK", "KO" ), 34, IF ( ABS ( LEN ( [Card cost headline] ) - 3088 ) <= 8, "OK", "KO" ), 35, IF ( ABS ( LEN ( CALCULATE ( [Card cost headline], 'Theme'[Theme] = "Light", 'Route'[Route] = "CMN-RAK", 'Goal'[Goal] = "As flown" ) ) - 3091 ) <= 8, "OK", "KO" ), 36, IF ( ABS ( LEN ( [Card counter] ) - 8830 ) <= 23, "OK", "KO" ), 37, IF ( ABS ( LEN ( CALCULATE ( [Card counter], 'Theme'[Theme] = "Light", 'Route'[Route] = "CMN-RAK", 'Goal'[Goal] = "As flown" ) ) - 9126 ) <= 23, "OK", "KO" ), 38, IF ( ABS ( LEN ( [Card budget] ) - 9509 ) <= 24, "OK", "KO" ), 39, IF ( ABS ( LEN ( CALCULATE ( [Card budget], 'Theme'[Theme] = "Light", 'Route'[Route] = "CMN-RAK", 'Goal'[Goal] = "As flown" ) ) - 9414 ) <= 24, "OK", "KO" ), 40, IF ( ABS ( LEN ( [Card lines] ) - 19991 ) <= 50, "OK", "KO" ), 41, IF ( ABS ( LEN ( CALCULATE ( [Card lines], 'Theme'[Theme] = "Light", 'Route'[Route] = "CMN-RAK", 'Goal'[Goal] = "As flown" ) ) - 20006 ) <= 51, "OK", "KO" ), 42, IF ( ABS ( LEN ( [Card cost lamps] ) - 3446 ) <= 9, "OK", "KO" ), 43, IF ( ABS ( LEN ( CALCULATE ( [Card cost lamps], 'Theme'[Theme] = "Light", 'Route'[Route] = "CMN-RAK", 'Goal'[Goal] = "As flown" ) ) - 3447 ) <= 9, "OK", "KO" ), 44, IF ( ABS ( LEN ( [Card running] ) - 12181 ) <= 31, "OK", "KO" ), 45, IF ( ABS ( LEN ( CALCULATE ( [Card running], 'Theme'[Theme] = "Light", 'Route'[Route] = "CMN-RAK", 'Goal'[Goal] = "As flown" ) ) - 12184 ) <= 31, "OK", "KO" ), 46, IF ( ABS ( LEN ( [Card goal] ) - 3194 ) <= 8, "OK", "KO" ), 47, IF ( ABS ( LEN ( CALCULATE ( [Card goal], 'Theme'[Theme] = "Light", 'Route'[Route] = "CMN-RAK", 'Goal'[Goal] = "As flown" ) ) - 3192 ) <= 8, "OK", "KO" ), BLANK () )
+
+	measure 'Recette couleur' = IF ( [Recette verdict] = "OK", "#0F7B4F", "#B3261E" )
+
+	measure 'Recette noir' = "#16202C"
+
+	measure 'Recette blanc' = "#FFFFFF"
+
+	measure 'Card recette' = VAR __ok = COUNTROWS ( FILTER ( ALL ( 'Recette' ), [Recette verdict] = "OK" ) ) + 0 VAR __svg = "<svg xmlns='http://www.w3.org/2000/svg' width='1360' height='108' viewBox='0 0 1360 108'>" & "<style>text{font-family:'Segoe UI',Selawik,Arial,sans-serif}@keyframes go{to{transform:translateX(220px)}}.go{animation:go 2.4s ease-in-out infinite alternate}</style><rect width='1360' height='108' rx='10' style='fill:#F3F6F9'/><circle cx='54' cy='54' r='26' style='fill:" & IF ( __ok = 47, "#0F7B4F", "#B3261E" ) & "'/><path d='" & IF ( __ok = 47, "M42 55l8 8l16 -17", "M44 44l20 20M64 44l-20 20" ) & "' fill='none' stroke='#FFFFFF' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'/><text x='98' y='50' style='font-size:24px;font-weight:600;fill:#16202C'>" & KR.Svg.Text ( __ok & " / 47 checks passed" ) & "</text><text x='98' y='76' style='font-size:14px;fill:#5A6675'>" & KR.Svg.Text ( IF ( __ok = 47, "The Power BI engine returns the expected values.", "Look at the KO rows of the table." ) ) & "</text><text x='760' y='42' style='font-size:14px;fill:#16202C'>Letters to check: é è ç à œ, R&amp;D, l'été, 12 %</text><text x='760' y='76' style='font-size:14px;fill:#16202C'>This dot must keep moving.</text><path d='M1080 71h220' stroke='#C9D3DC' stroke-width='3'/><circle class='go' cx='1080' cy='71' r='8' style='fill:#0F7B4F'/></svg>" RETURN "data:image/svg+xml;utf8," & SUBSTITUTE ( SUBSTITUTE ( __svg, "%", "%25" ), "#", "%23" )
+		dataCategory: ImageUrl
+
+	column N
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: N
+
+	column Controle
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Controle
+
+	column Attendu
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Attendu
+
+	partition Recette = m
+		mode: import
+		source =
+				let
+					Source = #table(type table [#"N" = Int64.Type, #"Controle" = text, #"Attendu" = text], {
+					{1, "Flights in November", "630"},
+					{2, "Missed connections", "846"},
+					{3, "Delay cost, MAD", "2550000"},
+					{4, "Delay budget, MAD", "2646000"},
+					{5, "Picture hall month, no choice", "26183"},
+					{6, "Picture headline, no choice", "3085"},
+					{7, "Picture headline, with choices", "3104"},
+					{8, "Picture board words, no choice", "22669"},
+					{9, "Picture board words, with choices", "18720"},
+					{10, "Picture board figures, no choice", "20030"},
+					{11, "Picture board figures, with choices", "16325"},
+					{12, "Picture lamps, no choice", "3450"},
+					{13, "Picture lamps, with choices", "3271"},
+					{14, "Picture clock, no choice", "4237"},
+					{15, "Picture clock, with choices", "4229"},
+					{16, "Picture late flights, no choice", "11093"},
+					{17, "Picture late flights, with choices", "6378"},
+					{18, "Picture without, no choice", "10116"},
+					{19, "Picture without, with choices", "10134"},
+					{20, "Picture seats, no choice", "12476"},
+					{21, "Picture seats, with choices", "12607"},
+					{22, "Picture hall days, no choice", "19817"},
+					{23, "Picture days headline, no choice", "3100"},
+					{24, "Picture days headline, with choices", "3087"},
+					{25, "Picture wall, no choice", "19366"},
+					{26, "Picture wall, with choices", "17748"},
+					{27, "Picture day light, no choice", "3217"},
+					{28, "Picture day light, with choices", "3192"},
+					{29, "Picture day unit, no choice", "13613"},
+					{30, "Picture day unit, with choices", "13880"},
+					{31, "Picture sheet, no choice", "12729"},
+					{32, "Picture sheet, with choices", "12830"},
+					{33, "Picture hall cost, no choice", "20793"},
+					{34, "Picture cost headline, no choice", "3088"},
+					{35, "Picture cost headline, with choices", "3091"},
+					{36, "Picture counter, no choice", "8830"},
+					{37, "Picture counter, with choices", "9126"},
+					{38, "Picture budget, no choice", "9509"},
+					{39, "Picture budget, with choices", "9414"},
+					{40, "Picture lines, no choice", "19991"},
+					{41, "Picture lines, with choices", "20006"},
+					{42, "Picture cost lamps, no choice", "3446"},
+					{43, "Picture cost lamps, with choices", "3447"},
+					{44, "Picture running, no choice", "12181"},
+					{45, "Picture running, with choices", "12184"},
+					{46, "Picture goal, no choice", "3194"},
+					{47, "Picture goal, with choices", "3192"}
+					})
+				in
+					Source

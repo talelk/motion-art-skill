@@ -1,0 +1,28 @@
+table Etagere
+
+	column Rang
+		dataType: int64
+		isHidden
+		summarizeBy: none
+		sourceColumn: Rang
+
+	column 'Nom de famille'
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Nom de famille
+
+	partition Etagere = m
+		mode: import
+		source =
+				let
+					Source = #table(type table [#"Rang" = Int64.Type, #"Nom de famille" = text], {
+					{0, "Pâtes courtes"},
+					{1, "Pâtes longues"},
+					{2, "Couscous"},
+					{3, "Pâtes à soupe"},
+					{4, "Traditionnelles"},
+					{5, "Spéciales"},
+					{6, "Intégrales"}
+					})
+				in
+					Source

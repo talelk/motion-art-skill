@@ -1,0 +1,63 @@
+table Wires
+
+	column Wire
+		dataType: int64
+		isHidden
+		summarizeBy: none
+		sourceColumn: Wire
+
+	column 'Wire year'
+		dataType: int64
+		isHidden
+		summarizeBy: none
+		sourceColumn: Wire year
+
+	column 'Wire rank'
+		dataType: int64
+		isHidden
+		summarizeBy: none
+		sourceColumn: Wire rank
+
+	column 'Core x'
+		dataType: int64
+		isHidden
+		summarizeBy: none
+		sourceColumn: Core x
+
+	column 'Core y'
+		dataType: int64
+		isHidden
+		summarizeBy: none
+		sourceColumn: Core y
+
+	partition Wires = m
+		mode: import
+		source =
+				let
+					Source = #table(type table [#"Wire" = Int64.Type, #"Wire year" = Int64.Type, #"Wire rank" = Int64.Type, #"Core x" = Int64.Type, #"Core y" = Int64.Type], {
+					{20184, 2018, 4, 527, 443},
+					{20185, 2018, 5, 415, 590},
+					{20194, 2019, 4, 549, 468},
+					{20195, 2019, 5, 415, 590},
+					{20204, 2020, 4, 549, 468},
+					{20205, 2020, 5, 415, 590},
+					{20212, 2021, 2, 549, 468},
+					{20214, 2021, 4, 508, 528},
+					{20215, 2021, 5, 415, 590},
+					{20221, 2022, 1, 527, 443},
+					{20222, 2022, 2, 549, 468},
+					{20224, 2022, 4, 508, 528},
+					{20225, 2022, 5, 415, 590},
+					{20231, 2023, 1, 527, 443},
+					{20232, 2023, 2, 549, 468},
+					{20233, 2023, 3, 514, 482},
+					{20234, 2023, 4, 473, 528},
+					{20235, 2023, 5, 415, 590},
+					{20241, 2024, 1, 527, 443},
+					{20242, 2024, 2, 549, 468},
+					{20243, 2024, 3, 514, 482},
+					{20244, 2024, 4, 404, 549},
+					{20245, 2024, 5, 437, 628}
+					})
+				in
+					Source

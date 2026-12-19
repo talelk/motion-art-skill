@@ -1,0 +1,17 @@
+table Theme
+
+	column Theme
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Theme
+
+	partition Theme = m
+		mode: import
+		source =
+				let
+					Source = #table(type table [#"Theme" = text], {
+					{"Papier"},
+					{"Bleu"}
+					})
+				in
+					Source

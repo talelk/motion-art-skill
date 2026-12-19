@@ -1,0 +1,76 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/page/2.0.0/schema.json",
+  "name": "52b5bab4db44a7e58559",
+  "displayName": "Next flight",
+  "displayOption": "FitToPage",
+  "height": 900,
+  "width": 1440,
+  "visualInteractions": [
+    {
+      "source": "71867b242a00cfce62ed",
+      "target": "66556bac3fda5037d8c8",
+      "type": "NoFilter"
+    },
+    {
+      "source": "71867b242a00cfce62ed",
+      "target": "2c462f0ce8295b8acbd8",
+      "type": "NoFilter"
+    },
+    {
+      "source": "71867b242a00cfce62ed",
+      "target": "c353bc1ac21f06c5dba7",
+      "type": "NoFilter"
+    },
+    {
+      "source": "71867b242a00cfce62ed",
+      "target": "b89c38b6e13c64060410",
+      "type": "NoFilter"
+    },
+    {
+      "source": "71867b242a00cfce62ed",
+      "target": "8763d916e199a287ef68",
+      "type": "NoFilter"
+    },
+    {
+      "source": "71867b242a00cfce62ed",
+      "target": "3fc56df9b4648da1b867",
+      "type": "NoFilter"
+    },
+    {
+      "source": "71867b242a00cfce62ed",
+      "target": "b5a845f31d5078c16734",
+      "type": "NoFilter"
+    },
+    {
+      "source": "3fc56df9b4648da1b867",
+      "target": "71867b242a00cfce62ed",
+      "type": "NoFilter"
+    }
+  ],
+  "objects": {
+    "background": [
+      {
+        "properties": {
+          "color": {
+            "solid": {
+              "color": {
+                "expr": {
+                  "Literal": {
+                    "Value": "'#070A10'"
+                  }
+                }
+              }
+            }
+          },
+          "transparency": {
+            "expr": {
+              "Literal": {
+                "Value": "0D"
+              }
+            }
+          }
+        }
+      }
+    ]
+  }
+}

@@ -1,0 +1,44 @@
+table Frais
+
+	measure 'Effet marge' = CALCULATE ( [Marge intérêts], Comptes[Année] = 2025 ) * [Choix marge] / 100
+		formatString: +0.0;-0.0;0.0
+
+	measure 'Effet frais' = 0 - CALCULATE ( [Frais généraux], Comptes[Année] = 2025 ) * [Choix frais] / 100
+		formatString: +0.0;-0.0;0.0
+
+	measure 'Taux impôt' = VAR __i = CALCULATE ( [Impôts], Comptes[Année] = 2025 ) RETURN DIVIDE ( __i, __i + CALCULATE ( [Résultat net], Comptes[Année] = 2025 ) )
+		formatString: 0.0%
+
+	measure 'Résultat 2025' = CALCULATE ( [Résultat net], Comptes[Année] = 2025 )
+		formatString: 0.0
+
+	measure 'Résultat simulé' = [Résultat 2025] + ( [Effet marge] + [Effet frais] ) * ( 1 - [Taux impôt] )
+		formatString: 0.0
+
+	measure 'Écart résultat' = [Résultat simulé] - [Résultat 2025]
+		formatString: +0.0;-0.0;0.0
+
+	measure 'Coefficient simulé' = DIVIDE ( CALCULATE ( [Frais généraux], Comptes[Année] = 2025 ) - [Effet frais] + CALCULATE ( [Amortissements], Comptes[Année] = 2025 ), CALCULATE ( [PNB], Comptes[Année] = 2025 ) + [Effet marge] )
+		formatString: 0.0%
+
+	measure 'Marge équilibre' = DIVIDE ( 0 - 100 * [Effet frais], CALCULATE ( [Marge intérêts], Comptes[Année] = 2025 ) )
+		formatString: 0.0
+
+	column Variation
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: Variation
+
+	partition Frais = m
+		mode: import
+		source =
+				let
+					Source = #table(type table [#"Variation" = Int64.Type], {
+					{0},
+					{3},
+					{6},
+					{9},
+					{12}
+					})
+				in
+					Source

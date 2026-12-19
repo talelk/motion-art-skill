@@ -1,0 +1,38 @@
+table Client
+
+	measure 'Part des clients' = SUM ( Client[Part client] )
+		formatString: 0
+
+	measure 'Barre clients' = [Part des clients]
+		formatString: 0
+
+	column Client
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Client
+
+	column 'Rang client'
+		dataType: int64
+		isHidden
+		summarizeBy: none
+		sourceColumn: Rang client
+
+	column 'Part client'
+		dataType: int64
+		isHidden
+		summarizeBy: none
+		sourceColumn: Part client
+
+	partition Client = m
+		mode: import
+		source =
+				let
+					Source = #table(type table [#"Client" = text, #"Rang client" = Int64.Type, #"Part client" = Int64.Type], {
+					{"Revendeurs", 0, 42},
+					{"Chaînes de magasins", 1, 23},
+					{"Intégrateurs", 2, 20},
+					{"Opérateurs", 3, 13},
+					{"Grandes surfaces", 4, 2}
+					})
+				in
+					Source

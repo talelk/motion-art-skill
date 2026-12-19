@@ -1,0 +1,51 @@
+table Tags
+
+	column Inbound
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Inbound
+
+	column City
+		dataType: string
+		summarizeBy: none
+		sourceColumn: City
+
+	column 'Tag x'
+		dataType: double
+		isHidden
+		summarizeBy: none
+		sourceColumn: Tag x
+
+	column 'Head x'
+		dataType: double
+		isHidden
+		summarizeBy: none
+		sourceColumn: Head x
+
+	column 'Head y'
+		dataType: double
+		isHidden
+		summarizeBy: none
+		sourceColumn: Head y
+
+	partition Tags = m
+		mode: import
+		source =
+				let
+					Source = #table(type table [#"Inbound" = text, #"City" = text, #"Tag x" = number, #"Head x" = number, #"Head y" = number], {
+					{"From CDG", "Paris", 498, 490.6, 242.6},
+					{"From MAD", "Madrid", 800, 796.2, 229.7},
+					{"From RAK", "Marrakech", 1094, 1066.2, 223.0},
+					{"From TUN", "Tunis", 260, 245.9, 213.1},
+					{"From LIS", "Lisbon", 650, 542.4, 201.2},
+					{"From BCN", "Barcelona", 498, 522.3, 257.2},
+					{"From FCO", "Rome", 800, 804.6, 225.0},
+					{"From BRU", "Brussels", 1094, 1129.9, 211.5},
+					{"From AGA", "Agadir", 498, 478.6, 239.0},
+					{"From DKR", "Dakar", 800, 832.1, 212.4},
+					{"From ABJ", "Abidjan", 1094, 1150.2, 206.8},
+					{"From NDR", "Nador", 498, 505.0, 254.3},
+					{"From OUD", "Oujda", 800, 812.8, 222.1}
+					})
+				in
+					Source

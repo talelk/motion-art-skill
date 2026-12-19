@@ -1,0 +1,37 @@
+table Keys
+
+	column Layer
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Layer
+
+	column Rank
+		dataType: int64
+		isHidden
+		summarizeBy: none
+		sourceColumn: Rank
+
+	column Color
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Color
+
+	column Label
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Label
+
+	partition Keys = m
+		mode: import
+		source =
+				let
+					Source = #table(type table [#"Layer" = text, #"Rank" = Int64.Type, #"Color" = text, #"Label" = text], {
+					{"On time", 1, "lane", "88% or more"},
+					{"On time", 2, "yellow", "80 to 88%"},
+					{"On time", 3, "coral", "under 80%"},
+					{"Seats filled", 1, "yellow", "82% or more"},
+					{"Seats filled", 2, "halo", "80 to 82%"},
+					{"Seats filled", 3, "ice", "under 80%"}
+					})
+				in
+					Source

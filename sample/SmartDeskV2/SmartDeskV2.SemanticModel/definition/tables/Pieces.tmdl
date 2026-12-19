@@ -1,0 +1,38 @@
+table Pieces
+
+	column Pièce
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: Pièce
+
+	column Ordre
+		dataType: int64
+		isHidden
+		summarizeBy: none
+		sourceColumn: Ordre
+
+	column Désignation
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Désignation
+
+	column Sujet
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Sujet
+
+	partition Pieces = m
+		mode: import
+		source =
+				let
+					Source = #table(type table [#"Pièce" = Int64.Type, #"Ordre" = Int64.Type, #"Désignation" = text, #"Sujet" = text], {
+					{1, 7, "Bénéfice net", "le bénéfice représente"},
+					{2, 6, "Impôts", "les impôts prennent"},
+					{3, 5, "Banque et change, nets", "la banque et le change prennent"},
+					{4, 4, "Amortissements", "les amortissements prennent"},
+					{5, 3, "Autres charges nettes", "les autres charges prennent"},
+					{6, 2, "Salaires", "les salaires prennent"},
+					{7, 1, "Achats", "les achats prennent"}
+					})
+				in
+					Source

@@ -1,0 +1,84 @@
+table Recette
+
+	measure 'Recette obtenu' = SWITCH ( SELECTEDVALUE ( 'Recette'[N] ), 1, FORMAT ( [Montant 2025], "0", "en-US" ), 2, FORMAT ( [Montant 2024], "0", "en-US" ), 3, FORMAT ( 100 * [Evolution 2025], "0.00", "en-US" ), 4, FORMAT ( LEN ( [Card feuille 1] ), "0", "en-US" ), 5, FORMAT ( LEN ( [Card titre marge] ), "0", "en-US" ), 6, FORMAT ( LEN ( CALCULATE ( [Card titre marge], 'Theme'[Theme] = "Papier", 'Pieces'[Pièce] = 7, 'Choix'[Exercice choisi] = "2025" ) ), "0", "en-US" ), 7, FORMAT ( LEN ( [Card axe] ), "0", "en-US" ), 8, FORMAT ( LEN ( [Card éclaté] ), "0", "en-US" ), 9, FORMAT ( LEN ( CALCULATE ( [Card éclaté], 'Theme'[Theme] = "Papier", 'Pieces'[Pièce] = 7, 'Choix'[Exercice choisi] = "2025" ) ), "0", "en-US" ), 10, FORMAT ( LEN ( [Card détail] ), "0", "en-US" ), 11, FORMAT ( LEN ( CALCULATE ( [Card détail], 'Theme'[Theme] = "Papier", 'Pieces'[Pièce] = 7, 'Choix'[Exercice choisi] = "2025" ) ), "0", "en-US" ), 12, FORMAT ( LEN ( [Card plateau années] ), "0", "en-US" ), 13, FORMAT ( LEN ( [Card taux] ), "0", "en-US" ), 14, FORMAT ( LEN ( [Card feuille 2] ), "0", "en-US" ), 15, FORMAT ( LEN ( [Card titre ventes] ), "0", "en-US" ), 16, FORMAT ( LEN ( CALCULATE ( [Card titre ventes], 'Theme'[Theme] = "Papier", 'Trimestre'[Année] = "2026" ) ), "0", "en-US" ), 17, FORMAT ( LEN ( [Card baies] ), "0", "en-US" ), 18, FORMAT ( LEN ( [Card tiroirs] ), "0", "en-US" ), 19, FORMAT ( LEN ( CALCULATE ( [Card tiroirs], 'Theme'[Theme] = "Papier", 'Trimestre'[Année] = "2026" ) ), "0", "en-US" ), 20, FORMAT ( LEN ( [Card plateau baies] ), "0", "en-US" ), 21, FORMAT ( LEN ( [Card année] ), "0", "en-US" ), 22, FORMAT ( LEN ( CALCULATE ( [Card année], 'Theme'[Theme] = "Papier", 'Trimestre'[Année] = "2026" ) ), "0", "en-US" ), 23, FORMAT ( LEN ( [Card repères] ), "0", "en-US" ), 24, FORMAT ( LEN ( [Card feuille 3] ), "0", "en-US" ), 25, FORMAT ( LEN ( [Card titre gamme] ), "0", "en-US" ), 26, FORMAT ( LEN ( CALCULATE ( [Card titre gamme], 'Theme'[Theme] = "Papier", 'Appareils'[Appareil] = "4. Téléphonie", 'Gamme'[Année gamme] = "2020" ) ), "0", "en-US" ), 27, FORMAT ( LEN ( [Card clients] ), "0", "en-US" ), 28, FORMAT ( LEN ( [Card sol] ), "0", "en-US" ), 29, FORMAT ( LEN ( [Card appareils] ), "0", "en-US" ), 30, FORMAT ( LEN ( CALCULATE ( [Card appareils], 'Theme'[Theme] = "Papier", 'Appareils'[Appareil] = "4. Téléphonie", 'Gamme'[Année gamme] = "2020" ) ), "0", "en-US" ), 31, FORMAT ( LEN ( [Card ventes appareils] ), "0", "en-US" ), 32, FORMAT ( LEN ( CALCULATE ( [Card ventes appareils], 'Theme'[Theme] = "Papier", 'Appareils'[Appareil] = "4. Téléphonie", 'Gamme'[Année gamme] = "2020" ) ), "0", "en-US" ), 33, FORMAT ( LEN ( [Card plateau gamme] ), "0", "en-US" ), 34, FORMAT ( LEN ( [Card familles] ), "0", "en-US" ), 35, FORMAT ( LEN ( CALCULATE ( [Card familles], 'Theme'[Theme] = "Papier", 'Appareils'[Appareil] = "4. Téléphonie", 'Gamme'[Année gamme] = "2020" ) ), "0", "en-US" ), 36, FORMAT ( LEN ( [Card feuille 4] ), "0", "en-US" ), 37, FORMAT ( LEN ( [Card titre cycle] ), "0", "en-US" ), 38, FORMAT ( LEN ( CALCULATE ( [Card titre cycle], 'Theme'[Theme] = "Papier", 'Jours'[Jours] = 20 ) ), "0", "en-US" ), 39, FORMAT ( LEN ( [Card règle] ), "0", "en-US" ), 40, FORMAT ( LEN ( [Card coulisse] ), "0", "en-US" ), 41, FORMAT ( LEN ( CALCULATE ( [Card coulisse], 'Theme'[Theme] = "Papier", 'Jours'[Jours] = 20 ) ), "0", "en-US" ), 42, FORMAT ( LEN ( [Card plateau jours] ), "0", "en-US" ), 43, FORMAT ( LEN ( [Card gains] ), "0", "en-US" ), 44, FORMAT ( LEN ( CALCULATE ( [Card gains], 'Theme'[Theme] = "Papier", 'Jours'[Jours] = 20 ) ), "0", "en-US" ), 45, FORMAT ( LEN ( [Card cadre trésorerie] ), "0", "en-US" ), 46, FORMAT ( LEN ( [Card mesure] ), "0", "en-US" ), "" )
+
+	measure 'Recette verdict' = SWITCH ( SELECTEDVALUE ( 'Recette'[N] ), 1, IF ( ABS ( [Montant 2025] - 444491 ) <= 1, "OK", "KO" ), 2, IF ( ABS ( [Montant 2024] - 395084 ) <= 1, "OK", "KO" ), 3, IF ( ABS ( 100 * [Evolution 2025] - 12.5000 ) <= 0.0500, "OK", "KO" ), 4, IF ( ABS ( LEN ( [Card feuille 1] ) - 21663 ) <= 55, "OK", "KO" ), 5, IF ( ABS ( LEN ( [Card titre marge] ) - 3980 ) <= 10, "OK", "KO" ), 6, IF ( ABS ( LEN ( CALCULATE ( [Card titre marge], 'Theme'[Theme] = "Papier", 'Pieces'[Pièce] = 7, 'Choix'[Exercice choisi] = "2025" ) ) - 4000 ) <= 10, "OK", "KO" ), 7, IF ( ABS ( LEN ( [Card axe] ) - 4428 ) <= 12, "OK", "KO" ), 8, IF ( ABS ( LEN ( [Card éclaté] ) - 22817 ) <= 58, "OK", "KO" ), 9, IF ( ABS ( LEN ( CALCULATE ( [Card éclaté], 'Theme'[Theme] = "Papier", 'Pieces'[Pièce] = 7, 'Choix'[Exercice choisi] = "2025" ) ) - 22945 ) <= 58, "OK", "KO" ), 10, IF ( ABS ( LEN ( [Card détail] ) - 5943 ) <= 15, "OK", "KO" ), 11, IF ( ABS ( LEN ( CALCULATE ( [Card détail], 'Theme'[Theme] = "Papier", 'Pieces'[Pièce] = 7, 'Choix'[Exercice choisi] = "2025" ) ) - 5938 ) <= 15, "OK", "KO" ), 12, IF ( ABS ( LEN ( [Card plateau années] ) - 3755 ) <= 10, "OK", "KO" ), 13, IF ( ABS ( LEN ( [Card taux] ) - 7361 ) <= 19, "OK", "KO" ), 14, IF ( ABS ( LEN ( [Card feuille 2] ) - 21674 ) <= 55, "OK", "KO" ), 15, IF ( ABS ( LEN ( [Card titre ventes] ) - 4009 ) <= 11, "OK", "KO" ), 16, IF ( ABS ( LEN ( CALCULATE ( [Card titre ventes], 'Theme'[Theme] = "Papier", 'Trimestre'[Année] = "2026" ) ) - 3993 ) <= 10, "OK", "KO" ), 17, IF ( ABS ( LEN ( [Card baies] ) - 7269 ) <= 19, "OK", "KO" ), 18, IF ( ABS ( LEN ( [Card tiroirs] ) - 18577 ) <= 47, "OK", "KO" ), 19, IF ( ABS ( LEN ( CALCULATE ( [Card tiroirs], 'Theme'[Theme] = "Papier", 'Trimestre'[Année] = "2026" ) ) - 19544 ) <= 49, "OK", "KO" ), 20, IF ( ABS ( LEN ( [Card plateau baies] ) - 3743 ) <= 10, "OK", "KO" ), 21, IF ( ABS ( LEN ( [Card année] ) - 7303 ) <= 19, "OK", "KO" ), 22, IF ( ABS ( LEN ( CALCULATE ( [Card année], 'Theme'[Theme] = "Papier", 'Trimestre'[Année] = "2026" ) ) - 5891 ) <= 15, "OK", "KO" ), 23, IF ( ABS ( LEN ( [Card repères] ) - 5027 ) <= 13, "OK", "KO" ), 24, IF ( ABS ( LEN ( [Card feuille 3] ) - 21625 ) <= 55, "OK", "KO" ), 25, IF ( ABS ( LEN ( [Card titre gamme] ) - 3995 ) <= 10, "OK", "KO" ), 26, IF ( ABS ( LEN ( CALCULATE ( [Card titre gamme], 'Theme'[Theme] = "Papier", 'Appareils'[Appareil] = "4. Téléphonie", 'Gamme'[Année gamme] = "2020" ) ) - 3975 ) <= 10, "OK", "KO" ), 27, IF ( ABS ( LEN ( [Card clients] ) - 7104 ) <= 18, "OK", "KO" ), 28, IF ( ABS ( LEN ( [Card sol] ) - 4461 ) <= 12, "OK", "KO" ), 29, IF ( ABS ( LEN ( [Card appareils] ) - 15582 ) <= 39, "OK", "KO" ), 30, IF ( ABS ( LEN ( CALCULATE ( [Card appareils], 'Theme'[Theme] = "Papier", 'Appareils'[Appareil] = "4. Téléphonie", 'Gamme'[Année gamme] = "2020" ) ) - 16674 ) <= 42, "OK", "KO" ), 31, IF ( ABS ( LEN ( [Card ventes appareils] ) - 4110 ) <= 11, "OK", "KO" ), 32, IF ( ABS ( LEN ( CALCULATE ( [Card ventes appareils], 'Theme'[Theme] = "Papier", 'Appareils'[Appareil] = "4. Téléphonie", 'Gamme'[Année gamme] = "2020" ) ) - 4152 ) <= 11, "OK", "KO" ), 33, IF ( ABS ( LEN ( [Card plateau gamme] ) - 3746 ) <= 10, "OK", "KO" ), 34, IF ( ABS ( LEN ( [Card familles] ) - 6551 ) <= 17, "OK", "KO" ), 35, IF ( ABS ( LEN ( CALCULATE ( [Card familles], 'Theme'[Theme] = "Papier", 'Appareils'[Appareil] = "4. Téléphonie", 'Gamme'[Année gamme] = "2020" ) ) - 6543 ) <= 17, "OK", "KO" ), 36, IF ( ABS ( LEN ( [Card feuille 4] ) - 21646 ) <= 55, "OK", "KO" ), 37, IF ( ABS ( LEN ( [Card titre cycle] ) - 3972 ) <= 10, "OK", "KO" ), 38, IF ( ABS ( LEN ( CALCULATE ( [Card titre cycle], 'Theme'[Theme] = "Papier", 'Jours'[Jours] = 20 ) ) - 3989 ) <= 10, "OK", "KO" ), 39, IF ( ABS ( LEN ( [Card règle] ) - 7644 ) <= 20, "OK", "KO" ), 40, IF ( ABS ( LEN ( [Card coulisse] ) - 11856 ) <= 30, "OK", "KO" ), 41, IF ( ABS ( LEN ( CALCULATE ( [Card coulisse], 'Theme'[Theme] = "Papier", 'Jours'[Jours] = 20 ) ) - 11692 ) <= 30, "OK", "KO" ), 42, IF ( ABS ( LEN ( [Card plateau jours] ) - 3835 ) <= 10, "OK", "KO" ), 43, IF ( ABS ( LEN ( [Card gains] ) - 4761 ) <= 12, "OK", "KO" ), 44, IF ( ABS ( LEN ( CALCULATE ( [Card gains], 'Theme'[Theme] = "Papier", 'Jours'[Jours] = 20 ) ) - 4762 ) <= 12, "OK", "KO" ), 45, IF ( ABS ( LEN ( [Card cadre trésorerie] ) - 4028 ) <= 11, "OK", "KO" ), 46, IF ( ABS ( LEN ( [Card mesure] ) - 4626 ) <= 12, "OK", "KO" ), BLANK () )
+
+	measure 'Recette couleur' = IF ( [Recette verdict] = "OK", "#0F7B4F", "#B3261E" )
+
+	measure 'Recette noir' = "#16202C"
+
+	measure 'Recette blanc' = "#FFFFFF"
+
+	measure 'Card recette' = VAR __ok = COUNTROWS ( FILTER ( ALL ( 'Recette' ), [Recette verdict] = "OK" ) ) + 0 VAR __svg = "<svg xmlns='http://www.w3.org/2000/svg' width='1360' height='108' viewBox='0 0 1360 108'>" & "<style>text{font-family:'Segoe UI',Selawik,Arial,sans-serif}@keyframes go{to{transform:translateX(220px)}}.go{animation:go 2.4s ease-in-out infinite alternate}</style><rect width='1360' height='108' rx='10' style='fill:#F3F6F9'/><circle cx='54' cy='54' r='26' style='fill:" & IF ( __ok = 46, "#0F7B4F", "#B3261E" ) & "'/><path d='" & IF ( __ok = 46, "M42 55l8 8l16 -17", "M44 44l20 20M64 44l-20 20" ) & "' fill='none' stroke='#FFFFFF' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'/><text x='98' y='50' style='font-size:24px;font-weight:600;fill:#16202C'>" & KR.Svg.Text ( __ok & " / 46 contrôles réussis" ) & "</text><text x='98' y='76' style='font-size:14px;fill:#5A6675'>" & KR.Svg.Text ( IF ( __ok = 46, "Le moteur de Power BI donne les valeurs attendues.", "Regarder les lignes KO du tableau." ) ) & "</text><text x='760' y='42' style='font-size:14px;fill:#16202C'>Lettres à vérifier : é è ç à œ, R&amp;D, l'été, 12 %</text><text x='760' y='76' style='font-size:14px;fill:#16202C'>Ce point doit se déplacer sans arrêt.</text><path d='M1080 71h220' stroke='#C9D3DC' stroke-width='3'/><circle class='go' cx='1080' cy='71' r='8' style='fill:#0F7B4F'/></svg>" RETURN "data:image/svg+xml;utf8," & SUBSTITUTE ( SUBSTITUTE ( __svg, "%", "%25" ), "#", "%23" )
+		dataCategory: ImageUrl
+
+	column N
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: N
+
+	column Controle
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Controle
+
+	column Attendu
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Attendu
+
+	partition Recette = m
+		mode: import
+		source =
+				let
+					Source = #table(type table [#"N" = Int64.Type, #"Controle" = text, #"Attendu" = text], {
+					{1, "Ventes 2025, milliers de dinars", "444491"},
+					{2, "Ventes 2024, milliers de dinars", "395084"},
+					{3, "Évolution 2025, %", "12.50"},
+					{4, "Image feuille 1, sans choix", "21663"},
+					{5, "Image titre marge, sans choix", "3980"},
+					{6, "Image titre marge, avec choix", "4000"},
+					{7, "Image axe, sans choix", "4428"},
+					{8, "Image éclaté, sans choix", "22817"},
+					{9, "Image éclaté, avec choix", "22945"},
+					{10, "Image détail, sans choix", "5943"},
+					{11, "Image détail, avec choix", "5938"},
+					{12, "Image plateau années, sans choix", "3755"},
+					{13, "Image taux, sans choix", "7361"},
+					{14, "Image feuille 2, sans choix", "21674"},
+					{15, "Image titre ventes, sans choix", "4009"},
+					{16, "Image titre ventes, avec choix", "3993"},
+					{17, "Image baies, sans choix", "7269"},
+					{18, "Image tiroirs, sans choix", "18577"},
+					{19, "Image tiroirs, avec choix", "19544"},
+					{20, "Image plateau baies, sans choix", "3743"},
+					{21, "Image année, sans choix", "7303"},
+					{22, "Image année, avec choix", "5891"},
+					{23, "Image repères, sans choix", "5027"},
+					{24, "Image feuille 3, sans choix", "21625"},
+					{25, "Image titre gamme, sans choix", "3995"},
+					{26, "Image titre gamme, avec choix", "3975"},
+					{27, "Image clients, sans choix", "7104"},
+					{28, "Image sol, sans choix", "4461"},
+					{29, "Image appareils, sans choix", "15582"},
+					{30, "Image appareils, avec choix", "16674"},
+					{31, "Image ventes appareils, sans choix", "4110"},
+					{32, "Image ventes appareils, avec choix", "4152"},
+					{33, "Image plateau gamme, sans choix", "3746"},
+					{34, "Image familles, sans choix", "6551"},
+					{35, "Image familles, avec choix", "6543"},
+					{36, "Image feuille 4, sans choix", "21646"},
+					{37, "Image titre cycle, sans choix", "3972"},
+					{38, "Image titre cycle, avec choix", "3989"},
+					{39, "Image règle, sans choix", "7644"},
+					{40, "Image coulisse, sans choix", "11856"},
+					{41, "Image coulisse, avec choix", "11692"},
+					{42, "Image plateau jours, sans choix", "3835"},
+					{43, "Image gains, sans choix", "4761"},
+					{44, "Image gains, avec choix", "4762"},
+					{45, "Image cadre trésorerie, sans choix", "4028"},
+					{46, "Image mesure, sans choix", "4626"}
+					})
+				in
+					Source

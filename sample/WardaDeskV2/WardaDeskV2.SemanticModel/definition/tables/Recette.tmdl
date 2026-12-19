@@ -1,0 +1,73 @@
+table Recette
+
+	measure 'Recette obtenu' = SWITCH ( SELECTEDVALUE ( 'Recette'[N] ), 1, FORMAT ( [Demande], "0", "en-US" ), 2, FORMAT ( [Production], "0", "en-US" ), 3, FORMAT ( [Manque], "0", "en-US" ), 4, FORMAT ( LEN ( [Card nappe] ), "0", "en-US" ), 5, FORMAT ( LEN ( [Card air] ), "0", "en-US" ), 6, FORMAT ( LEN ( [Card brins] ), "0", "en-US" ), 7, FORMAT ( LEN ( CALCULATE ( [Card brins], 'Debouche'[Assiette] = "6. Algérie" ) ), "0", "en-US" ), 8, FORMAT ( LEN ( [Card dit ventes] ), "0", "en-US" ), 9, FORMAT ( LEN ( CALCULATE ( [Card dit ventes], 'Debouche'[Assiette] = "6. Algérie" ) ), "0", "en-US" ), 10, FORMAT ( LEN ( [Card carnet] ), "0", "en-US" ), 11, FORMAT ( LEN ( CALCULATE ( [Card carnet], 'Debouche'[Assiette] = "6. Algérie" ) ), "0", "en-US" ), 12, FORMAT ( LEN ( [Card logo] ), "0", "en-US" ), 13, FORMAT ( LEN ( [Card marbre] ), "0", "en-US" ), 14, FORMAT ( LEN ( [Card filière] ), "0", "en-US" ), 15, FORMAT ( LEN ( CALCULATE ( [Card filière], 'Produit'[Famille] = "Traditionnelles" ) ), "0", "en-US" ), 16, FORMAT ( LEN ( [Card plaque] ), "0", "en-US" ), 17, FORMAT ( LEN ( [Card noms] ), "0", "en-US" ), 18, FORMAT ( LEN ( CALCULATE ( [Card noms], 'Produit'[Famille] = "Traditionnelles" ) ), "0", "en-US" ), 19, FORMAT ( LEN ( [Card assiette] ), "0", "en-US" ), 20, FORMAT ( LEN ( CALCULATE ( [Card assiette], 'Produit'[Famille] = "Traditionnelles" ) ), "0", "en-US" ), 21, FORMAT ( LEN ( [Card fiche gamme] ), "0", "en-US" ), 22, FORMAT ( LEN ( [Card planche] ), "0", "en-US" ), 23, FORMAT ( LEN ( [Card semoule] ), "0", "en-US" ), 24, FORMAT ( LEN ( CALCULATE ( [Card semoule], 'Gouvernorat'[Région] = "Sud", 'Rayon'[Étagère] = "7. Intégrales" ) ), "0", "en-US" ), 25, FORMAT ( LEN ( [Card gondole] ), "0", "en-US" ), 26, FORMAT ( LEN ( CALCULATE ( [Card gondole], 'Gouvernorat'[Région] = "Sud", 'Rayon'[Étagère] = "7. Intégrales" ) ), "0", "en-US" ), 27, FORMAT ( LEN ( [Card liste] ), "0", "en-US" ), 28, FORMAT ( LEN ( [Card étiquettes] ), "0", "en-US" ), 29, FORMAT ( LEN ( CALCULATE ( [Card étiquettes], 'Gouvernorat'[Région] = "Sud", 'Rayon'[Étagère] = "7. Intégrales" ) ), "0", "en-US" ), 30, FORMAT ( LEN ( [Card soir] ), "0", "en-US" ), 31, FORMAT ( LEN ( [Card lanterne] ), "0", "en-US" ), 32, FORMAT ( LEN ( [Card piles] ), "0", "en-US" ), 33, FORMAT ( LEN ( CALCULATE ( [Card piles], 'Renfort'[Renfort] = 25 ) ), "0", "en-US" ), 34, FORMAT ( LEN ( [Card coût] ), "0", "en-US" ), 35, FORMAT ( LEN ( CALCULATE ( [Card coût], 'Renfort'[Renfort] = 25 ) ), "0", "en-US" ), "" )
+
+	measure 'Recette verdict' = SWITCH ( SELECTEDVALUE ( 'Recette'[N] ), 1, IF ( ABS ( [Demande] - 41600 ) <= 0.0416, "OK", "KO" ), 2, IF ( ABS ( [Production] - 37700 ) <= 0.0377, "OK", "KO" ), 3, IF ( ABS ( [Manque] - 2400 ) <= 0.0024, "OK", "KO" ), 4, IF ( ABS ( LEN ( [Card nappe] ) - 15381 ) <= 39, "OK", "KO" ), 5, IF ( ABS ( LEN ( [Card air] ) - 7069 ) <= 18, "OK", "KO" ), 6, IF ( ABS ( LEN ( [Card brins] ) - 20441 ) <= 52, "OK", "KO" ), 7, IF ( ABS ( LEN ( CALCULATE ( [Card brins], 'Debouche'[Assiette] = "6. Algérie" ) ) - 24191 ) <= 61, "OK", "KO" ), 8, IF ( ABS ( LEN ( [Card dit ventes] ) - 6586 ) <= 17, "OK", "KO" ), 9, IF ( ABS ( LEN ( CALCULATE ( [Card dit ventes], 'Debouche'[Assiette] = "6. Algérie" ) ) - 6573 ) <= 17, "OK", "KO" ), 10, IF ( ABS ( LEN ( [Card carnet] ) - 13621 ) <= 35, "OK", "KO" ), 11, IF ( ABS ( LEN ( CALCULATE ( [Card carnet], 'Debouche'[Assiette] = "6. Algérie" ) ) - 13587 ) <= 34, "OK", "KO" ), 12, IF ( ABS ( LEN ( [Card logo] ) - 8361 ) <= 21, "OK", "KO" ), 13, IF ( ABS ( LEN ( [Card marbre] ) - 10509 ) <= 27, "OK", "KO" ), 14, IF ( ABS ( LEN ( [Card filière] ) - 25260 ) <= 64, "OK", "KO" ), 15, IF ( ABS ( LEN ( CALCULATE ( [Card filière], 'Produit'[Famille] = "Traditionnelles" ) ) - 25288 ) <= 64, "OK", "KO" ), 16, IF ( ABS ( LEN ( [Card plaque] ) - 14351 ) <= 36, "OK", "KO" ), 17, IF ( ABS ( LEN ( [Card noms] ) - 10146 ) <= 26, "OK", "KO" ), 18, IF ( ABS ( LEN ( CALCULATE ( [Card noms], 'Produit'[Famille] = "Traditionnelles" ) ) - 10174 ) <= 26, "OK", "KO" ), 19, IF ( ABS ( LEN ( [Card assiette] ) - 17128 ) <= 43, "OK", "KO" ), 20, IF ( ABS ( LEN ( CALCULATE ( [Card assiette], 'Produit'[Famille] = "Traditionnelles" ) ) - 14262 ) <= 36, "OK", "KO" ), 21, IF ( ABS ( LEN ( [Card fiche gamme] ) - 4699 ) <= 12, "OK", "KO" ), 22, IF ( ABS ( LEN ( [Card planche] ) - 9073 ) <= 23, "OK", "KO" ), 23, IF ( ABS ( LEN ( [Card semoule] ) - 20752 ) <= 52, "OK", "KO" ), 24, IF ( ABS ( LEN ( CALCULATE ( [Card semoule], 'Gouvernorat'[Région] = "Sud", 'Rayon'[Étagère] = "7. Intégrales" ) ) - 20746 ) <= 52, "OK", "KO" ), 25, IF ( ABS ( LEN ( [Card gondole] ) - 8394 ) <= 21, "OK", "KO" ), 26, IF ( ABS ( LEN ( CALCULATE ( [Card gondole], 'Gouvernorat'[Région] = "Sud", 'Rayon'[Étagère] = "7. Intégrales" ) ) - 8402 ) <= 22, "OK", "KO" ), 27, IF ( ABS ( LEN ( [Card liste] ) - 4725 ) <= 12, "OK", "KO" ), 28, IF ( ABS ( LEN ( [Card étiquettes] ) - 12462 ) <= 32, "OK", "KO" ), 29, IF ( ABS ( LEN ( CALCULATE ( [Card étiquettes], 'Gouvernorat'[Région] = "Sud", 'Rayon'[Étagère] = "7. Intégrales" ) ) - 12910 ) <= 33, "OK", "KO" ), 30, IF ( ABS ( LEN ( [Card soir] ) - 18995 ) <= 48, "OK", "KO" ), 31, IF ( ABS ( LEN ( [Card lanterne] ) - 5273 ) <= 14, "OK", "KO" ), 32, IF ( ABS ( LEN ( [Card piles] ) - 16077 ) <= 41, "OK", "KO" ), 33, IF ( ABS ( LEN ( CALCULATE ( [Card piles], 'Renfort'[Renfort] = 25 ) ) - 17868 ) <= 45, "OK", "KO" ), 34, IF ( ABS ( LEN ( [Card coût] ) - 9057 ) <= 23, "OK", "KO" ), 35, IF ( ABS ( LEN ( CALCULATE ( [Card coût], 'Renfort'[Renfort] = 25 ) ) - 9058 ) <= 23, "OK", "KO" ), BLANK () )
+
+	measure 'Recette couleur' = IF ( [Recette verdict] = "OK", "#0F7B4F", "#B3261E" )
+
+	measure 'Recette noir' = "#16202C"
+
+	measure 'Recette blanc' = "#FFFFFF"
+
+	measure 'Card recette' = VAR __ok = COUNTROWS ( FILTER ( ALL ( 'Recette' ), [Recette verdict] = "OK" ) ) + 0 VAR __svg = "<svg xmlns='http://www.w3.org/2000/svg' width='1360' height='108' viewBox='0 0 1360 108'>" & "<style>text{font-family:'Segoe UI',Selawik,Arial,sans-serif}@keyframes go{to{transform:translateX(220px)}}.go{animation:go 2.4s ease-in-out infinite alternate}</style><rect width='1360' height='108' rx='10' style='fill:#F3F6F9'/><circle cx='54' cy='54' r='26' style='fill:" & IF ( __ok = 35, "#0F7B4F", "#B3261E" ) & "'/><path d='" & IF ( __ok = 35, "M42 55l8 8l16 -17", "M44 44l20 20M64 44l-20 20" ) & "' fill='none' stroke='#FFFFFF' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'/><text x='98' y='50' style='font-size:24px;font-weight:600;fill:#16202C'>" & KR.Svg.Text ( __ok & " / 35 contrôles réussis" ) & "</text><text x='98' y='76' style='font-size:14px;fill:#5A6675'>" & KR.Svg.Text ( IF ( __ok = 35, "Le moteur de Power BI donne les valeurs attendues.", "Regarder les lignes KO du tableau." ) ) & "</text><text x='760' y='42' style='font-size:14px;fill:#16202C'>Lettres à vérifier : é è ç à œ, R&amp;D, l'été, 12 %</text><text x='760' y='76' style='font-size:14px;fill:#16202C'>Ce point doit se déplacer sans arrêt.</text><path d='M1080 71h220' stroke='#C9D3DC' stroke-width='3'/><circle class='go' cx='1080' cy='71' r='8' style='fill:#0F7B4F'/></svg>" RETURN "data:image/svg+xml;utf8," & SUBSTITUTE ( SUBSTITUTE ( __svg, "%", "%25" ), "#", "%23" )
+		dataCategory: ImageUrl
+
+	column N
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: N
+
+	column Controle
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Controle
+
+	column Attendu
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Attendu
+
+	partition Recette = m
+		mode: import
+		source =
+				let
+					Source = #table(type table [#"N" = Int64.Type, #"Controle" = text, #"Attendu" = text], {
+					{1, "Demande de la semaine", "41600"},
+					{2, "Production de la semaine", "37700"},
+					{3, "Manque", "2400"},
+					{4, "Image nappe, sans choix", "15381"},
+					{5, "Image air, sans choix", "7069"},
+					{6, "Image brins, sans choix", "20441"},
+					{7, "Image brins, avec choix", "24191"},
+					{8, "Image dit ventes, sans choix", "6586"},
+					{9, "Image dit ventes, avec choix", "6573"},
+					{10, "Image carnet, sans choix", "13621"},
+					{11, "Image carnet, avec choix", "13587"},
+					{12, "Image logo, sans choix", "8361"},
+					{13, "Image marbre, sans choix", "10509"},
+					{14, "Image filière, sans choix", "25260"},
+					{15, "Image filière, avec choix", "25288"},
+					{16, "Image plaque, sans choix", "14351"},
+					{17, "Image noms, sans choix", "10146"},
+					{18, "Image noms, avec choix", "10174"},
+					{19, "Image assiette, sans choix", "17128"},
+					{20, "Image assiette, avec choix", "14262"},
+					{21, "Image fiche gamme, sans choix", "4699"},
+					{22, "Image planche, sans choix", "9073"},
+					{23, "Image semoule, sans choix", "20752"},
+					{24, "Image semoule, avec choix", "20746"},
+					{25, "Image gondole, sans choix", "8394"},
+					{26, "Image gondole, avec choix", "8402"},
+					{27, "Image liste, sans choix", "4725"},
+					{28, "Image étiquettes, sans choix", "12462"},
+					{29, "Image étiquettes, avec choix", "12910"},
+					{30, "Image soir, sans choix", "18995"},
+					{31, "Image lanterne, sans choix", "5273"},
+					{32, "Image piles, sans choix", "16077"},
+					{33, "Image piles, avec choix", "17868"},
+					{34, "Image coût, sans choix", "9057"},
+					{35, "Image coût, avec choix", "9058"}
+					})
+				in
+					Source

@@ -1,0 +1,50 @@
+table Connections
+
+	column Inbound
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Inbound
+
+	column Departure
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Departure
+
+	column 'Connecting passengers'
+		dataType: int64
+		isHidden
+		summarizeBy: none
+		sourceColumn: Connecting passengers
+
+	column 'Minutes short'
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: Minutes short
+
+	column Order
+		dataType: int64
+		isHidden
+		summarizeBy: none
+		sourceColumn: Order
+
+	partition Connections = m
+		mode: import
+		source =
+				let
+					Source = #table(type table [#"Inbound" = text, #"Departure" = text, #"Connecting passengers" = Int64.Type, #"Minutes short" = Int64.Type, #"Order" = Int64.Type], {
+					{"From CDG", "JFK 17:45", 14, 8, 1},
+					{"From MAD", "JFK 17:45", 9, 12, 2},
+					{"From RAK", "JFK 17:45", 6, 18, 3},
+					{"From TUN", "JFK 17:45", 5, 24, 4},
+					{"From LIS", "JFK 17:45", 4, 35, 5},
+					{"From BCN", "DKR 18:20", 7, 5, 1},
+					{"From FCO", "DKR 18:20", 5, 14, 2},
+					{"From BRU", "DKR 18:20", 3, 28, 3},
+					{"From AGA", "DXB 18:55", 11, 9, 1},
+					{"From DKR", "DXB 18:55", 8, 22, 2},
+					{"From ABJ", "DXB 18:55", 6, 33, 3},
+					{"From NDR", "CDG 19:15", 4, 6, 1},
+					{"From OUD", "CDG 19:15", 3, 16, 2}
+					})
+				in
+					Source

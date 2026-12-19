@@ -91,6 +91,10 @@ class Rules(unittest.TestCase):
     def test_a_note_reaches_the_model(self):
         self.assertIn("/// Words", generator.measures_tmdl({"A": ("1", "0")}, {"A": "Words"}))
 
+    def test_a_formula_on_several_lines_stays_inside_its_measure(self):
+        text = generator.measures_tmdl({"A": ("VAR a = 1\nRETURN\n  a", "0")})
+        self.assertIn("= VAR a = 1\n\t\t\tRETURN\n\t\t\t  a\n\t\tformatString: 0", text)
+
 
 class Acceptance(unittest.TestCase):
     """The hidden page that compares the Power BI engine with known answers."""

@@ -1,0 +1,17 @@
+{"duration": 78, "cursor": "#D8412F", "steps": [
+  [0, "Marge", [null, "2025"], ""],
+  [8, "Marge", [3, "2025"], "3"],
+  [13.5, "Marge", [3, "2024"], "2024"],
+  [18, "Marge", [7, "2024"], "7"],
+  [22.5, "Ventes", [null], "Ventes"],
+  [30, "Ventes", ["2025"], "2025"],
+  [35.5, "Ventes", ["2026"], "2026"],
+  [40, "Gamme", [null, "2020"], "Gamme"],
+  [46, "Gamme", ["4. Téléphonie", "2020"], "4. Téléphonie"],
+  [51, "Gamme", ["4. Téléphonie", "2018"], "2018"],
+  [55.5, "Trésorerie", [0], "Trésorerie"],
+  [62, "Trésorerie", [10], "10"],
+  [66.5, "Trésorerie", [20], "20"],
+  [70.5, "Trésorerie", [20], "Bleu", {"dark": true}],
+  [74, "Marge", [null, "2025"], "Marge", {"dark": true}]
+]}

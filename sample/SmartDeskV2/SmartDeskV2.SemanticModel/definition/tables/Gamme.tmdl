@@ -1,0 +1,18 @@
+table Gamme
+
+	column 'Année gamme'
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Année gamme
+
+	partition Gamme = m
+		mode: import
+		source =
+				let
+					Source = #table(type table [#"Année gamme" = text], {
+					{"2018"},
+					{"2019"},
+					{"2020"}
+					})
+				in
+					Source

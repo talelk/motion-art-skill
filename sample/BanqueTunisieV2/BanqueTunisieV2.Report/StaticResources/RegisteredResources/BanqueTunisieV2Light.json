@@ -1,0 +1,73 @@
+{
+  "name": "BanqueTunisieV2",
+  "dataColors": [
+    "#004D95",
+    "#E08A00",
+    "#2F7DC0",
+    "#C8452F",
+    "#93A6BA",
+    "#9FC3E0"
+  ],
+  "background": "#FBFAF4",
+  "foreground": "#0B2748",
+  "tableAccent": "#004D95",
+  "good": "#0A626C",
+  "neutral": "#8A4F00",
+  "bad": "#AE2B20",
+  "firstLevelElements": "#0B2730",
+  "secondLevelElements": "#506A74",
+  "thirdLevelElements": "#DDE6E9",
+  "textClasses": {
+    "title": {
+      "fontSize": 14,
+      "fontFace": "Segoe UI",
+      "color": "#0B2730"
+    },
+    "header": {
+      "fontSize": 12,
+      "fontFace": "Segoe UI",
+      "color": "#0B2730"
+    },
+    "label": {
+      "fontSize": 11,
+      "fontFace": "Segoe UI",
+      "color": "#0B2730"
+    },
+    "callout": {
+      "fontSize": 28,
+      "fontFace": "Segoe UI",
+      "color": "#0B2730"
+    }
+  },
+  "visualStyles": {
+    "page": {
+      "*": {
+        "background": [
+          {
+            "color": {
+              "solid": {
+                "color": "#EAF0F2"
+              }
+            },
+            "transparency": 0
+          }
+        ]
+      }
+    },
+    "*": {
+      "*": {
+        "background": [
+          {
+            "show": true,
+            "color": {
+              "solid": {
+                "color": "#FFFFFF"
+              }
+            },
+            "transparency": 0
+          }
+        ]
+      }
+    }
+  }
+}

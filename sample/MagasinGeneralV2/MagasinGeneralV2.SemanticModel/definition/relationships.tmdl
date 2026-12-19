@@ -1,0 +1,3 @@
+relationship poste_choix
+	fromColumn: Poste.'Exercice ticket'
+	toColumn: Choix.'Exercice ticket'

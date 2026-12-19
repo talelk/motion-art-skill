@@ -1,0 +1,35 @@
+table Coupes
+
+	measure 'Coupe montant' = VAR __v = SWITCH ( SELECTEDVALUE ( Coupes[N] ), 1, [Résultat net], 2, [Personnel], 3, [Impôts], 4, [Fonctionnement], 5, [Provisions], 6, [Autres pertes] ) RETURN IF ( __v > 0, __v )
+		formatString: #,0.0
+
+	measure 'Coupe part' = 100 * DIVIDE ( [Coupe montant], [PNB] )
+		formatString: 0.0
+
+	measure 'Coupe part avant' = VAR __a = [An] RETURN IF ( NOT ISBLANK ( [Coupe montant] ), CALCULATE ( [Coupe part], Comptes[Année] = __a - 1 ) )
+		formatString: 0.0
+
+	column N
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: N
+
+	column Coupe
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Coupe
+
+	partition Coupes = m
+		mode: import
+		source =
+				let
+					Source = #table(type table [#"N" = Int64.Type, #"Coupe" = text], {
+					{1, "Résultat net"},
+					{2, "Salaires"},
+					{3, "Impôts"},
+					{4, "Fonctionnement, amort."},
+					{5, "Provisions"},
+					{6, "Autres pertes"}
+					})
+				in
+					Source

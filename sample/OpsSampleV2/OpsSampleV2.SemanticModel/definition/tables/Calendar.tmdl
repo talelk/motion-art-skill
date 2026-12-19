@@ -1,0 +1,71 @@
+table Calendar
+
+	column Date
+		dataType: dateTime
+		formatString: d mmm
+		summarizeBy: none
+		sourceColumn: Date
+
+	column Day
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: Day
+
+	column Days
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Days
+
+	column Span
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Span
+
+	column Long
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Long
+
+	column 'Week flaps'
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Week flaps
+
+	partition Calendar = m
+		mode: import
+		source =
+				let
+					Source = #table(type table [#"Date" = date, #"Day" = Int64.Type, #"Days" = text, #"Span" = text, #"Long" = text, #"Week flaps" = text], {
+					{#date(2026, 11, 1), 1, "01-07", "from 1 to 7 November", "Sunday 1 November", "S|U|N"},
+					{#date(2026, 11, 2), 2, "01-07", "from 1 to 7 November", "Monday 2 November", "M|O|N"},
+					{#date(2026, 11, 3), 3, "01-07", "from 1 to 7 November", "Tuesday 3 November", "T|U|E"},
+					{#date(2026, 11, 4), 4, "01-07", "from 1 to 7 November", "Wednesday 4 November", "W|E|D"},
+					{#date(2026, 11, 5), 5, "01-07", "from 1 to 7 November", "Thursday 5 November", "T|H|U"},
+					{#date(2026, 11, 6), 6, "01-07", "from 1 to 7 November", "Friday 6 November", "F|R|I"},
+					{#date(2026, 11, 7), 7, "01-07", "from 1 to 7 November", "Saturday 7 November", "S|A|T"},
+					{#date(2026, 11, 8), 8, "08-14", "from 8 to 14 November", "Sunday 8 November", "S|U|N"},
+					{#date(2026, 11, 9), 9, "08-14", "from 8 to 14 November", "Monday 9 November", "M|O|N"},
+					{#date(2026, 11, 10), 10, "08-14", "from 8 to 14 November", "Tuesday 10 November", "T|U|E"},
+					{#date(2026, 11, 11), 11, "08-14", "from 8 to 14 November", "Wednesday 11 November", "W|E|D"},
+					{#date(2026, 11, 12), 12, "08-14", "from 8 to 14 November", "Thursday 12 November", "T|H|U"},
+					{#date(2026, 11, 13), 13, "08-14", "from 8 to 14 November", "Friday 13 November", "F|R|I"},
+					{#date(2026, 11, 14), 14, "08-14", "from 8 to 14 November", "Saturday 14 November", "S|A|T"},
+					{#date(2026, 11, 15), 15, "15-21", "from 15 to 21 November", "Sunday 15 November", "S|U|N"},
+					{#date(2026, 11, 16), 16, "15-21", "from 15 to 21 November", "Monday 16 November", "M|O|N"},
+					{#date(2026, 11, 17), 17, "15-21", "from 15 to 21 November", "Tuesday 17 November", "T|U|E"},
+					{#date(2026, 11, 18), 18, "15-21", "from 15 to 21 November", "Wednesday 18 November", "W|E|D"},
+					{#date(2026, 11, 19), 19, "15-21", "from 15 to 21 November", "Thursday 19 November", "T|H|U"},
+					{#date(2026, 11, 20), 20, "15-21", "from 15 to 21 November", "Friday 20 November", "F|R|I"},
+					{#date(2026, 11, 21), 21, "15-21", "from 15 to 21 November", "Saturday 21 November", "S|A|T"},
+					{#date(2026, 11, 22), 22, "22-30", "from 22 to 30 November", "Sunday 22 November", "S|U|N"},
+					{#date(2026, 11, 23), 23, "22-30", "from 22 to 30 November", "Monday 23 November", "M|O|N"},
+					{#date(2026, 11, 24), 24, "22-30", "from 22 to 30 November", "Tuesday 24 November", "T|U|E"},
+					{#date(2026, 11, 25), 25, "22-30", "from 22 to 30 November", "Wednesday 25 November", "W|E|D"},
+					{#date(2026, 11, 26), 26, "22-30", "from 22 to 30 November", "Thursday 26 November", "T|H|U"},
+					{#date(2026, 11, 27), 27, "22-30", "from 22 to 30 November", "Friday 27 November", "F|R|I"},
+					{#date(2026, 11, 28), 28, "22-30", "from 22 to 30 November", "Saturday 28 November", "S|A|T"},
+					{#date(2026, 11, 29), 29, "22-30", "from 22 to 30 November", "Sunday 29 November", "S|U|N"},
+					{#date(2026, 11, 30), 30, "22-30", "from 22 to 30 November", "Monday 30 November", "M|O|N"}
+					})
+				in
+					Source

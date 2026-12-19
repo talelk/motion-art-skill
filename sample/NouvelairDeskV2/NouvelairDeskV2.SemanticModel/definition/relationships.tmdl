@@ -1,0 +1,19 @@
+relationship route_places
+	fromColumn: Route.City
+	toColumn: Places.City
+
+relationship route_arcs
+	fromColumn: Route.Route
+	toColumn: Arcs.Route
+
+relationship daily_route
+	fromColumn: Daily.Route
+	toColumn: Route.Route
+
+relationship daily_days
+	fromColumn: Daily.Date
+	toColumn: Days.Date
+
+relationship seats_zones
+	fromColumn: Seats.Row
+	toColumn: Zones.Row

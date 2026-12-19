@@ -14,9 +14,11 @@ python3 -B sample/taqa/report.py
 python3 -B sample/cockpit/report.py
 python3 -B sample/keyrus/report.py
 python3 -B sample/bnet/report.py
+for k in bt2 smart2 mg2 warda2 bnet2 keyrus2 nouvelair2 connections2 ops2 flightdeck2; do python3 -B "sample/$k/report.py"; done
 python3 -B -m unittest discover -s tests
 node tests/deneb.cjs
-for e in OpsSample OpsSampleDark FlightDeck ConnectionsDesk NouvelairDesk WardaDesk SmartDesk MagasinGeneral BanqueTunisie TaqaMorocco TaqaCockpit KeyrusDesk BnetFibre; do
+for e in OpsSample OpsSampleDark FlightDeck ConnectionsDesk NouvelairDesk WardaDesk SmartDesk MagasinGeneral BanqueTunisie TaqaMorocco TaqaCockpit KeyrusDesk BnetFibre \
+  BanqueTunisieV2 SmartDeskV2 MagasinGeneralV2 WardaDeskV2 BnetFibreV2 KeyrusDeskV2 NouvelairDeskV2 ConnectionsDeskV2 OpsSampleV2 FlightDeckV2; do
   rm -f "build/$e.zip"
   (cd "sample/$e" && zip -qr "../../build/$e.zip" .)
   python3 -B powerbi-motion/scripts/check.py "build/$e.zip"

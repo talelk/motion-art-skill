@@ -1,0 +1,37 @@
+table Bilan
+
+	column Fin
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Fin
+
+	column Rang
+		dataType: int64
+		isHidden
+		summarizeBy: none
+		sourceColumn: Rang
+
+	column Dette
+		dataType: double
+		isHidden
+		summarizeBy: none
+		sourceColumn: Dette
+
+	column Trésorerie
+		dataType: double
+		isHidden
+		summarizeBy: none
+		sourceColumn: Trésorerie
+
+	partition Bilan = m
+		mode: import
+		source =
+				let
+					Source = #table(type table [#"Fin" = text, #"Rang" = Int64.Type, #"Dette" = number, #"Trésorerie" = number], {
+					{"déc. 2024", 0, 34.3, 46.3},
+					{"juin 2025", 1, null, 48.4},
+					{"déc. 2025", 2, 38.5, 46.4},
+					{"juin 2026", 3, 47.2, 35.2}
+					})
+				in
+					Source

@@ -14,6 +14,19 @@
 - `sample/cockpit/` the same published figures of TAQA Morocco as a living application, in one drawn language: one floor of a block is always a printed quantity, solid when it exists, orange under works, wireframe when planned. The site in four quarters, a power line of projects, the six units with their days of outage on the roofs, the money of the year crossing a gate. Light and dark, a filter drawer, no custom visual. The measures are shared with `sample/taqa`, in `sample/taqa/figures.py`. It writes `sample/TaqaCockpit`.
 - `sample/keyrus/` an unofficial report in French on Keyrus, from its published accounts up to 30 June 2026 and its deals up to 9 November 2026. One cloud of 170,200 points, one per thousand euros of half-year revenue, takes the shape of a brain, a stream, a globe and a signal. The custom visual is in `sample/keyrus/visual` and receives one text measure computed in the model. Build: `cd visuals && node build.cjs keyrus`, then `python3 sample/keyrus/report.py`, which writes `sample/KeyrusDesk`. Calculated figures are marked. Placing EPM inside Grands Comptes is our assumption. The logo belongs to Keyrus. Preview: `python3 demo/desk/build.py build/keyrus.html keyrus`. The preview shares one scene between pages. In Power BI each page has its own copy, which receives the text of the page before and starts from that form.
 - `sample/bnet/` an unofficial report in Arabic, right to left, on BNET and fibre in Bahrain, without any custom visual. It writes `sample/BnetFibre`. Subscriptions, traffic and speeds are published by the regulator (TRA): they are retail lines of the operators, not customers of BNET. The installation figures come from a BNET press release read only through search excerpts, and its year is not confirmed, so check them before publishing. Monthly use per line and extra visits are calculated. There is no logo and the colours are ours, because bnet.bh refuses automated reading: change them in `tokens.json`. Pages are stored in reverse so that the first tab stands on the right. Preview: `python3 demo/desk/build.py build/bnet.html bnet`.
+- Version 2 of ten reports, without any custom visual. Each reuses the figures of its first version, which stays as it was, and has one visual language of its own. Sources, assumptions and logo notes are those of the first version. Folder, report, idea:
+  - `sample/bt2/` `BanqueTunisieV2`: an engraved banknote, under a UV lamp in dark.
+  - `sample/smart2/` `SmartDeskV2`: the exploded view of a technical manual, a blueprint in dark.
+  - `sample/mg2/` `MagasinGeneralV2`: a shop in cut paper.
+  - `sample/warda2/` `WardaDeskV2`: a culinary poster, where the pasta is the chart.
+  - `sample/bnet2/` `BnetFibreV2`: light inside glass, in Arabic.
+  - `sample/keyrus2/` `KeyrusDeskV2`: an old star atlas, one star for one million euros. `terres.json` holds the Natural Earth coastline.
+  - `sample/nouvelair2/` `NouvelairDeskV2`: one aircraft in a travel poster.
+  - `sample/connections2/` `ConnectionsDeskV2`: a printed airport chart, where distance is time.
+  - `sample/ops2/` `OpsSampleV2`: a split-flap departure board.
+  - `sample/flightdeck2/` `FlightDeckV2`: the cockpit at night, seen from the captain's seat.
+
+  `python3 sample/bt2/report.py` writes a report, `python3 demo/desk/build.py build/v2/BanqueTunisieV2.html bt2` its preview. `edition.json` in the folder names the report, its title and its language, so `demo/desk/build.py` needs no change for a new one. `demo/desk/bt2.json` holds the steps of its film.
 - `demo/film/` directs the film: `python3 demo/film/build.py build/flightdeck-film.html film`, then record it with `make_video.cjs`.
 - `demo/` interactive browser preview. `python3 demo/build.py` rebuilds it. Record it with `PLAYWRIGHT_FROM=visuals node powerbi-motion/scripts/make_video.cjs demo/index.html new.mp4`.
 - `./package.sh` writes every deliverable to `build/`.
@@ -53,6 +66,7 @@ First look at one accented word in a table, such as Métier: a code like `\u00e9
 14. **TAQA application edition.** Extract `build/TaqaCockpit.zip` and refresh. Vue d'ensemble: 2025 gives 10 638, 3 199, 981 and 14 487. Choose "2. Gaz": its quarter rises and lights up, the three others go pale, the title reads "78 % du gaz a reçu des offres" and the left panel 1,8 GW. Click it again: the whole site comes back. Sombre must darken the background, the cards and the tables. Projets: open the button top right, choose Gaz, close: two projects stay bright on the line, the list has two rows and the button says Gaz. Centrale: S1 2026 puts the 25 days column on unit 3, and 2022 says that no outage is published. Finances: 2023 to 2024 reads "l'exploitation perd 75 MDH", and the same year twice asks for two different years. The hidden page Recette must show every line as right.
 
 ### Check the functions in DAX query view
+15. **Version 2 reports.** Extract `build/<Name>V2.zip` and refresh. No custom visual should be asked for. Show the hidden acceptance page (Recette or Acceptance): every line must be right. Then check what the preview cannot show: drawings move, letters fit, and a choice made on one page holds on the next. FlightDeckV2 with JFK 17:45 and 25: 34 of 38 board, 57,400 MAD, next flight 10 min late.
 
 Run this against the open sample. Every row should return TRUE. It proves the functions compile and that blanks stay blank, which no slicer choice in the sample can show.
 

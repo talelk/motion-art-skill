@@ -1,0 +1,57 @@
+table Produit
+
+	column Produit
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Produit
+
+	column Famille
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Famille
+
+	column Forme
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Forme
+
+	column Place
+		dataType: int64
+		isHidden
+		summarizeBy: none
+		sourceColumn: Place
+
+	column 'Nom 1'
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Nom 1
+
+	column 'Nom 2'
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Nom 2
+
+	partition Produit = m
+		mode: import
+		source =
+				let
+					Source = #table(type table [#"Produit" = text, #"Famille" = text, #"Forme" = text, #"Place" = Int64.Type, #"Nom 1" = text, #"Nom 2" = text], {
+					{"Spaghetti", "Pâtes longues", "spaghetti", 0, "Spaghetti", ""},
+					{"Fell", "Pâtes courtes", "fell", 1, "Fell", ""},
+					{"Couscous moyen", "Couscous", "couscous", 2, "Couscous", "moyen"},
+					{"Coudes", "Pâtes courtes", "coude", 3, "Coudes", ""},
+					{"Plumes", "Pâtes courtes", "plume", 4, "Plumes", ""},
+					{"Coquillettes", "Pâtes courtes", "coquillette", 5, "Coquillettes", ""},
+					{"Ressorts", "Pâtes courtes", "ressort", 6, "Ressorts", ""},
+					{"Langue d'oiseau", "Pâtes à soupe", "langue", 7, "Langue", "d'oiseau"},
+					{"Cheveux d'ange", "Pâtes à soupe", "cheveux", 8, "Cheveux", "d'ange"},
+					{"Vermicelles", "Pâtes longues", "vermicelle", 9, "Vermicelles", ""},
+					{"Mhammas", "Pâtes à soupe", "mhammas", 10, "Mhammas", ""},
+					{"Spaghetti intégraux", "Intégrales", "integral", 11, "Spaghetti", "intégraux"},
+					{"Hlalem", "Traditionnelles", "hlalem", 12, "Hlalem", ""},
+					{"Naousser", "Traditionnelles", "naousser", 13, "Naousser", ""},
+					{"Tagliatelles", "Spéciales", "tagliatelle", 14, "Tagliatelles", ""},
+					{"Lasagnes", "Spéciales", "lasagne", 15, "Lasagnes", ""}
+					})
+				in
+					Source

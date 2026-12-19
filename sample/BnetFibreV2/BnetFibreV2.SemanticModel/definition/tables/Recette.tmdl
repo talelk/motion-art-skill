@@ -1,0 +1,56 @@
+table Recette
+
+	measure 'Recette obtenu' = SWITCH ( SELECTEDVALUE ( 'Recette'[N] ), 1, FORMAT ( 100 * [First visit rate], "0.00", "en-US" ), 2, FORMAT ( CALCULATE ( [Fixed use], ALL ( Use ) ), "0", "en-US" ), 3, FORMAT ( LEN ( [Card night] ), "0", "en-US" ), 4, FORMAT ( LEN ( [Card street] ), "0", "en-US" ), 5, FORMAT ( LEN ( CALCULATE ( [Card street], 'Quarters'[Quarter] = "2026 Q2", 'Subscriptions'[Operator] = "مشغلون آخرون" ) ), "0", "en-US" ), 6, FORMAT ( LEN ( [Card tube] ), "0", "en-US" ), 7, FORMAT ( LEN ( [Card street words] ), "0", "en-US" ), 8, FORMAT ( LEN ( CALCULATE ( [Card street words], 'Quarters'[Quarter] = "2026 Q2", 'Subscriptions'[Operator] = "مشغلون آخرون" ) ), "0", "en-US" ), 9, FORMAT ( LEN ( [Card room] ), "0", "en-US" ), 10, FORMAT ( LEN ( [Card lamp] ), "0", "en-US" ), 11, FORMAT ( LEN ( [Card sparks] ), "0", "en-US" ), 12, FORMAT ( LEN ( [Card lamp words] ), "0", "en-US" ), 13, FORMAT ( LEN ( [Card cable] ), "0", "en-US" ), 14, FORMAT ( LEN ( [Card cores] ), "0", "en-US" ), 15, FORMAT ( LEN ( [Card cable words] ), "0", "en-US" ), 16, FORMAT ( LEN ( [Card tray] ), "0", "en-US" ), 17, FORMAT ( LEN ( [Card sleeves] ), "0", "en-US" ), 18, FORMAT ( LEN ( [Card tray words] ), "0", "en-US" ), "" )
+
+	measure 'Recette verdict' = SWITCH ( SELECTEDVALUE ( 'Recette'[N] ), 1, IF ( ABS ( 100 * [First visit rate] - 98.2000 ) <= 0.0500, "OK", "KO" ), 2, IF ( ABS ( CALCULATE ( [Fixed use], ALL ( Use ) ) - 2200 ) <= 0.0022, "OK", "KO" ), 3, IF ( ABS ( LEN ( [Card night] ) - 12787 ) <= 32, "OK", "KO" ), 4, IF ( ABS ( LEN ( [Card street] ) - 18581 ) <= 47, "OK", "KO" ), 5, IF ( ABS ( LEN ( CALCULATE ( [Card street], 'Quarters'[Quarter] = "2026 Q2", 'Subscriptions'[Operator] = "مشغلون آخرون" ) ) - 16097 ) <= 41, "OK", "KO" ), 6, IF ( ABS ( LEN ( [Card tube] ) - 6711 ) <= 17, "OK", "KO" ), 7, IF ( ABS ( LEN ( [Card street words] ) - 10641 ) <= 27, "OK", "KO" ), 8, IF ( ABS ( LEN ( CALCULATE ( [Card street words], 'Quarters'[Quarter] = "2026 Q2", 'Subscriptions'[Operator] = "مشغلون آخرون" ) ) - 10614 ) <= 27, "OK", "KO" ), 9, IF ( ABS ( LEN ( [Card room] ) - 8099 ) <= 21, "OK", "KO" ), 10, IF ( ABS ( LEN ( [Card lamp] ) - 15617 ) <= 40, "OK", "KO" ), 11, IF ( ABS ( LEN ( [Card sparks] ) - 7602 ) <= 20, "OK", "KO" ), 12, IF ( ABS ( LEN ( [Card lamp words] ) - 9211 ) <= 24, "OK", "KO" ), 13, IF ( ABS ( LEN ( [Card cable] ) - 13223 ) <= 34, "OK", "KO" ), 14, IF ( ABS ( LEN ( [Card cores] ) - 13959 ) <= 35, "OK", "KO" ), 15, IF ( ABS ( LEN ( [Card cable words] ) - 13378 ) <= 34, "OK", "KO" ), 16, IF ( ABS ( LEN ( [Card tray] ) - 22637 ) <= 57, "OK", "KO" ), 17, IF ( ABS ( LEN ( [Card sleeves] ) - 15169 ) <= 38, "OK", "KO" ), 18, IF ( ABS ( LEN ( [Card tray words] ) - 9400 ) <= 24, "OK", "KO" ), BLANK () )
+
+	measure 'Recette couleur' = IF ( [Recette verdict] = "OK", "#0F7B4F", "#B3261E" )
+
+	measure 'Recette noir' = "#16202C"
+
+	measure 'Recette blanc' = "#FFFFFF"
+
+	measure 'Card recette' = VAR __ok = COUNTROWS ( FILTER ( ALL ( 'Recette' ), [Recette verdict] = "OK" ) ) + 0 VAR __svg = "<svg xmlns='http://www.w3.org/2000/svg' width='1360' height='108' viewBox='0 0 1360 108'>" & "<style>text{font-family:'Segoe UI',Selawik,Arial,sans-serif}@keyframes go{to{transform:translateX(220px)}}.go{animation:go 2.4s ease-in-out infinite alternate}</style><rect width='1360' height='108' rx='10' style='fill:#F3F6F9'/><circle cx='54' cy='54' r='26' style='fill:" & IF ( __ok = 18, "#0F7B4F", "#B3261E" ) & "'/><path d='" & IF ( __ok = 18, "M42 55l8 8l16 -17", "M44 44l20 20M64 44l-20 20" ) & "' fill='none' stroke='#FFFFFF' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'/><text x='98' y='50' style='font-size:24px;font-weight:600;fill:#16202C'>" & KR.Svg.Text ( __ok & " / 18 checks passed" ) & "</text><text x='98' y='76' style='font-size:14px;fill:#5A6675'>" & KR.Svg.Text ( IF ( __ok = 18, "The Power BI engine returns the expected values.", "Look at the KO rows of the table." ) ) & "</text><text x='760' y='42' style='font-size:14px;fill:#16202C'>Letters to check: é è ç à œ, R&amp;D, l'été, 12 %</text><text x='760' y='76' style='font-size:14px;fill:#16202C'>This dot must keep moving.</text><path d='M1080 71h220' stroke='#C9D3DC' stroke-width='3'/><circle class='go' cx='1080' cy='71' r='8' style='fill:#0F7B4F'/></svg>" RETURN "data:image/svg+xml;utf8," & SUBSTITUTE ( SUBSTITUTE ( __svg, "%", "%25" ), "#", "%23" )
+		dataCategory: ImageUrl
+
+	column N
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: N
+
+	column Controle
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Controle
+
+	column Attendu
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Attendu
+
+	partition Recette = m
+		mode: import
+		source =
+				let
+					Source = #table(type table [#"N" = Int64.Type, #"Controle" = text, #"Attendu" = text], {
+					{1, "First visit rate, %", "98.20"},
+					{2, "Fixed use per line, GB", "2200"},
+					{3, "Picture night, no choice", "12787"},
+					{4, "Picture street, no choice", "18581"},
+					{5, "Picture street, with choices", "16097"},
+					{6, "Picture tube, no choice", "6711"},
+					{7, "Picture street words, no choice", "10641"},
+					{8, "Picture street words, with choices", "10614"},
+					{9, "Picture room, no choice", "8099"},
+					{10, "Picture lamp, no choice", "15617"},
+					{11, "Picture sparks, no choice", "7602"},
+					{12, "Picture lamp words, no choice", "9211"},
+					{13, "Picture cable, no choice", "13223"},
+					{14, "Picture cores, no choice", "13959"},
+					{15, "Picture cable words, no choice", "13378"},
+					{16, "Picture tray, no choice", "22637"},
+					{17, "Picture sleeves, no choice", "15169"},
+					{18, "Picture tray words, no choice", "9400"}
+					})
+				in
+					Source

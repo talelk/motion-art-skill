@@ -1,0 +1,56 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/page/2.0.0/schema.json",
+  "name": "5f09f30a734f9619bd32",
+  "displayName": "السرعات",
+  "displayOption": "FitToPage",
+  "height": 900,
+  "width": 1440,
+  "visualInteractions": [
+    {
+      "source": "b10a5d796b3d428326bd",
+      "target": "cb05295d612594c043ea",
+      "type": "NoFilter"
+    },
+    {
+      "source": "b10a5d796b3d428326bd",
+      "target": "a811139bbb0a349f27fe",
+      "type": "NoFilter"
+    },
+    {
+      "source": "b10a5d796b3d428326bd",
+      "target": "d79253ce870cd36cf44d",
+      "type": "NoFilter"
+    },
+    {
+      "source": "b10a5d796b3d428326bd",
+      "target": "232a5acf5944a6227879",
+      "type": "NoFilter"
+    }
+  ],
+  "objects": {
+    "background": [
+      {
+        "properties": {
+          "color": {
+            "solid": {
+              "color": {
+                "expr": {
+                  "Literal": {
+                    "Value": "'#040816'"
+                  }
+                }
+              }
+            }
+          },
+          "transparency": {
+            "expr": {
+              "Literal": {
+                "Value": "0D"
+              }
+            }
+          }
+        }
+      }
+    ]
+  }
+}

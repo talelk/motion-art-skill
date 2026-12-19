@@ -1,0 +1,19 @@
+table Appareils
+
+	column Appareil
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Appareil
+
+	partition Appareils = m
+		mode: import
+		source =
+				let
+					Source = #table(type table [#"Appareil" = text], {
+					{"1. Ordinateurs"},
+					{"2. Impression"},
+					{"3. Solutions, logiciels"},
+					{"4. Téléphonie"}
+					})
+				in
+					Source

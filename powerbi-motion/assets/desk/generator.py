@@ -169,6 +169,8 @@ def measures_tmdl(items, notes=None):
     for name, (dax, fmt) in items.items():
         if notes and name in notes:
             out.append(f"\t/// {notes[name]}")
+        # TMDL reads a line of a formula only when it is deeper than the measure's own properties.
+        dax = dax.strip().replace("\n", "\n\t\t\t")
         out.append("\tmeasure '" + name.replace("'", "''") + f"' = {dax}")
         if fmt:
             out.append(f"\t\tformatString: {fmt}")

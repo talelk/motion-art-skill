@@ -1,0 +1,61 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/page/2.0.0/schema.json",
+  "name": "efa1b31275ebfca59981",
+  "displayName": "التركيب",
+  "displayOption": "FitToPage",
+  "height": 900,
+  "width": 1440,
+  "visualInteractions": [
+    {
+      "source": "476bd043b2ea3dcfdea9",
+      "target": "828020b9e9303cbbacb6",
+      "type": "NoFilter"
+    },
+    {
+      "source": "828020b9e9303cbbacb6",
+      "target": "334a0e3d7303a37fb499",
+      "type": "NoFilter"
+    },
+    {
+      "source": "828020b9e9303cbbacb6",
+      "target": "d8ec3a7460a3f42d0d2d",
+      "type": "NoFilter"
+    },
+    {
+      "source": "828020b9e9303cbbacb6",
+      "target": "8365afc97142033fe933",
+      "type": "NoFilter"
+    },
+    {
+      "source": "828020b9e9303cbbacb6",
+      "target": "476bd043b2ea3dcfdea9",
+      "type": "NoFilter"
+    }
+  ],
+  "objects": {
+    "background": [
+      {
+        "properties": {
+          "color": {
+            "solid": {
+              "color": {
+                "expr": {
+                  "Literal": {
+                    "Value": "'#040816'"
+                  }
+                }
+              }
+            }
+          },
+          "transparency": {
+            "expr": {
+              "Literal": {
+                "Value": "0D"
+              }
+            }
+          }
+        }
+      }
+    ]
+  }
+}

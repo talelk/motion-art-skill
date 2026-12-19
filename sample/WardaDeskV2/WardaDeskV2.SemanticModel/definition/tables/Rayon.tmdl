@@ -1,0 +1,226 @@
+table Rayon
+
+	measure 'Rayons relevés' = SUM ( Rayon[Visites] )
+		formatString: #,0
+
+	measure 'Rayons servis' = SUM ( Rayon[Visites avec produit] )
+		formatString: #,0
+
+	measure 'Rayons vides' = [Rayons relevés] - [Rayons servis]
+		formatString: #,0
+
+	measure 'Présence' = DIVIDE ( [Rayons servis], [Rayons relevés] )
+		formatString: 0.0 %
+
+	measure 'Barre présence' = [Présence]
+		formatString: 0%
+
+	column Gouvernorat
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Gouvernorat
+
+	column Famille
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Famille
+
+	column Visites
+		dataType: int64
+		isHidden
+		summarizeBy: none
+		sourceColumn: Visites
+
+	column 'Visites avec produit'
+		dataType: int64
+		isHidden
+		summarizeBy: none
+		sourceColumn: Visites avec produit
+
+	column Étagère
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Étagère
+
+	column Niveau
+		dataType: int64
+		isHidden
+		summarizeBy: none
+		sourceColumn: Niveau
+
+	partition Rayon = m
+		mode: import
+		source =
+				let
+					Source = #table(type table [#"Gouvernorat" = text, #"Famille" = text, #"Visites" = Int64.Type, #"Visites avec produit" = Int64.Type, #"Étagère" = text, #"Niveau" = Int64.Type], {
+					{"Tunis", "Pâtes longues", 210, 201, "2. Pâtes longues", 1},
+					{"Tunis", "Intégrales", 210, 164, "7. Intégrales", 6},
+					{"Tunis", "Pâtes courtes", 210, 197, "1. Pâtes courtes", 0},
+					{"Tunis", "Spéciales", 210, 168, "6. Spéciales", 5},
+					{"Tunis", "Couscous", 210, 200, "3. Couscous", 2},
+					{"Tunis", "Traditionnelles", 210, 181, "5. Traditionnelles", 4},
+					{"Tunis", "Pâtes à soupe", 210, 192, "4. Pâtes à soupe", 3},
+					{"Ariana", "Pâtes longues", 120, 113, "2. Pâtes longues", 1},
+					{"Ariana", "Intégrales", 120, 91, "7. Intégrales", 6},
+					{"Ariana", "Pâtes courtes", 120, 114, "1. Pâtes courtes", 0},
+					{"Ariana", "Spéciales", 120, 97, "6. Spéciales", 5},
+					{"Ariana", "Couscous", 120, 111, "3. Couscous", 2},
+					{"Ariana", "Traditionnelles", 120, 104, "5. Traditionnelles", 4},
+					{"Ariana", "Pâtes à soupe", 120, 109, "4. Pâtes à soupe", 3},
+					{"Ben Arous", "Pâtes longues", 130, 121, "2. Pâtes longues", 1},
+					{"Ben Arous", "Intégrales", 130, 98, "7. Intégrales", 6},
+					{"Ben Arous", "Pâtes courtes", 130, 122, "1. Pâtes courtes", 0},
+					{"Ben Arous", "Spéciales", 130, 103, "6. Spéciales", 5},
+					{"Ben Arous", "Couscous", 130, 118, "3. Couscous", 2},
+					{"Ben Arous", "Traditionnelles", 130, 112, "5. Traditionnelles", 4},
+					{"Ben Arous", "Pâtes à soupe", 130, 116, "4. Pâtes à soupe", 3},
+					{"Manouba", "Pâtes longues", 80, 73, "2. Pâtes longues", 1},
+					{"Manouba", "Intégrales", 80, 56, "7. Intégrales", 6},
+					{"Manouba", "Pâtes courtes", 80, 72, "1. Pâtes courtes", 0},
+					{"Manouba", "Spéciales", 80, 61, "6. Spéciales", 5},
+					{"Manouba", "Couscous", 80, 71, "3. Couscous", 2},
+					{"Manouba", "Traditionnelles", 80, 64, "5. Traditionnelles", 4},
+					{"Manouba", "Pâtes à soupe", 80, 69, "4. Pâtes à soupe", 3},
+					{"Nabeul", "Pâtes longues", 150, 139, "2. Pâtes longues", 1},
+					{"Nabeul", "Intégrales", 150, 111, "7. Intégrales", 6},
+					{"Nabeul", "Pâtes courtes", 150, 138, "1. Pâtes courtes", 0},
+					{"Nabeul", "Spéciales", 150, 117, "6. Spéciales", 5},
+					{"Nabeul", "Couscous", 150, 139, "3. Couscous", 2},
+					{"Nabeul", "Traditionnelles", 150, 127, "5. Traditionnelles", 4},
+					{"Nabeul", "Pâtes à soupe", 150, 135, "4. Pâtes à soupe", 3},
+					{"Zaghouan", "Pâtes longues", 40, 34, "2. Pâtes longues", 1},
+					{"Zaghouan", "Intégrales", 40, 27, "7. Intégrales", 6},
+					{"Zaghouan", "Pâtes courtes", 40, 35, "1. Pâtes courtes", 0},
+					{"Zaghouan", "Spéciales", 40, 29, "6. Spéciales", 5},
+					{"Zaghouan", "Couscous", 40, 34, "3. Couscous", 2},
+					{"Zaghouan", "Traditionnelles", 40, 31, "5. Traditionnelles", 4},
+					{"Zaghouan", "Pâtes à soupe", 40, 33, "4. Pâtes à soupe", 3},
+					{"Bizerte", "Pâtes longues", 110, 98, "2. Pâtes longues", 1},
+					{"Bizerte", "Intégrales", 110, 78, "7. Intégrales", 6},
+					{"Bizerte", "Pâtes courtes", 110, 100, "1. Pâtes courtes", 0},
+					{"Bizerte", "Spéciales", 110, 82, "6. Spéciales", 5},
+					{"Bizerte", "Couscous", 110, 97, "3. Couscous", 2},
+					{"Bizerte", "Traditionnelles", 110, 89, "5. Traditionnelles", 4},
+					{"Bizerte", "Pâtes à soupe", 110, 96, "4. Pâtes à soupe", 3},
+					{"Béja", "Pâtes longues", 60, 50, "2. Pâtes longues", 1},
+					{"Béja", "Intégrales", 60, 38, "7. Intégrales", 6},
+					{"Béja", "Pâtes courtes", 60, 51, "1. Pâtes courtes", 0},
+					{"Béja", "Spéciales", 60, 41, "6. Spéciales", 5},
+					{"Béja", "Couscous", 60, 48, "3. Couscous", 2},
+					{"Béja", "Traditionnelles", 60, 45, "5. Traditionnelles", 4},
+					{"Béja", "Pâtes à soupe", 60, 49, "4. Pâtes à soupe", 3},
+					{"Jendouba", "Pâtes longues", 70, 53, "2. Pâtes longues", 1},
+					{"Jendouba", "Intégrales", 70, 38, "7. Intégrales", 6},
+					{"Jendouba", "Pâtes courtes", 70, 53, "1. Pâtes courtes", 0},
+					{"Jendouba", "Spéciales", 70, 42, "6. Spéciales", 5},
+					{"Jendouba", "Couscous", 70, 53, "3. Couscous", 2},
+					{"Jendouba", "Traditionnelles", 70, 47, "5. Traditionnelles", 4},
+					{"Jendouba", "Pâtes à soupe", 70, 51, "4. Pâtes à soupe", 3},
+					{"El Kef", "Pâtes longues", 50, 39, "2. Pâtes longues", 1},
+					{"El Kef", "Intégrales", 50, 28, "7. Intégrales", 6},
+					{"El Kef", "Pâtes courtes", 50, 40, "1. Pâtes courtes", 0},
+					{"El Kef", "Spéciales", 50, 31, "6. Spéciales", 5},
+					{"El Kef", "Couscous", 50, 39, "3. Couscous", 2},
+					{"El Kef", "Traditionnelles", 50, 34, "5. Traditionnelles", 4},
+					{"El Kef", "Pâtes à soupe", 50, 38, "4. Pâtes à soupe", 3},
+					{"Siliana", "Pâtes longues", 45, 36, "2. Pâtes longues", 1},
+					{"Siliana", "Intégrales", 45, 25, "7. Intégrales", 6},
+					{"Siliana", "Pâtes courtes", 45, 35, "1. Pâtes courtes", 0},
+					{"Siliana", "Spéciales", 45, 29, "6. Spéciales", 5},
+					{"Siliana", "Couscous", 45, 35, "3. Couscous", 2},
+					{"Siliana", "Traditionnelles", 45, 32, "5. Traditionnelles", 4},
+					{"Siliana", "Pâtes à soupe", 45, 35, "4. Pâtes à soupe", 3},
+					{"Sousse", "Pâtes longues", 160, 157, "2. Pâtes longues", 1},
+					{"Sousse", "Intégrales", 160, 129, "7. Intégrales", 6},
+					{"Sousse", "Pâtes courtes", 160, 158, "1. Pâtes courtes", 0},
+					{"Sousse", "Spéciales", 160, 140, "6. Spéciales", 5},
+					{"Sousse", "Couscous", 160, 158, "3. Couscous", 2},
+					{"Sousse", "Traditionnelles", 160, 146, "5. Traditionnelles", 4},
+					{"Sousse", "Pâtes à soupe", 160, 155, "4. Pâtes à soupe", 3},
+					{"Monastir", "Pâtes longues", 130, 128, "2. Pâtes longues", 1},
+					{"Monastir", "Intégrales", 130, 104, "7. Intégrales", 6},
+					{"Monastir", "Pâtes courtes", 130, 126, "1. Pâtes courtes", 0},
+					{"Monastir", "Spéciales", 130, 110, "6. Spéciales", 5},
+					{"Monastir", "Couscous", 130, 126, "3. Couscous", 2},
+					{"Monastir", "Traditionnelles", 130, 117, "5. Traditionnelles", 4},
+					{"Monastir", "Pâtes à soupe", 130, 125, "4. Pâtes à soupe", 3},
+					{"Mahdia", "Pâtes longues", 90, 86, "2. Pâtes longues", 1},
+					{"Mahdia", "Intégrales", 90, 68, "7. Intégrales", 6},
+					{"Mahdia", "Pâtes courtes", 90, 85, "1. Pâtes courtes", 0},
+					{"Mahdia", "Spéciales", 90, 73, "6. Spéciales", 5},
+					{"Mahdia", "Couscous", 90, 86, "3. Couscous", 2},
+					{"Mahdia", "Traditionnelles", 90, 79, "5. Traditionnelles", 4},
+					{"Mahdia", "Pâtes à soupe", 90, 83, "4. Pâtes à soupe", 3},
+					{"Kairouan", "Pâtes longues", 100, 90, "2. Pâtes longues", 1},
+					{"Kairouan", "Intégrales", 100, 68, "7. Intégrales", 6},
+					{"Kairouan", "Pâtes courtes", 100, 88, "1. Pâtes courtes", 0},
+					{"Kairouan", "Spéciales", 100, 76, "6. Spéciales", 5},
+					{"Kairouan", "Couscous", 100, 87, "3. Couscous", 2},
+					{"Kairouan", "Traditionnelles", 100, 81, "5. Traditionnelles", 4},
+					{"Kairouan", "Pâtes à soupe", 100, 88, "4. Pâtes à soupe", 3},
+					{"Kasserine", "Pâtes longues", 80, 57, "2. Pâtes longues", 1},
+					{"Kasserine", "Intégrales", 80, 37, "7. Intégrales", 6},
+					{"Kasserine", "Pâtes courtes", 80, 56, "1. Pâtes courtes", 0},
+					{"Kasserine", "Spéciales", 80, 42, "6. Spéciales", 5},
+					{"Kasserine", "Couscous", 80, 57, "3. Couscous", 2},
+					{"Kasserine", "Traditionnelles", 80, 50, "5. Traditionnelles", 4},
+					{"Kasserine", "Pâtes à soupe", 80, 54, "4. Pâtes à soupe", 3},
+					{"Sidi Bouzid", "Pâtes longues", 70, 54, "2. Pâtes longues", 1},
+					{"Sidi Bouzid", "Intégrales", 70, 39, "7. Intégrales", 6},
+					{"Sidi Bouzid", "Pâtes courtes", 70, 54, "1. Pâtes courtes", 0},
+					{"Sidi Bouzid", "Spéciales", 70, 41, "6. Spéciales", 5},
+					{"Sidi Bouzid", "Couscous", 70, 54, "3. Couscous", 2},
+					{"Sidi Bouzid", "Traditionnelles", 70, 47, "5. Traditionnelles", 4},
+					{"Sidi Bouzid", "Pâtes à soupe", 70, 51, "4. Pâtes à soupe", 3},
+					{"Sfax", "Pâtes longues", 190, 185, "2. Pâtes longues", 1},
+					{"Sfax", "Intégrales", 190, 148, "7. Intégrales", 6},
+					{"Sfax", "Pâtes courtes", 190, 185, "1. Pâtes courtes", 0},
+					{"Sfax", "Spéciales", 190, 158, "6. Spéciales", 5},
+					{"Sfax", "Couscous", 190, 182, "3. Couscous", 2},
+					{"Sfax", "Traditionnelles", 190, 167, "5. Traditionnelles", 4},
+					{"Sfax", "Pâtes à soupe", 190, 178, "4. Pâtes à soupe", 3},
+					{"Gafsa", "Pâtes longues", 70, 58, "2. Pâtes longues", 1},
+					{"Gafsa", "Intégrales", 70, 42, "7. Intégrales", 6},
+					{"Gafsa", "Pâtes courtes", 70, 57, "1. Pâtes courtes", 0},
+					{"Gafsa", "Spéciales", 70, 46, "6. Spéciales", 5},
+					{"Gafsa", "Couscous", 70, 57, "3. Couscous", 2},
+					{"Gafsa", "Traditionnelles", 70, 51, "5. Traditionnelles", 4},
+					{"Gafsa", "Pâtes à soupe", 70, 55, "4. Pâtes à soupe", 3},
+					{"Tozeur", "Pâtes longues", 35, 28, "2. Pâtes longues", 1},
+					{"Tozeur", "Intégrales", 35, 21, "7. Intégrales", 6},
+					{"Tozeur", "Pâtes courtes", 35, 28, "1. Pâtes courtes", 0},
+					{"Tozeur", "Spéciales", 35, 22, "6. Spéciales", 5},
+					{"Tozeur", "Couscous", 35, 27, "3. Couscous", 2},
+					{"Tozeur", "Traditionnelles", 35, 24, "5. Traditionnelles", 4},
+					{"Tozeur", "Pâtes à soupe", 35, 27, "4. Pâtes à soupe", 3},
+					{"Kébili", "Pâtes longues", 35, 26, "2. Pâtes longues", 1},
+					{"Kébili", "Intégrales", 35, 18, "7. Intégrales", 6},
+					{"Kébili", "Pâtes courtes", 35, 26, "1. Pâtes courtes", 0},
+					{"Kébili", "Spéciales", 35, 21, "6. Spéciales", 5},
+					{"Kébili", "Couscous", 35, 26, "3. Couscous", 2},
+					{"Kébili", "Traditionnelles", 35, 23, "5. Traditionnelles", 4},
+					{"Kébili", "Pâtes à soupe", 35, 25, "4. Pâtes à soupe", 3},
+					{"Gabès", "Pâtes longues", 85, 75, "2. Pâtes longues", 1},
+					{"Gabès", "Intégrales", 85, 56, "7. Intégrales", 6},
+					{"Gabès", "Pâtes courtes", 85, 74, "1. Pâtes courtes", 0},
+					{"Gabès", "Spéciales", 85, 60, "6. Spéciales", 5},
+					{"Gabès", "Couscous", 85, 73, "3. Couscous", 2},
+					{"Gabès", "Traditionnelles", 85, 66, "5. Traditionnelles", 4},
+					{"Gabès", "Pâtes à soupe", 85, 70, "4. Pâtes à soupe", 3},
+					{"Médenine", "Pâtes longues", 95, 81, "2. Pâtes longues", 1},
+					{"Médenine", "Intégrales", 95, 61, "7. Intégrales", 6},
+					{"Médenine", "Pâtes courtes", 95, 79, "1. Pâtes courtes", 0},
+					{"Médenine", "Spéciales", 95, 66, "6. Spéciales", 5},
+					{"Médenine", "Couscous", 95, 79, "3. Couscous", 2},
+					{"Médenine", "Traditionnelles", 95, 73, "5. Traditionnelles", 4},
+					{"Médenine", "Pâtes à soupe", 95, 77, "4. Pâtes à soupe", 3},
+					{"Tataouine", "Pâtes longues", 35, 22, "2. Pâtes longues", 1},
+					{"Tataouine", "Intégrales", 35, 13, "7. Intégrales", 6},
+					{"Tataouine", "Pâtes courtes", 35, 23, "1. Pâtes courtes", 0},
+					{"Tataouine", "Spéciales", 35, 16, "6. Spéciales", 5},
+					{"Tataouine", "Couscous", 35, 22, "3. Couscous", 2},
+					{"Tataouine", "Traditionnelles", 35, 18, "5. Traditionnelles", 4},
+					{"Tataouine", "Pâtes à soupe", 35, 21, "4. Pâtes à soupe", 3}
+					})
+				in
+					Source

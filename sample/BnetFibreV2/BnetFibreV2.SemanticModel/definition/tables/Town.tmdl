@@ -1,0 +1,144 @@
+table Town
+
+	column House
+		dataType: int64
+		isHidden
+		summarizeBy: none
+		sourceColumn: House
+
+	column Row
+		dataType: int64
+		isHidden
+		summarizeBy: none
+		sourceColumn: Row
+
+	column Form
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Form
+
+	column Place
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Place
+
+	column 'House x'
+		dataType: int64
+		isHidden
+		summarizeBy: none
+		sourceColumn: House x
+
+	column Late
+		dataType: double
+		isHidden
+		summarizeBy: none
+		sourceColumn: Late
+
+	partition Town = m
+		mode: import
+		source =
+				let
+					Source = #table(type table [#"House" = Int64.Type, #"Row" = Int64.Type, #"Form" = text, #"Place" = text, #"House x" = Int64.Type, #"Late" = number], {
+					{1, 0, "#h0", "translate(1361 178) scale(0.9)", 1361, 0.25},
+					{5, 0, "#h2", "translate(1312 178) scale(0.9)", 1312, 0.32},
+					{9, 0, "#h4", "translate(1254 178) scale(0.9)", 1254, 0.39},
+					{13, 0, "#h1", "translate(1205 178) scale(0.9)", 1205, 0.46},
+					{17, 0, "#h3", "translate(1148 178) scale(0.9)", 1148, 0.53},
+					{21, 0, "#h1", "translate(1091 178) scale(0.9)", 1091, 0.6},
+					{25, 0, "#h3", "translate(1042 178) scale(0.9)", 1042, 0.67},
+					{29, 0, "#h0", "translate(984 178) scale(0.9)", 984, 0.74},
+					{33, 0, "#h2", "translate(935 178) scale(0.9)", 935, 0.81},
+					{37, 0, "#h4", "translate(878 178) scale(0.9)", 878, 0.88},
+					{41, 0, "#h2", "translate(821 178) scale(0.9)", 821, 0.95},
+					{45, 0, "#h4", "translate(772 178) scale(0.9)", 772, 1.02},
+					{49, 0, "#h1", "translate(714 178) scale(0.9)", 714, 1.09},
+					{53, 0, "#h3", "translate(665 178) scale(0.9)", 665, 1.16},
+					{57, 0, "#h0", "translate(608 178) scale(0.9)", 608, 1.23},
+					{61, 0, "#h3", "translate(551 178) scale(0.9)", 551, 1.3},
+					{65, 0, "#h0", "translate(502 178) scale(0.9)", 502, 1.37},
+					{69, 0, "#h2", "translate(444 178) scale(0.9)", 444, 1.44},
+					{73, 0, "#h4", "translate(395 178) scale(0.9)", 395, 1.51},
+					{77, 0, "#h1", "translate(338 178) scale(0.9)", 338, 1.58},
+					{81, 0, "#h4", "translate(281 178) scale(0.9)", 281, 1.65},
+					{85, 0, "#h1", "translate(232 178) scale(0.9)", 232, 1.72},
+					{89, 0, "#h3", "translate(174 178) scale(0.9)", 174, 1.79},
+					{93, 0, "#h0", "translate(125 178) scale(0.9)", 125, 1.86},
+					{97, 0, "#h2", "translate(68 178) scale(0.9)", 68, 1.93},
+					{2, 1, "#h3", "translate(1337 241) scale(1.01)", 1337, 0.28},
+					{6, 1, "#h0", "translate(1280 241) scale(1.01)", 1280, 0.35},
+					{10, 1, "#h2", "translate(1230 241) scale(1.01)", 1230, 0.42},
+					{14, 1, "#h4", "translate(1174 241) scale(1.01)", 1174, 0.49},
+					{18, 1, "#h1", "translate(1124 241) scale(1.01)", 1124, 0.56},
+					{22, 1, "#h4", "translate(1067 241) scale(1.01)", 1067, 0.63},
+					{26, 1, "#h1", "translate(1010 241) scale(1.01)", 1010, 0.7},
+					{30, 1, "#h3", "translate(960 241) scale(1.01)", 960, 0.77},
+					{34, 1, "#h0", "translate(904 241) scale(1.01)", 904, 0.84},
+					{38, 1, "#h2", "translate(854 241) scale(1.01)", 854, 0.91},
+					{42, 1, "#h0", "translate(797 241) scale(1.01)", 797, 0.98},
+					{46, 1, "#h2", "translate(740 241) scale(1.01)", 740, 1.05},
+					{50, 1, "#h4", "translate(690 241) scale(1.01)", 690, 1.12},
+					{54, 1, "#h1", "translate(634 241) scale(1.01)", 634, 1.19},
+					{58, 1, "#h3", "translate(584 241) scale(1.01)", 584, 1.26},
+					{62, 1, "#h1", "translate(527 241) scale(1.01)", 527, 1.33},
+					{66, 1, "#h3", "translate(470 241) scale(1.01)", 470, 1.4},
+					{70, 1, "#h0", "translate(420 241) scale(1.01)", 420, 1.47},
+					{74, 1, "#h2", "translate(364 241) scale(1.01)", 364, 1.54},
+					{78, 1, "#h4", "translate(314 241) scale(1.01)", 314, 1.61},
+					{82, 1, "#h2", "translate(257 241) scale(1.01)", 257, 1.68},
+					{86, 1, "#h4", "translate(200 241) scale(1.01)", 200, 1.75},
+					{90, 1, "#h1", "translate(150 241) scale(1.01)", 150, 1.82},
+					{94, 1, "#h3", "translate(94 241) scale(1.01)", 94, 1.89},
+					{98, 1, "#h0", "translate(44 241) scale(1.01)", 44, 1.96},
+					{3, 2, "#h1", "translate(1367 311) scale(1.11)", 1367, 0.31},
+					{7, 2, "#h3", "translate(1310 311) scale(1.11)", 1310, 0.38},
+					{11, 2, "#h0", "translate(1253 311) scale(1.11)", 1253, 0.45},
+					{15, 2, "#h2", "translate(1204 311) scale(1.11)", 1204, 0.52},
+					{19, 2, "#h4", "translate(1146 311) scale(1.11)", 1146, 0.59},
+					{23, 2, "#h2", "translate(1097 311) scale(1.11)", 1097, 0.66},
+					{27, 2, "#h4", "translate(1040 311) scale(1.11)", 1040, 0.73},
+					{31, 2, "#h1", "translate(983 311) scale(1.11)", 983, 0.8},
+					{35, 2, "#h3", "translate(934 311) scale(1.11)", 934, 0.87},
+					{39, 2, "#h0", "translate(876 311) scale(1.11)", 876, 0.94},
+					{43, 2, "#h3", "translate(827 311) scale(1.11)", 827, 1.01},
+					{47, 2, "#h0", "translate(770 311) scale(1.11)", 770, 1.08},
+					{51, 2, "#h2", "translate(713 311) scale(1.11)", 713, 1.15},
+					{55, 2, "#h4", "translate(664 311) scale(1.11)", 664, 1.22},
+					{59, 2, "#h1", "translate(606 311) scale(1.11)", 606, 1.29},
+					{63, 2, "#h4", "translate(557 311) scale(1.11)", 557, 1.36},
+					{67, 2, "#h1", "translate(500 311) scale(1.11)", 500, 1.43},
+					{71, 2, "#h3", "translate(443 311) scale(1.11)", 443, 1.5},
+					{75, 2, "#h0", "translate(394 311) scale(1.11)", 394, 1.57},
+					{79, 2, "#h2", "translate(336 311) scale(1.11)", 336, 1.64},
+					{83, 2, "#h0", "translate(287 311) scale(1.11)", 287, 1.71},
+					{87, 2, "#h2", "translate(230 311) scale(1.11)", 230, 1.78},
+					{91, 2, "#h4", "translate(173 311) scale(1.11)", 173, 1.85},
+					{95, 2, "#h1", "translate(124 311) scale(1.11)", 124, 1.92},
+					{99, 2, "#h3", "translate(66 311) scale(1.11)", 66, 1.99},
+					{4, 3, "#h4", "translate(1336 387) scale(1.22)", 1336, 0.34},
+					{8, 3, "#h1", "translate(1286 387) scale(1.22)", 1286, 0.41},
+					{12, 3, "#h3", "translate(1229 387) scale(1.22)", 1229, 0.48},
+					{16, 3, "#h0", "translate(1172 387) scale(1.22)", 1172, 0.55},
+					{20, 3, "#h2", "translate(1122 387) scale(1.22)", 1122, 0.62},
+					{24, 3, "#h0", "translate(1066 387) scale(1.22)", 1066, 0.69},
+					{28, 3, "#h2", "translate(1016 387) scale(1.22)", 1016, 0.76},
+					{32, 3, "#h4", "translate(959 387) scale(1.22)", 959, 0.83},
+					{36, 3, "#h1", "translate(902 387) scale(1.22)", 902, 0.9},
+					{40, 3, "#h3", "translate(852 387) scale(1.22)", 852, 0.97},
+					{44, 3, "#h1", "translate(796 387) scale(1.22)", 796, 1.04},
+					{48, 3, "#h3", "translate(746 387) scale(1.22)", 746, 1.11},
+					{52, 3, "#h0", "translate(689 387) scale(1.22)", 689, 1.18},
+					{56, 3, "#h2", "translate(632 387) scale(1.22)", 632, 1.25},
+					{60, 3, "#h4", "translate(582 387) scale(1.22)", 582, 1.32},
+					{64, 3, "#h2", "translate(526 387) scale(1.22)", 526, 1.39},
+					{68, 3, "#h4", "translate(476 387) scale(1.22)", 476, 1.46},
+					{72, 3, "#h1", "translate(419 387) scale(1.22)", 419, 1.53},
+					{76, 3, "#h3", "translate(362 387) scale(1.22)", 362, 1.6},
+					{80, 3, "#h0", "translate(312 387) scale(1.22)", 312, 1.67},
+					{84, 3, "#h3", "translate(256 387) scale(1.22)", 256, 1.74},
+					{88, 3, "#h0", "translate(206 387) scale(1.22)", 206, 1.81},
+					{92, 3, "#h2", "translate(149 387) scale(1.22)", 149, 1.88},
+					{96, 3, "#h4", "translate(92 387) scale(1.22)", 92, 1.95},
+					{100, 3, "#h1", "translate(42 387) scale(1.22)", 42, 2.02}
+					})
+				in
+					Source

@@ -1,0 +1,71 @@
+table Recette
+
+	measure 'Recette obtenu' = SWITCH ( SELECTEDVALUE ( 'Recette'[N] ), 1, FORMAT ( [Connecting passengers], "0", "en-US" ), 2, FORMAT ( [Missed connections], "0", "en-US" ), 3, FORMAT ( [Flights], "0", "en-US" ), 4, FORMAT ( LEN ( [Card desk wait] ), "0", "en-US" ), 5, FORMAT ( LEN ( [Card field] ), "0", "en-US" ), 6, FORMAT ( LEN ( [Card walk] ), "0", "en-US" ), 7, FORMAT ( LEN ( CALCULATE ( [Card walk], 'Theme'[Theme] = "Light", 'Departures'[Departure] = "JFK 17:45", 'Hold'[Minutes] = 40 ) ), "0", "en-US" ), 8, FORMAT ( LEN ( [Card headline] ), "0", "en-US" ), 9, FORMAT ( LEN ( [Card slip] ), "0", "en-US" ), 10, FORMAT ( LEN ( CALCULATE ( [Card slip], 'Theme'[Theme] = "Light", 'Departures'[Departure] = "JFK 17:45", 'Hold'[Minutes] = 40 ) ), "0", "en-US" ), 11, FORMAT ( LEN ( [Card strips] ), "0", "en-US" ), 12, FORMAT ( LEN ( [Card profile] ), "0", "en-US" ), 13, FORMAT ( LEN ( CALCULATE ( [Card profile], 'Theme'[Theme] = "Light", 'Departures'[Departure] = "JFK 17:45", 'Hold'[Minutes] = 40 ) ), "0", "en-US" ), 14, FORMAT ( LEN ( [Card desk network] ), "0", "en-US" ), 15, FORMAT ( LEN ( [Card chart] ), "0", "en-US" ), 16, FORMAT ( LEN ( [Card people] ), "0", "en-US" ), 17, FORMAT ( LEN ( CALCULATE ( [Card people], 'Theme'[Theme] = "Light", 'Route'[City] = "Paris", 'Calendar'[Period] = "21 to 30 Nov" ) ), "0", "en-US" ), 18, FORMAT ( LEN ( [Card network headline] ), "0", "en-US" ), 19, FORMAT ( LEN ( CALCULATE ( [Card network headline], 'Theme'[Theme] = "Light", 'Route'[City] = "Paris", 'Calendar'[Period] = "21 to 30 Nov" ) ), "0", "en-US" ), 20, FORMAT ( LEN ( [Card route tray] ), "0", "en-US" ), 21, FORMAT ( LEN ( [Card routes plate] ), "0", "en-US" ), 22, FORMAT ( LEN ( [Card month] ), "0", "en-US" ), 23, FORMAT ( LEN ( CALCULATE ( [Card month], 'Theme'[Theme] = "Light", 'Route'[City] = "Paris", 'Calendar'[Period] = "21 to 30 Nov" ) ), "0", "en-US" ), 24, FORMAT ( LEN ( [Card desk passengers] ), "0", "en-US" ), 25, FORMAT ( LEN ( [Card ground] ), "0", "en-US" ), 26, FORMAT ( LEN ( [Card cabin] ), "0", "en-US" ), 27, FORMAT ( LEN ( CALCULATE ( [Card cabin], 'Theme'[Theme] = "Light", 'Departures'[Departure] = "JFK 17:45", 'Hold'[Minutes] = 40 ) ), "0", "en-US" ), 28, FORMAT ( LEN ( [Card passengers headline] ), "0", "en-US" ), 29, FORMAT ( LEN ( CALCULATE ( [Card passengers headline], 'Theme'[Theme] = "Light", 'Departures'[Departure] = "JFK 17:45", 'Hold'[Minutes] = 40 ) ), "0", "en-US" ), 30, FORMAT ( LEN ( [Card every wait] ), "0", "en-US" ), 31, FORMAT ( LEN ( CALCULATE ( [Card every wait], 'Theme'[Theme] = "Light", 'Departures'[Departure] = "JFK 17:45", 'Hold'[Minutes] = 40 ) ), "0", "en-US" ), 32, FORMAT ( LEN ( [Card next flight] ), "0", "en-US" ), 33, FORMAT ( LEN ( CALCULATE ( [Card next flight], 'Theme'[Theme] = "Light", 'Departures'[Departure] = "JFK 17:45", 'Hold'[Minutes] = 40 ) ), "0", "en-US" ), "" )
+
+	measure 'Recette verdict' = SWITCH ( SELECTEDVALUE ( 'Recette'[N] ), 1, IF ( ABS ( [Connecting passengers] - 85 ) <= 0.0005, "OK", "KO" ), 2, IF ( ABS ( [Missed connections] - 846 ) <= 0.0008, "OK", "KO" ), 3, IF ( ABS ( [Flights] - 630 ) <= 0.0006, "OK", "KO" ), 4, IF ( ABS ( LEN ( [Card desk wait] ) - 7406 ) <= 19, "OK", "KO" ), 5, IF ( ABS ( LEN ( [Card field] ) - 14034 ) <= 36, "OK", "KO" ), 6, IF ( ABS ( LEN ( [Card walk] ) - 21397 ) <= 54, "OK", "KO" ), 7, IF ( ABS ( LEN ( CALCULATE ( [Card walk], 'Theme'[Theme] = "Light", 'Departures'[Departure] = "JFK 17:45", 'Hold'[Minutes] = 40 ) ) - 20806 ) <= 53, "OK", "KO" ), 8, IF ( ABS ( LEN ( [Card headline] ) - 3978 ) <= 10, "OK", "KO" ), 9, IF ( ABS ( LEN ( [Card slip] ) - 15615 ) <= 40, "OK", "KO" ), 10, IF ( ABS ( LEN ( CALCULATE ( [Card slip], 'Theme'[Theme] = "Light", 'Departures'[Departure] = "JFK 17:45", 'Hold'[Minutes] = 40 ) ) - 9812 ) <= 25, "OK", "KO" ), 11, IF ( ABS ( LEN ( [Card strips] ) - 8256 ) <= 21, "OK", "KO" ), 12, IF ( ABS ( LEN ( [Card profile] ) - 10551 ) <= 27, "OK", "KO" ), 13, IF ( ABS ( LEN ( CALCULATE ( [Card profile], 'Theme'[Theme] = "Light", 'Departures'[Departure] = "JFK 17:45", 'Hold'[Minutes] = 40 ) ) - 10547 ) <= 27, "OK", "KO" ), 14, IF ( ABS ( LEN ( [Card desk network] ) - 5896 ) <= 15, "OK", "KO" ), 15, IF ( ABS ( LEN ( [Card chart] ) - 24632 ) <= 62, "OK", "KO" ), 16, IF ( ABS ( LEN ( [Card people] ) - 23159 ) <= 58, "OK", "KO" ), 17, IF ( ABS ( LEN ( CALCULATE ( [Card people], 'Theme'[Theme] = "Light", 'Route'[City] = "Paris", 'Calendar'[Period] = "21 to 30 Nov" ) ) - 12529 ) <= 32, "OK", "KO" ), 18, IF ( ABS ( LEN ( [Card network headline] ) - 4321 ) <= 11, "OK", "KO" ), 19, IF ( ABS ( LEN ( CALCULATE ( [Card network headline], 'Theme'[Theme] = "Light", 'Route'[City] = "Paris", 'Calendar'[Period] = "21 to 30 Nov" ) ) - 4314 ) <= 11, "OK", "KO" ), 20, IF ( ABS ( LEN ( [Card route tray] ) - 3794 ) <= 10, "OK", "KO" ), 21, IF ( ABS ( LEN ( [Card routes plate] ) - 4209 ) <= 11, "OK", "KO" ), 22, IF ( ABS ( LEN ( [Card month] ) - 19054 ) <= 48, "OK", "KO" ), 23, IF ( ABS ( LEN ( CALCULATE ( [Card month], 'Theme'[Theme] = "Light", 'Route'[City] = "Paris", 'Calendar'[Period] = "21 to 30 Nov" ) ) - 13660 ) <= 35, "OK", "KO" ), 24, IF ( ABS ( LEN ( [Card desk passengers] ) - 6351 ) <= 16, "OK", "KO" ), 25, IF ( ABS ( LEN ( [Card ground] ) - 5288 ) <= 14, "OK", "KO" ), 26, IF ( ABS ( LEN ( [Card cabin] ) - 27626 ) <= 70, "OK", "KO" ), 27, IF ( ABS ( LEN ( CALCULATE ( [Card cabin], 'Theme'[Theme] = "Light", 'Departures'[Departure] = "JFK 17:45", 'Hold'[Minutes] = 40 ) ) - 14220 ) <= 36, "OK", "KO" ), 28, IF ( ABS ( LEN ( [Card passengers headline] ) - 3984 ) <= 10, "OK", "KO" ), 29, IF ( ABS ( LEN ( CALCULATE ( [Card passengers headline], 'Theme'[Theme] = "Light", 'Departures'[Departure] = "JFK 17:45", 'Hold'[Minutes] = 40 ) ) - 4002 ) <= 11, "OK", "KO" ), 30, IF ( ABS ( LEN ( [Card every wait] ) - 14801 ) <= 38, "OK", "KO" ), 31, IF ( ABS ( LEN ( CALCULATE ( [Card every wait], 'Theme'[Theme] = "Light", 'Departures'[Departure] = "JFK 17:45", 'Hold'[Minutes] = 40 ) ) - 10940 ) <= 28, "OK", "KO" ), 32, IF ( ABS ( LEN ( [Card next flight] ) - 11881 ) <= 30, "OK", "KO" ), 33, IF ( ABS ( LEN ( CALCULATE ( [Card next flight], 'Theme'[Theme] = "Light", 'Departures'[Departure] = "JFK 17:45", 'Hold'[Minutes] = 40 ) ) - 7662 ) <= 20, "OK", "KO" ), BLANK () )
+
+	measure 'Recette couleur' = IF ( [Recette verdict] = "OK", "#0F7B4F", "#B3261E" )
+
+	measure 'Recette noir' = "#16202C"
+
+	measure 'Recette blanc' = "#FFFFFF"
+
+	measure 'Card recette' = VAR __ok = COUNTROWS ( FILTER ( ALL ( 'Recette' ), [Recette verdict] = "OK" ) ) + 0 VAR __svg = "<svg xmlns='http://www.w3.org/2000/svg' width='1360' height='108' viewBox='0 0 1360 108'>" & "<style>text{font-family:'Segoe UI',Selawik,Arial,sans-serif}@keyframes go{to{transform:translateX(220px)}}.go{animation:go 2.4s ease-in-out infinite alternate}</style><rect width='1360' height='108' rx='10' style='fill:#F3F6F9'/><circle cx='54' cy='54' r='26' style='fill:" & IF ( __ok = 33, "#0F7B4F", "#B3261E" ) & "'/><path d='" & IF ( __ok = 33, "M42 55l8 8l16 -17", "M44 44l20 20M64 44l-20 20" ) & "' fill='none' stroke='#FFFFFF' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'/><text x='98' y='50' style='font-size:24px;font-weight:600;fill:#16202C'>" & KR.Svg.Text ( __ok & " / 33 checks passed" ) & "</text><text x='98' y='76' style='font-size:14px;fill:#5A6675'>" & KR.Svg.Text ( IF ( __ok = 33, "The Power BI engine returns the expected values.", "Look at the KO rows of the table." ) ) & "</text><text x='760' y='42' style='font-size:14px;fill:#16202C'>Letters to check: é è ç à œ, R&amp;D, l'été, 12 %</text><text x='760' y='76' style='font-size:14px;fill:#16202C'>This dot must keep moving.</text><path d='M1080 71h220' stroke='#C9D3DC' stroke-width='3'/><circle class='go' cx='1080' cy='71' r='8' style='fill:#0F7B4F'/></svg>" RETURN "data:image/svg+xml;utf8," & SUBSTITUTE ( SUBSTITUTE ( __svg, "%", "%25" ), "#", "%23" )
+		dataCategory: ImageUrl
+
+	column N
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: N
+
+	column Controle
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Controle
+
+	column Attendu
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Attendu
+
+	partition Recette = m
+		mode: import
+		source =
+				let
+					Source = #table(type table [#"N" = Int64.Type, #"Controle" = text, #"Attendu" = text], {
+					{1, "Late passengers tonight", "85"},
+					{2, "Missed connections in November", "846"},
+					{3, "Flights in November", "630"},
+					{4, "Picture desk wait, no choice", "7406"},
+					{5, "Picture field, no choice", "14034"},
+					{6, "Picture walk, no choice", "21397"},
+					{7, "Picture walk, with choices", "20806"},
+					{8, "Picture headline, no choice", "3978"},
+					{9, "Picture slip, no choice", "15615"},
+					{10, "Picture slip, with choices", "9812"},
+					{11, "Picture strips, no choice", "8256"},
+					{12, "Picture profile, no choice", "10551"},
+					{13, "Picture profile, with choices", "10547"},
+					{14, "Picture desk network, no choice", "5896"},
+					{15, "Picture chart, no choice", "24632"},
+					{16, "Picture people, no choice", "23159"},
+					{17, "Picture people, with choices", "12529"},
+					{18, "Picture network headline, no choice", "4321"},
+					{19, "Picture network headline, with choices", "4314"},
+					{20, "Picture route tray, no choice", "3794"},
+					{21, "Picture routes plate, no choice", "4209"},
+					{22, "Picture month, no choice", "19054"},
+					{23, "Picture month, with choices", "13660"},
+					{24, "Picture desk passengers, no choice", "6351"},
+					{25, "Picture ground, no choice", "5288"},
+					{26, "Picture cabin, no choice", "27626"},
+					{27, "Picture cabin, with choices", "14220"},
+					{28, "Picture passengers headline, no choice", "3984"},
+					{29, "Picture passengers headline, with choices", "4002"},
+					{30, "Picture every wait, no choice", "14801"},
+					{31, "Picture every wait, with choices", "10940"},
+					{32, "Picture next flight, no choice", "11881"},
+					{33, "Picture next flight, with choices", "7662"}
+					})
+				in
+					Source

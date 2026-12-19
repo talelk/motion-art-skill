@@ -1,0 +1,61 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/page/2.0.0/schema.json",
+  "name": "92b58ddc748192cb60be",
+  "displayName": "الاستخدام",
+  "displayOption": "FitToPage",
+  "height": 900,
+  "width": 1440,
+  "visualInteractions": [
+    {
+      "source": "44738284388ead243c73",
+      "target": "1542d58327b35e9ffe57",
+      "type": "NoFilter"
+    },
+    {
+      "source": "44738284388ead243c73",
+      "target": "4d87766c1662834540b3",
+      "type": "NoFilter"
+    },
+    {
+      "source": "44738284388ead243c73",
+      "target": "24bd44e4fbc7c79e65db",
+      "type": "NoFilter"
+    },
+    {
+      "source": "44738284388ead243c73",
+      "target": "febdd1e3e65330b73e4b",
+      "type": "NoFilter"
+    },
+    {
+      "source": "44738284388ead243c73",
+      "target": "9789199e058d558eca26",
+      "type": "NoFilter"
+    }
+  ],
+  "objects": {
+    "background": [
+      {
+        "properties": {
+          "color": {
+            "solid": {
+              "color": {
+                "expr": {
+                  "Literal": {
+                    "Value": "'#040816'"
+                  }
+                }
+              }
+            }
+          },
+          "transparency": {
+            "expr": {
+              "Literal": {
+                "Value": "0D"
+              }
+            }
+          }
+        }
+      }
+    ]
+  }
+}

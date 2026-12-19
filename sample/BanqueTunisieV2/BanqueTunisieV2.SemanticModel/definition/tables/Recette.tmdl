@@ -1,0 +1,80 @@
+table Recette
+
+	measure 'Recette obtenu' = SWITCH ( SELECTEDVALUE ( 'Recette'[N] ), 1, FORMAT ( CALCULATE ( [PNB], Comptes[Année] = 2025 ), "0.00", "en-US" ), 2, FORMAT ( CALCULATE ( [Résultat net], Comptes[Année] = 2025 ), "0.00", "en-US" ), 3, FORMAT ( 100 * CALCULATE ( [Coefficient exploitation], Comptes[Année] = 2025 ), "0.00", "en-US" ), 4, FORMAT ( [Points], "0", "en-US" ), 5, FORMAT ( LEN ( [Card fond] ), "0", "en-US" ), 6, FORMAT ( LEN ( CALCULATE ( [Card fond], 'Theme'[Theme] = "Lampe UV", 'Comptes'[Année] = 2025 ) ), "0", "en-US" ), 7, FORMAT ( LEN ( [Card billet] ), "0", "en-US" ), 8, FORMAT ( LEN ( CALCULATE ( [Card billet], 'Theme'[Theme] = "Lampe UV", 'Comptes'[Année] = 2025 ) ), "0", "en-US" ), 9, FORMAT ( LEN ( [Card coupes] ), "0", "en-US" ), 10, FORMAT ( LEN ( CALCULATE ( [Card coupes], 'Theme'[Theme] = "Lampe UV", 'Comptes'[Année] = 2025 ) ), "0", "en-US" ), 11, FORMAT ( LEN ( [Card coefficient] ), "0", "en-US" ), 12, FORMAT ( LEN ( CALCULATE ( [Card coefficient], 'Theme'[Theme] = "Lampe UV", 'Comptes'[Année] = 2025 ) ), "0", "en-US" ), 13, FORMAT ( LEN ( [Card cadre coupes] ), "0", "en-US" ), 14, FORMAT ( LEN ( CALCULATE ( [Card cadre coupes], 'Theme'[Theme] = "Lampe UV", 'Comptes'[Année] = 2025 ) ), "0", "en-US" ), 15, FORMAT ( LEN ( [Card pied billet] ), "0", "en-US" ), 16, FORMAT ( LEN ( CALCULATE ( [Card pied billet], 'Theme'[Theme] = "Lampe UV", 'Comptes'[Année] = 2025 ) ), "0", "en-US" ), 17, FORMAT ( LEN ( [Fond carte] ), "0", "en-US" ), 18, FORMAT ( LEN ( CALCULATE ( [Fond carte], 'Theme'[Theme] = "Lampe UV", 'Agences'[Région] = "Sud" ) ), "0", "en-US" ), 19, FORMAT ( LEN ( [Card rosace] ), "0", "en-US" ), 20, FORMAT ( LEN ( CALCULATE ( [Card rosace], 'Theme'[Theme] = "Lampe UV", 'Agences'[Région] = "Sud" ) ), "0", "en-US" ), 21, FORMAT ( LEN ( [Card régions] ), "0", "en-US" ), 22, FORMAT ( LEN ( CALCULATE ( [Card régions], 'Theme'[Theme] = "Lampe UV", 'Agences'[Région] = "Sud" ) ), "0", "en-US" ), 23, FORMAT ( LEN ( [Card cadre gouvernorats] ), "0", "en-US" ), 24, FORMAT ( LEN ( CALCULATE ( [Card cadre gouvernorats], 'Theme'[Theme] = "Lampe UV", 'Agences'[Région] = "Sud" ) ), "0", "en-US" ), 25, FORMAT ( LEN ( [Card pied réseau] ), "0", "en-US" ), 26, FORMAT ( LEN ( CALCULATE ( [Card pied réseau], 'Theme'[Theme] = "Lampe UV", 'Agences'[Région] = "Sud" ) ), "0", "en-US" ), 27, FORMAT ( LEN ( [Card liasses] ), "0", "en-US" ), 28, FORMAT ( LEN ( CALCULATE ( [Card liasses], 'Theme'[Theme] = "Lampe UV", 'Postes'[Vue] = "Paiements", 'Depart'[Depuis] = 2024 ) ), "0", "en-US" ), 29, FORMAT ( LEN ( [Card cadre postes] ), "0", "en-US" ), 30, FORMAT ( LEN ( CALCULATE ( [Card cadre postes], 'Theme'[Theme] = "Lampe UV", 'Postes'[Vue] = "Paiements", 'Depart'[Depuis] = 2024 ) ), "0", "en-US" ), 31, FORMAT ( LEN ( [Card pied liasses] ), "0", "en-US" ), 32, FORMAT ( LEN ( CALCULATE ( [Card pied liasses], 'Theme'[Theme] = "Lampe UV", 'Postes'[Vue] = "Paiements", 'Depart'[Depuis] = 2024 ) ), "0", "en-US" ), 33, FORMAT ( LEN ( [Card planche] ), "0", "en-US" ), 34, FORMAT ( LEN ( CALCULATE ( [Card planche], 'Theme'[Theme] = "Lampe UV", 'Marge'[Variation] = 10, 'Frais'[Variation] = 12 ) ), "0", "en-US" ), 35, FORMAT ( LEN ( [Card ratio] ), "0", "en-US" ), 36, FORMAT ( LEN ( CALCULATE ( [Card ratio], 'Theme'[Theme] = "Lampe UV", 'Marge'[Variation] = 10, 'Frais'[Variation] = 12 ) ), "0", "en-US" ), 37, FORMAT ( LEN ( [Card équilibre] ), "0", "en-US" ), 38, FORMAT ( LEN ( CALCULATE ( [Card équilibre], 'Theme'[Theme] = "Lampe UV", 'Marge'[Variation] = 10, 'Frais'[Variation] = 12 ) ), "0", "en-US" ), 39, FORMAT ( LEN ( [Card cadre compte] ), "0", "en-US" ), 40, FORMAT ( LEN ( CALCULATE ( [Card cadre compte], 'Theme'[Theme] = "Lampe UV", 'Marge'[Variation] = 10, 'Frais'[Variation] = 12 ) ), "0", "en-US" ), 41, FORMAT ( LEN ( [Card pied planche] ), "0", "en-US" ), 42, FORMAT ( LEN ( CALCULATE ( [Card pied planche], 'Theme'[Theme] = "Lampe UV", 'Marge'[Variation] = 10, 'Frais'[Variation] = 12 ) ), "0", "en-US" ), "" )
+
+	measure 'Recette verdict' = SWITCH ( SELECTEDVALUE ( 'Recette'[N] ), 1, IF ( ABS ( CALCULATE ( [PNB], Comptes[Année] = 2025 ) - 531.7000 ) <= 0.0500, "OK", "KO" ), 2, IF ( ABS ( CALCULATE ( [Résultat net], Comptes[Année] = 2025 ) - 190.3000 ) <= 0.0500, "OK", "KO" ), 3, IF ( ABS ( 100 * CALCULATE ( [Coefficient exploitation], Comptes[Année] = 2025 ) - 33.1000 ) <= 0.0600, "OK", "KO" ), 4, IF ( ABS ( [Points] - 127 ) <= 0.0005, "OK", "KO" ), 5, IF ( ABS ( LEN ( [Card fond] ) - 17949 ) <= 45, "OK", "KO" ), 6, IF ( ABS ( LEN ( CALCULATE ( [Card fond], 'Theme'[Theme] = "Lampe UV", 'Comptes'[Année] = 2025 ) ) - 17945 ) <= 45, "OK", "KO" ), 7, IF ( ABS ( LEN ( [Card billet] ) - 27717 ) <= 70, "OK", "KO" ), 8, IF ( ABS ( LEN ( CALCULATE ( [Card billet], 'Theme'[Theme] = "Lampe UV", 'Comptes'[Année] = 2025 ) ) - 26392 ) <= 66, "OK", "KO" ), 9, IF ( ABS ( LEN ( [Card coupes] ) - 8470 ) <= 22, "OK", "KO" ), 10, IF ( ABS ( LEN ( CALCULATE ( [Card coupes], 'Theme'[Theme] = "Lampe UV", 'Comptes'[Année] = 2025 ) ) - 8466 ) <= 22, "OK", "KO" ), 11, IF ( ABS ( LEN ( [Card coefficient] ) - 8017 ) <= 21, "OK", "KO" ), 12, IF ( ABS ( LEN ( CALCULATE ( [Card coefficient], 'Theme'[Theme] = "Lampe UV", 'Comptes'[Année] = 2025 ) ) - 8013 ) <= 21, "OK", "KO" ), 13, IF ( ABS ( LEN ( [Card cadre coupes] ) - 4066 ) <= 11, "OK", "KO" ), 14, IF ( ABS ( LEN ( CALCULATE ( [Card cadre coupes], 'Theme'[Theme] = "Lampe UV", 'Comptes'[Année] = 2025 ) ) - 4062 ) <= 11, "OK", "KO" ), 15, IF ( ABS ( LEN ( [Card pied billet] ) - 3925 ) <= 10, "OK", "KO" ), 16, IF ( ABS ( LEN ( CALCULATE ( [Card pied billet], 'Theme'[Theme] = "Lampe UV", 'Comptes'[Année] = 2025 ) ) - 3921 ) <= 10, "OK", "KO" ), 17, IF ( ABS ( LEN ( [Fond carte] ) - 17098 ) <= 43, "OK", "KO" ), 18, IF ( ABS ( LEN ( CALCULATE ( [Fond carte], 'Theme'[Theme] = "Lampe UV", 'Agences'[Région] = "Sud" ) ) - 17094 ) <= 43, "OK", "KO" ), 19, IF ( ABS ( LEN ( [Card rosace] ) - 23630 ) <= 60, "OK", "KO" ), 20, IF ( ABS ( LEN ( CALCULATE ( [Card rosace], 'Theme'[Theme] = "Lampe UV", 'Agences'[Région] = "Sud" ) ) - 23598 ) <= 59, "OK", "KO" ), 21, IF ( ABS ( LEN ( [Card régions] ) - 5192 ) <= 13, "OK", "KO" ), 22, IF ( ABS ( LEN ( CALCULATE ( [Card régions], 'Theme'[Theme] = "Lampe UV", 'Agences'[Région] = "Sud" ) ) - 5188 ) <= 13, "OK", "KO" ), 23, IF ( ABS ( LEN ( [Card cadre gouvernorats] ) - 4445 ) <= 12, "OK", "KO" ), 24, IF ( ABS ( LEN ( CALCULATE ( [Card cadre gouvernorats], 'Theme'[Theme] = "Lampe UV", 'Agences'[Région] = "Sud" ) ) - 4441 ) <= 12, "OK", "KO" ), 25, IF ( ABS ( LEN ( [Card pied réseau] ) - 3916 ) <= 10, "OK", "KO" ), 26, IF ( ABS ( LEN ( CALCULATE ( [Card pied réseau], 'Theme'[Theme] = "Lampe UV", 'Agences'[Région] = "Sud" ) ) - 3912 ) <= 10, "OK", "KO" ), 27, IF ( ABS ( LEN ( [Card liasses] ) - 25265 ) <= 64, "OK", "KO" ), 28, IF ( ABS ( LEN ( CALCULATE ( [Card liasses], 'Theme'[Theme] = "Lampe UV", 'Postes'[Vue] = "Paiements", 'Depart'[Depuis] = 2024 ) ) - 16445 ) <= 42, "OK", "KO" ), 29, IF ( ABS ( LEN ( [Card cadre postes] ) - 4072 ) <= 11, "OK", "KO" ), 30, IF ( ABS ( LEN ( CALCULATE ( [Card cadre postes], 'Theme'[Theme] = "Lampe UV", 'Postes'[Vue] = "Paiements", 'Depart'[Depuis] = 2024 ) ) - 4068 ) <= 11, "OK", "KO" ), 31, IF ( ABS ( LEN ( [Card pied liasses] ) - 3909 ) <= 10, "OK", "KO" ), 32, IF ( ABS ( LEN ( CALCULATE ( [Card pied liasses], 'Theme'[Theme] = "Lampe UV", 'Postes'[Vue] = "Paiements", 'Depart'[Depuis] = 2024 ) ) - 3905 ) <= 10, "OK", "KO" ), 33, IF ( ABS ( LEN ( [Card planche] ) - 26044 ) <= 66, "OK", "KO" ), 34, IF ( ABS ( LEN ( CALCULATE ( [Card planche], 'Theme'[Theme] = "Lampe UV", 'Marge'[Variation] = 10, 'Frais'[Variation] = 12 ) ) - 25256 ) <= 64, "OK", "KO" ), 35, IF ( ABS ( LEN ( [Card ratio] ) - 8123 ) <= 21, "OK", "KO" ), 36, IF ( ABS ( LEN ( CALCULATE ( [Card ratio], 'Theme'[Theme] = "Lampe UV", 'Marge'[Variation] = 10, 'Frais'[Variation] = 12 ) ) - 8119 ) <= 21, "OK", "KO" ), 37, IF ( ABS ( LEN ( [Card équilibre] ) - 6525 ) <= 17, "OK", "KO" ), 38, IF ( ABS ( LEN ( CALCULATE ( [Card équilibre], 'Theme'[Theme] = "Lampe UV", 'Marge'[Variation] = 10, 'Frais'[Variation] = 12 ) ) - 6521 ) <= 17, "OK", "KO" ), 39, IF ( ABS ( LEN ( [Card cadre compte] ) - 4066 ) <= 11, "OK", "KO" ), 40, IF ( ABS ( LEN ( CALCULATE ( [Card cadre compte], 'Theme'[Theme] = "Lampe UV", 'Marge'[Variation] = 10, 'Frais'[Variation] = 12 ) ) - 4062 ) <= 11, "OK", "KO" ), 41, IF ( ABS ( LEN ( [Card pied planche] ) - 3888 ) <= 10, "OK", "KO" ), 42, IF ( ABS ( LEN ( CALCULATE ( [Card pied planche], 'Theme'[Theme] = "Lampe UV", 'Marge'[Variation] = 10, 'Frais'[Variation] = 12 ) ) - 3884 ) <= 10, "OK", "KO" ), BLANK () )
+
+	measure 'Recette couleur' = IF ( [Recette verdict] = "OK", "#0F7B4F", "#B3261E" )
+
+	measure 'Recette noir' = "#16202C"
+
+	measure 'Recette blanc' = "#FFFFFF"
+
+	measure 'Card recette' = VAR __ok = COUNTROWS ( FILTER ( ALL ( 'Recette' ), [Recette verdict] = "OK" ) ) + 0 VAR __svg = "<svg xmlns='http://www.w3.org/2000/svg' width='1360' height='108' viewBox='0 0 1360 108'>" & "<style>text{font-family:'Segoe UI',Selawik,Arial,sans-serif}@keyframes go{to{transform:translateX(220px)}}.go{animation:go 2.4s ease-in-out infinite alternate}</style><rect width='1360' height='108' rx='10' style='fill:#F3F6F9'/><circle cx='54' cy='54' r='26' style='fill:" & IF ( __ok = 42, "#0F7B4F", "#B3261E" ) & "'/><path d='" & IF ( __ok = 42, "M42 55l8 8l16 -17", "M44 44l20 20M64 44l-20 20" ) & "' fill='none' stroke='#FFFFFF' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'/><text x='98' y='50' style='font-size:24px;font-weight:600;fill:#16202C'>" & KR.Svg.Text ( __ok & " / 42 contrôles réussis" ) & "</text><text x='98' y='76' style='font-size:14px;fill:#5A6675'>" & KR.Svg.Text ( IF ( __ok = 42, "Le moteur de Power BI donne les valeurs attendues.", "Regarder les lignes KO du tableau." ) ) & "</text><text x='760' y='42' style='font-size:14px;fill:#16202C'>Lettres à vérifier : é è ç à œ, R&amp;D, l'été, 12 %</text><text x='760' y='76' style='font-size:14px;fill:#16202C'>Ce point doit se déplacer sans arrêt.</text><path d='M1080 71h220' stroke='#C9D3DC' stroke-width='3'/><circle class='go' cx='1080' cy='71' r='8' style='fill:#0F7B4F'/></svg>" RETURN "data:image/svg+xml;utf8," & SUBSTITUTE ( SUBSTITUTE ( __svg, "%", "%25" ), "#", "%23" )
+		dataCategory: ImageUrl
+
+	column N
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: N
+
+	column Controle
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Controle
+
+	column Attendu
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Attendu
+
+	partition Recette = m
+		mode: import
+		source =
+				let
+					Source = #table(type table [#"N" = Int64.Type, #"Controle" = text, #"Attendu" = text], {
+					{1, "PNB 2025, MDT", "531.70"},
+					{2, "Résultat net 2025, MDT", "190.30"},
+					{3, "Coefficient d'exploitation 2025, %", "33.10"},
+					{4, "Points de présence", "127"},
+					{5, "Image fond, sans choix", "17949"},
+					{6, "Image fond, avec choix", "17945"},
+					{7, "Image billet, sans choix", "27717"},
+					{8, "Image billet, avec choix", "26392"},
+					{9, "Image coupes, sans choix", "8470"},
+					{10, "Image coupes, avec choix", "8466"},
+					{11, "Image coefficient, sans choix", "8017"},
+					{12, "Image coefficient, avec choix", "8013"},
+					{13, "Image cadre coupes, sans choix", "4066"},
+					{14, "Image cadre coupes, avec choix", "4062"},
+					{15, "Image pied billet, sans choix", "3925"},
+					{16, "Image pied billet, avec choix", "3921"},
+					{17, "Image Fond carte, sans choix", "17098"},
+					{18, "Image Fond carte, avec choix", "17094"},
+					{19, "Image rosace, sans choix", "23630"},
+					{20, "Image rosace, avec choix", "23598"},
+					{21, "Image régions, sans choix", "5192"},
+					{22, "Image régions, avec choix", "5188"},
+					{23, "Image cadre gouvernorats, sans choix", "4445"},
+					{24, "Image cadre gouvernorats, avec choix", "4441"},
+					{25, "Image pied réseau, sans choix", "3916"},
+					{26, "Image pied réseau, avec choix", "3912"},
+					{27, "Image liasses, sans choix", "25265"},
+					{28, "Image liasses, avec choix", "16445"},
+					{29, "Image cadre postes, sans choix", "4072"},
+					{30, "Image cadre postes, avec choix", "4068"},
+					{31, "Image pied liasses, sans choix", "3909"},
+					{32, "Image pied liasses, avec choix", "3905"},
+					{33, "Image planche, sans choix", "26044"},
+					{34, "Image planche, avec choix", "25256"},
+					{35, "Image ratio, sans choix", "8123"},
+					{36, "Image ratio, avec choix", "8119"},
+					{37, "Image équilibre, sans choix", "6525"},
+					{38, "Image équilibre, avec choix", "6521"},
+					{39, "Image cadre compte, sans choix", "4066"},
+					{40, "Image cadre compte, avec choix", "4062"},
+					{41, "Image pied planche, sans choix", "3888"},
+					{42, "Image pied planche, avec choix", "3884"}
+					})
+				in
+					Source

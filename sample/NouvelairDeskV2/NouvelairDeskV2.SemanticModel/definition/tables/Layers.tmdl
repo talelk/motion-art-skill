@@ -1,0 +1,17 @@
+table Layers
+
+	column Layer
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Layer
+
+	partition Layers = m
+		mode: import
+		source =
+				let
+					Source = #table(type table [#"Layer" = text], {
+					{"On time"},
+					{"Seats filled"}
+					})
+				in
+					Source

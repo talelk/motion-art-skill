@@ -1,0 +1,17 @@
+model Model
+	culture: en-US
+	defaultPowerBIDataSourceVersion: powerBI_V3
+	sourceQueryCulture: en-US
+
+annotation __PBI_TimeIntelligenceEnabled = 0
+
+ref table Departures
+ref table Connections
+ref table Hold
+ref table Desk
+ref table Theme
+ref table Walkers
+ref table Tags
+ref table Beam
+ref table Gates
+ref table Recette

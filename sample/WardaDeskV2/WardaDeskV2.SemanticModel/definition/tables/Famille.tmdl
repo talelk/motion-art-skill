@@ -1,0 +1,28 @@
+table Famille
+
+	column Nom
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Nom
+
+	column Ordre
+		dataType: int64
+		isHidden
+		summarizeBy: none
+		sourceColumn: Ordre
+
+	partition Famille = m
+		mode: import
+		source =
+				let
+					Source = #table(type table [#"Nom" = text, #"Ordre" = Int64.Type], {
+					{"Pâtes longues", 1},
+					{"Intégrales", 2},
+					{"Pâtes courtes", 3},
+					{"Spéciales", 4},
+					{"Couscous", 5},
+					{"Traditionnelles", 6},
+					{"Pâtes à soupe", 7}
+					})
+				in
+					Source

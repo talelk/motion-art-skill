@@ -1,0 +1,121 @@
+table Piles
+
+	measure 'Poste 2025' = VAR __p = SELECTEDVALUE ( Piles[Poste] ) VAR __q = SELECTEDVALUE ( Piles[Vue] ) RETURN SUMX ( FILTER ( ALL ( Postes ), Postes[Poste] = __p && Postes[Vue] = __q && Postes[Année] = 2025 ), Postes[Montant kTND] ) / 1000
+		formatString: #,0
+
+	measure 'Poste départ' = VAR __p = SELECTEDVALUE ( Piles[Poste] ) VAR __q = SELECTEDVALUE ( Piles[Vue] ) VAR __d = SELECTEDVALUE ( Depart[Depuis], 2021 ) RETURN SUMX ( FILTER ( ALL ( Postes ), Postes[Poste] = __p && Postes[Vue] = __q && Postes[Année] = __d ), Postes[Montant kTND] ) / 1000
+		formatString: #,0
+
+	measure 'Poste écart' = ROUND ( [Poste 2025], 0 ) - ROUND ( [Poste départ], 0 )
+		formatString: +#,0;-#,0;0
+
+	measure 'Hauteur départ' = [Poste départ] / IF ( SELECTEDVALUE ( Piles[Vue] ) = "Paiements", 50, 200 ) * 11
+		formatString: 0.0
+
+	column Vue
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Vue
+
+	column Poste
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Poste
+
+	column Ordre
+		dataType: int64
+		isHidden
+		summarizeBy: none
+		sourceColumn: Ordre
+
+	column Année
+		dataType: int64
+		isHidden
+		summarizeBy: none
+		sourceColumn: Année
+
+	column Teinte
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Teinte
+
+	column Hauteur
+		dataType: double
+		isHidden
+		summarizeBy: none
+		sourceColumn: Hauteur
+
+	column Dessous
+		dataType: double
+		isHidden
+		summarizeBy: none
+		sourceColumn: Dessous
+
+	partition Piles = m
+		mode: import
+		source =
+				let
+					Source = #table(type table [#"Vue" = text, #"Poste" = text, #"Ordre" = Int64.Type, #"Année" = Int64.Type, #"Teinte" = text, #"Hauteur" = number, #"Dessous" = number], {
+					{"Dépôts", "Épargne", 0, 2021, "var(--ink)", 90.45, 0.0},
+					{"Dépôts", "Épargne", 0, 2022, "var(--ink)", 96.59, 0.0},
+					{"Dépôts", "Épargne", 0, 2023, "var(--ink)", 112.84, 0.0},
+					{"Dépôts", "Épargne", 0, 2024, "var(--ink)", 126.34, 0.0},
+					{"Dépôts", "Épargne", 0, 2025, "var(--ink)", 134.71, 0.0},
+					{"Dépôts", "Dépôts à vue", 1, 2021, "var(--mid)", 88.34, 90.45},
+					{"Dépôts", "Dépôts à vue", 1, 2022, "var(--mid)", 97.77, 96.59},
+					{"Dépôts", "Dépôts à vue", 1, 2023, "var(--mid)", 108.97, 112.84},
+					{"Dépôts", "Dépôts à vue", 1, 2024, "var(--mid)", 121.49, 126.34},
+					{"Dépôts", "Dépôts à vue", 1, 2025, "var(--mid)", 115.18, 134.71},
+					{"Dépôts", "Dépôts à terme", 2, 2021, "var(--pale)", 50.46, 178.79},
+					{"Dépôts", "Dépôts à terme", 2, 2022, "var(--pale)", 66.26, 194.36},
+					{"Dépôts", "Dépôts à terme", 2, 2023, "var(--pale)", 66.03, 221.81},
+					{"Dépôts", "Dépôts à terme", 2, 2024, "var(--pale)", 69.72, 247.83},
+					{"Dépôts", "Dépôts à terme", 2, 2025, "var(--pale)", 81.67, 249.89},
+					{"Dépôts", "Certificats de dépôts", 3, 2021, "var(--subtle)", 23.73, 229.25},
+					{"Dépôts", "Certificats de dépôts", 3, 2022, "var(--subtle)", 28.11, 260.62},
+					{"Dépôts", "Certificats de dépôts", 3, 2023, "var(--subtle)", 27.72, 287.84},
+					{"Dépôts", "Certificats de dépôts", 3, 2024, "var(--subtle)", 46.78, 317.55},
+					{"Dépôts", "Certificats de dépôts", 3, 2025, "var(--subtle)", 47.0, 331.56},
+					{"Dépôts", "Dettes rattachées", 4, 2021, "var(--blue)", 1.91, 252.98},
+					{"Dépôts", "Dettes rattachées", 4, 2022, "var(--blue)", 3.09, 288.72},
+					{"Dépôts", "Dettes rattachées", 4, 2023, "var(--blue)", 3.63, 315.56},
+					{"Dépôts", "Dettes rattachées", 4, 2024, "var(--blue)", 3.93, 364.32},
+					{"Dépôts", "Dettes rattachées", 4, 2025, "var(--blue)", 4.12, 378.55},
+					{"Crédits", "Court terme", 0, 2021, "var(--ink)", 140.08, 0.0},
+					{"Crédits", "Court terme", 0, 2022, "var(--ink)", 161.08, 0.0},
+					{"Crédits", "Court terme", 0, 2023, "var(--ink)", 190.88, 0.0},
+					{"Crédits", "Court terme", 0, 2024, "var(--ink)", 212.71, 0.0},
+					{"Crédits", "Court terme", 0, 2025, "var(--ink)", 241.93, 0.0},
+					{"Crédits", "Moyen et long terme", 1, 2021, "var(--mid)", 118.04, 140.08},
+					{"Crédits", "Moyen et long terme", 1, 2022, "var(--mid)", 118.77, 161.08},
+					{"Crédits", "Moyen et long terme", 1, 2023, "var(--mid)", 121.65, 190.88},
+					{"Crédits", "Moyen et long terme", 1, 2024, "var(--mid)", 120.28, 212.71},
+					{"Crédits", "Moyen et long terme", 1, 2025, "var(--mid)", 114.93, 241.93},
+					{"Crédits", "Contentieux", 2, 2021, "var(--red)", 13.31, 258.12},
+					{"Crédits", "Contentieux", 2, 2022, "var(--red)", 15.14, 279.85},
+					{"Crédits", "Contentieux", 2, 2023, "var(--red)", 16.3, 312.53},
+					{"Crédits", "Contentieux", 2, 2024, "var(--red)", 13.77, 332.99},
+					{"Crédits", "Contentieux", 2, 2025, "var(--red)", 20.96, 356.86},
+					{"Crédits", "Autres crédits", 3, 2021, "var(--subtle)", 18.15, 271.43},
+					{"Crédits", "Autres crédits", 3, 2022, "var(--subtle)", 17.23, 294.99},
+					{"Crédits", "Autres crédits", 3, 2023, "var(--subtle)", 15.49, 328.83},
+					{"Crédits", "Autres crédits", 3, 2024, "var(--subtle)", 11.37, 346.75},
+					{"Crédits", "Autres crédits", 3, 2025, "var(--subtle)", 8.72, 377.83},
+					{"Crédits", "Leasing", 4, 2021, "var(--blue)", 5.64, 289.58},
+					{"Crédits", "Leasing", 4, 2022, "var(--blue)", 5.95, 312.22},
+					{"Crédits", "Leasing", 4, 2023, "var(--blue)", 6.4, 344.32},
+					{"Crédits", "Leasing", 4, 2024, "var(--blue)", 6.83, 358.12},
+					{"Crédits", "Leasing", 4, 2025, "var(--blue)", 7.87, 386.55},
+					{"Paiements", "Retraits aux DAB", 0, 2021, "var(--pale)", 195.15, 0.0},
+					{"Paiements", "Retraits aux DAB", 0, 2022, "var(--pale)", 215.49, 0.0},
+					{"Paiements", "Retraits aux DAB", 0, 2023, "var(--pale)", 226.64, 0.0},
+					{"Paiements", "Retraits aux DAB", 0, 2024, "var(--pale)", 240.35, 0.0},
+					{"Paiements", "Retraits aux DAB", 0, 2025, "var(--pale)", 260.79, 0.0},
+					{"Paiements", "TPE et e-commerce", 1, 2021, "var(--mid)", 58.21, 195.15},
+					{"Paiements", "TPE et e-commerce", 1, 2022, "var(--mid)", 85.11, 215.49},
+					{"Paiements", "TPE et e-commerce", 1, 2023, "var(--mid)", 114.77, 226.64},
+					{"Paiements", "TPE et e-commerce", 1, 2024, "var(--mid)", 144.07, 240.35},
+					{"Paiements", "TPE et e-commerce", 1, 2025, "var(--mid)", 184.63, 260.79}
+					})
+				in
+					Source

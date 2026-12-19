@@ -1,0 +1,39 @@
+table Ciels
+
+	column Nom
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Nom
+
+	column Lieu
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Lieu
+
+	column Rayon
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Rayon
+
+	column Dessin
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Dessin
+
+	partition Ciels = m
+		mode: import
+		source =
+				let
+					Source = #table(type table [#"Nom" = text, #"Lieu" = text, #"Rayon" = text, #"Dessin" = text], {
+					{"Israël", "140 51", "21", "<g style='fill:var(--gold)' stroke-width='1.2'><circle cx='2.7' cy='0.0' r='2'/><circle cx='-3.9' cy='3.6' r='2'/><circle cx='0.6' cy='-7.0' r='2'/><circle cx='5.1' cy='6.7' r='2'/><circle cx='-9.4' cy='-1.7' r='2'/><circle cx='9.0' cy='-5.7' r='2'/><circle cx='-3.0' cy='11.2' r='2'/><circle cx='-5.7' cy='-11.1' r='2'/><circle cx='12.5' cy='4.6' r='2'/><circle cx='-13.0' cy='5.4' r='2'/><circle cx='6.3' cy='-13.4' r='2'/><circle cx='4.6' cy='14.8' r='2'/></g>"},
+					{"France", "0 0", "20", "<g style='fill:var(--gold)' stroke-width='1.2'><circle cx='2.7' cy='0.0' r='2'/><circle cx='-3.9' cy='3.6' r='2'/><circle cx='0.6' cy='-7.0' r='2'/><circle cx='5.1' cy='6.7' r='2'/><circle cx='-9.4' cy='-1.7' r='2'/><circle cx='9.0' cy='-5.7' r='2'/><circle cx='-3.0' cy='11.2' r='2'/><circle cx='-5.7' cy='-11.1' r='2'/><circle cx='12.5' cy='4.6' r='2'/><circle cx='-13.0' cy='5.4' r='2'/></g>"},
+					{"Benelux", "16 -49", "13", "<g style='fill:var(--gold)' stroke-width='1.2'><circle cx='2.7' cy='0.0' r='2'/><circle cx='-3.9' cy='3.6' r='2'/><circle cx='0.6' cy='-7.0' r='2'/></g>"},
+					{"Afrique et Moyen-Orient", "83 175", "10", "<g style='fill:var(--gold)' stroke-width='1.2'><circle cx='0.0' cy='0.0' r='2'/></g>"},
+					{"Asie", "250 -119", "13", "<g style='fill:var(--rim);stroke:var(--lost)' stroke-width='1.2'><circle cx='2.7' cy='0.0' r='1.7'/><circle cx='-3.9' cy='3.6' r='1.7'/><circle cx='0.6' cy='-7.0' r='1.7'/></g>"},
+					{"Amérique latine", "-231 148", "15", "<g style='fill:var(--rim);stroke:var(--lost)' stroke-width='1.2'><circle cx='2.7' cy='0.0' r='1.7'/><circle cx='-3.9' cy='3.6' r='1.7'/><circle cx='0.6' cy='-7.0' r='1.7'/><circle cx='5.1' cy='6.7' r='1.7'/></g>"},
+					{"Ibérique", "-41 55", "18", "<g style='fill:var(--rim);stroke:var(--lost)' stroke-width='1.2'><circle cx='2.7' cy='0.0' r='1.7'/><circle cx='-3.9' cy='3.6' r='1.7'/><circle cx='0.6' cy='-7.0' r='1.7'/><circle cx='5.1' cy='6.7' r='1.7'/><circle cx='-9.4' cy='-1.7' r='1.7'/><circle cx='9.0' cy='-5.7' r='1.7'/><circle cx='-3.0' cy='11.2' r='1.7'/><circle cx='-5.7' cy='-11.1' r='1.7'/></g>"},
+					{"Royaume-Uni", "-22 -62", "20", "<g style='fill:var(--rim);stroke:var(--lost)' stroke-width='1.2'><circle cx='2.7' cy='0.0' r='1.7'/><circle cx='-3.9' cy='3.6' r='1.7'/><circle cx='0.6' cy='-7.0' r='1.7'/><circle cx='5.1' cy='6.7' r='1.7'/><circle cx='-9.4' cy='-1.7' r='1.7'/><circle cx='9.0' cy='-5.7' r='1.7'/><circle cx='-3.0' cy='11.2' r='1.7'/><circle cx='-5.7' cy='-11.1' r='1.7'/><circle cx='12.5' cy='4.6' r='1.7'/><circle cx='-13.0' cy='5.4' r='1.7'/></g>"},
+					{"Amérique du Nord", "-201 -149", "25", "<g style='fill:var(--rim);stroke:var(--lost)' stroke-width='1.2'><circle cx='2.7' cy='0.0' r='1.7'/><circle cx='-3.9' cy='3.6' r='1.7'/><circle cx='0.6' cy='-7.0' r='1.7'/><circle cx='5.1' cy='6.7' r='1.7'/><circle cx='-9.4' cy='-1.7' r='1.7'/><circle cx='9.0' cy='-5.7' r='1.7'/><circle cx='-3.0' cy='11.2' r='1.7'/><circle cx='-5.7' cy='-11.1' r='1.7'/><circle cx='12.5' cy='4.6' r='1.7'/><circle cx='-13.0' cy='5.4' r='1.7'/><circle cx='6.3' cy='-13.4' r='1.7'/><circle cx='4.6' cy='14.8' r='1.7'/><circle cx='-14.0' cy='-8.1' r='1.7'/><circle cx='16.4' cy='-3.6' r='1.7'/><circle cx='-10.0' cy='14.3' r='1.7'/><circle cx='-2.3' cy='-17.9' r='1.7'/><circle cx='14.2' cy='12.0' r='1.7'/><circle cx='-19.1' cy='0.8' r='1.7'/></g>"}
+					})
+				in
+					Source

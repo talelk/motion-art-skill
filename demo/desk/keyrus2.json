@@ -1,0 +1,18 @@
+{"duration": 84, "cursor": "#C98A2B", "steps": [
+  [0, "Activités", ["1. Par activité", null], ""],
+  [8, "Activités", ["1. Par activité", "Mid-Market"], "Mid-Market"],
+  [12.5, "Activités", ["2. Par mouvement", null], "2. Par mouvement"],
+  [19, "Activités", ["3. Par résultat", null], "3. Par résultat"],
+  [25.5, "Activités", ["3. Par résultat", "Pilotage EPM"], "Pilotage EPM"],
+  [30, "Opérations", [null, null], "Opérations"],
+  [36.5, "Opérations", ["Ce qui sort", null], "Ce qui sort"],
+  [41, "Opérations", [null, "5. inlumi"], "5. inlumi"],
+  [45.5, "Opérations", [null, "5. inlumi"], "Papier", {"dark": true}],
+  [49, "Monde", [null], "Monde", {"dark": true}],
+  [53, "Monde", ["Israël"], "Israël", {"dark": true}],
+  [58, "Monde", ["Amérique du Nord"], "Amérique du Nord", {"dark": true}],
+  [63, "Monde", ["Amérique du Nord"], "Nuit"],
+  [66, "Résultat", ["S1 2026"], "Résultat"],
+  [73, "Résultat", ["S1 2025 publié"], "S1 2025 publié"],
+  [78.5, "Résultat", ["S1 2025 sans plus-value"], "S1 2025 sans plus-value"]
+]}

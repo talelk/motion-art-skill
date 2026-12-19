@@ -1,0 +1,77 @@
+table Textes
+
+	column Clé
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Clé
+
+	column L1
+		dataType: string
+		summarizeBy: none
+		sourceColumn: L1
+
+	column L2
+		dataType: string
+		summarizeBy: none
+		sourceColumn: L2
+
+	column S1
+		dataType: string
+		summarizeBy: none
+		sourceColumn: S1
+
+	column S2
+		dataType: string
+		summarizeBy: none
+		sourceColumn: S2
+
+	column S3
+		dataType: string
+		summarizeBy: none
+		sourceColumn: S3
+
+	partition Textes = m
+		mode: import
+		source =
+				let
+					Source = #table(type table [#"Clé" = text, #"L1" = text, #"L2" = text, #"S1" = text, #"S2" = text, #"S3" = text], {
+					{"I|1|0", "Trois figures", "dans un même ciel", "Chiffre d'affaires du 1er semestre 2026.", "La Voûte tient 55 % des étoiles,", "l'Équerre 34 % et le Compas 11 %."},
+					{"I|1|1", "La Voûte", "porte le groupe", "55 % du chiffre d'affaires. Calculé :", "112,7 M€ de Grands Comptes moins", "19,1 M€ d'EPM, dessinés à part."},
+					{"I|1|2", "L'Équerre", "prend de l'ampleur", "34 % du chiffre d'affaires, +11,2 % en un an.", "Chez Absys Cyborg, 61 % des revenus", "sont récurrents."},
+					{"I|1|3", "Le Compas", "s'ouvre vite", "+32,3 % publié, +5,5 % en organique.", "Vuealta et NetPartners l'ont rejoint", "au semestre, puis inlumi et Profit&."},
+					{"I|2|0", "Le total tient,", "le ciel a bougé", "−0,1 % publié, +5,4 % en organique.", "9 étoiles sont parties avec le périmètre,", "9 se sont allumées."},
+					{"I|2|1", "La Voûte", "se maintient", "2 des 9 étoiles nouvelles, calculé.", "Le segment entier fait +2,6 % en organique", "et −5,0 % en publié."},
+					{"I|2|2", "L'Équerre allume", "l'essentiel du neuf", "6 des 9 étoiles nouvelles, calculé.", "+11,2 % en publié comme en organique :", "ni périmètre ni change ne l'expliquent."},
+					{"I|2|3", "Le Compas", "grandit par achats", "1 étoile nouvelle sur 9, calculé.", "+5,5 % en organique, +32,3 % en publié :", "l'écart vient des sociétés acquises."},
+					{"I|3|0", "Cinq étoiles", "restent allumées", "Résultat opérationnel courant du semestre,", "soit 2,8 % du chiffre d'affaires, calculé.", "En net, il reste 0,4 M€ : moins d'une étoile."},
+					{"I|3|1", "Deux étoiles", "pour la Voûte", "Le segment Grands Comptes, avec l'EPM, fait", "1,6 M€ en courant, contre −0,9 M€", "au 1er semestre 2025."},
+					{"I|3|2", "Trois étoiles", "pour l'Équerre", "Le Mid-Market gagne 3,1 M€ en courant,", "contre 3,5 M€ un an plus tôt. Il pèse 34 %", "des ventes et 66 % du résultat courant."},
+					{"I|3|3", "Le Compas", "ne dit pas son gain", "Le résultat de l'EPM n'est pas publié à part :", "il est compris dans les Grands Comptes.", "Ses étoiles sont comptées en dépenses."},
+					{"IV|S1 2026", "Presque toute la lumière", "s'arrête en chemin", "Sur 47 rayons entrés, 4 atteignent l'œil. Le résultat courant", "progresse pourtant : 4,7 M€, contre 2,6 M€ un an plus tôt.", "Sans plus-value, le S1 2025 finissait à −5,2 M€ : 2026 fait mieux de 5,6 M€."},
+					{"IV|S1 2025 publié", "Une lumière venue", "d'une cession", "La vente de Life Sciences CRO apporte 162 rayons, le courant 26.", "Elle couvre 7,8 M€ d'autres éléments, de financier, d'impôts et divers.", "Elle ne se répète pas en 2026."},
+					{"IV|S1 2025 sans plus-value", "Sans la cession,", "l'œil est dans le noir", "Les 26 rayons du courant sont tous arrêtés au premier diaphragme,", "et il en manque 52 au bout : le semestre aurait perdu 5,2 M€.", "Lecture hors plus-value, donnée par le communiqué."},
+					{"III|", "Quatre zones montent,", "cinq descendent", "Grands Comptes au 1er semestre 2026, en organique, calculé.", "Israël gagne 11,5 % et la France 9,6 %.", "L'Amérique du Nord perd 17,7 %."},
+					{"III|Israël", "Israël", "monte, 1re zone sur neuf", "Ventes des Grands Comptes en un an, base non précisée.", "La filiale israélienne Vision.bi a été cédée le 31 août 2026.", ""},
+					{"III|France", "France", "monte, 2e zone sur neuf", "Ventes des Grands Comptes en un an, base organique.", "Les taux d'occupation ont retrouvé le", "niveau du marché au 2e trimestre."},
+					{"III|Benelux", "Benelux", "monte, 3e zone sur neuf", "Ventes des Grands Comptes en un an, base non précisée.", "En progrès dans une Europe pénalisée hors de France.", ""},
+					{"III|Afrique et Moyen-Orient", "Afrique, Moyen-Orient", "monte, 4e zone sur neuf", "Ventes des Grands Comptes en un an, base non précisée.", "Une zone quasi stable au premier semestre.", ""},
+					{"III|Asie", "Asie", "recule, 5e zone sur neuf", "Ventes des Grands Comptes en un an, base non précisée.", "Vuealta, présent à Singapour, a rejoint", "le groupe en janvier 2026."},
+					{"III|Amérique latine", "Amérique latine", "recule, 6e zone sur neuf", "Ventes des Grands Comptes en un an, base non précisée.", "Le recul a lieu malgré une bonne", "dynamique commerciale au Brésil."},
+					{"III|Ibérique", "Ibérique", "recule, 7e zone sur neuf", "Ventes des Grands Comptes en un an, base non précisée.", "Pression sur les prix et cycles de vente plus longs.", ""},
+					{"III|Royaume-Uni", "Royaume-Uni", "recule, 8e zone sur neuf", "Ventes des Grands Comptes en un an, base non précisée.", "Pression sur les prix et cycles de vente plus longs.", ""},
+					{"III|Amérique du Nord", "Amérique du Nord", "recule, 9e zone sur neuf", "Ventes des Grands Comptes en un an, base constante.", "Le chiffre d'affaires recule, mais la rentabilité s'améliore.", ""},
+					{"II|", "Le total tient,", "le groupe a changé", "−0,1 % en un an, +5,4 % à périmètre et change constants.", "Pose de douze mois, du 1er semestre 2025", "au 1er semestre 2026 : 161 traînées continuent."},
+					{"II|Ce qui sort", "Le périmètre", "se resserre", "Effet net des cessions et des acquisitions", "entre les deux semestres. 9 traînées quittent le disque :", "un solde, que le communiqué ne détaille pas par société."},
+					{"II|Ce qui entre", "La croissance", "prend le relais", "+5,4 % en organique. Montant calculé :", "170,2 moins 161,4 M€. 9 traînées entrent", "dans le disque, hors effet de périmètre et de change."},
+					{"II|Ce qui reste", "Le socle", "comparable", "Le 1er semestre 2025 ramené au périmètre", "et au change de 2026 : 170,2 moins 9,0,", "plus 0,2 de change, en M€."},
+					{"II|D1", "Life Sciences CRO", "cédée en juin 2025", "Études cliniques. International.", "Repreneur : Astek.", "Ventes annuelles publiées (consolidé 2024)."},
+					{"II|D2", "Agence Digitale", "cédée en nov. 2025", "UX et e-commerce. France.", "Repreneur : Datasolution.", "Ventes annuelles publiées, montant approché."},
+					{"II|D3", "Vuealta", "acquise en janv. 2026", "Planification Anaplan. Singapour, R.-Uni.", "Entrée dans le groupe.", "Ventes annuelles publiées."},
+					{"II|D4", "NetPartners", "acquise en mai 2026", "Planification IBM. Brésil.", "Entrée dans le groupe.", "Le montant des ventes n'est pas publié."},
+					{"II|D5", "inlumi", "acquise en juil. 2026", "Consolidation OneStream. Pays-Bas.", "Entrée dans le groupe.", "Ventes annuelles publiées, montant approché."},
+					{"II|D6", "Vision.bi", "cédée en août 2026", "Data et analytics. Israël.", "Repreneur : Deloitte Israel.", "Le montant des ventes n'est pas publié."},
+					{"II|D7", "Xiomega Consulting", "cédée en sept. 2026", "Conseil SAP. France.", "Repreneur : oXya.", "Le montant des ventes n'est pas publié."},
+					{"II|D8", "Profit&", "acquise en nov. 2026", "Planification Anaplan. Royaume-Uni.", "Entrée dans le groupe.", "Le montant des ventes n'est pas publié."}
+					})
+				in
+					Source

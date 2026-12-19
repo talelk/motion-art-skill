@@ -1,0 +1,35 @@
+table Flux
+
+	column Flux
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Flux
+
+	column Sens
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Sens
+
+	column Montant
+		dataType: double
+		isHidden
+		summarizeBy: none
+		sourceColumn: Montant
+
+	column Ordre
+		dataType: int64
+		isHidden
+		summarizeBy: none
+		sourceColumn: Ordre
+
+	partition Flux = m
+		mode: import
+		source =
+				let
+					Source = #table(type table [#"Flux" = text, #"Sens" = text, #"Montant" = number, #"Ordre" = Int64.Type], {
+					{"Ce qui sort", "out", -9.0, 1},
+					{"Ce qui entre", "in", 8.8, 2},
+					{"Ce qui reste", "base", 161.4, 3}
+					})
+				in
+					Source

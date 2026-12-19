@@ -1,0 +1,15 @@
+{"duration": 70, "cursor": "#1E2022", "steps": [
+  [0, "Month", [null, null], ""],
+  [7, "Month", [null, "08-14"], "08-14"],
+  [13, "Month", [null, "22-30"], "22-30"],
+  [18, "Month", ["CMN-CDG", "22-30"], "CMN-CDG"],
+  [24, "Days", [null, null], "Days"],
+  [31, "Days", [null, 14], "14"],
+  [36, "Days", ["CMN-RAK", 14], "CMN-RAK"],
+  [41, "Days", ["CMN-RAK", 14], "Dark", {"dark": true}],
+  [45, "Cost", [null, "As flown"], "Cost", {"dark": true}],
+  [51, "Cost", ["CMN-CDG", "As flown"], "CMN-CDG", {"dark": true}],
+  [56.5, "Cost", ["CMN-CDG", "85%"], "85%", {"dark": true}],
+  [61.5, "Cost", ["CMN-CDG", "85%"], "Light"],
+  [64.5, "Month", [null, null], "Month"]
+]}

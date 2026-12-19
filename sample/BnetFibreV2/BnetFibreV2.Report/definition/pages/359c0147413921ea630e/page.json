@@ -1,0 +1,71 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/page/2.0.0/schema.json",
+  "name": "359c0147413921ea630e",
+  "displayName": "المشتركون",
+  "displayOption": "FitToPage",
+  "height": 900,
+  "width": 1440,
+  "visualInteractions": [
+    {
+      "source": "914b98990679c5ed543b",
+      "target": "edc2e66abd670065cf0d",
+      "type": "NoFilter"
+    },
+    {
+      "source": "edc2e66abd670065cf0d",
+      "target": "b180cc253d0b78991f7a",
+      "type": "NoFilter"
+    },
+    {
+      "source": "edc2e66abd670065cf0d",
+      "target": "39b98c392215f8d082f2",
+      "type": "NoFilter"
+    },
+    {
+      "source": "edc2e66abd670065cf0d",
+      "target": "52ef0b442b83cd75bf5d",
+      "type": "NoFilter"
+    },
+    {
+      "source": "edc2e66abd670065cf0d",
+      "target": "3bdc5506c5713adec008",
+      "type": "NoFilter"
+    },
+    {
+      "source": "edc2e66abd670065cf0d",
+      "target": "421845c7bedb99ec1a38",
+      "type": "NoFilter"
+    },
+    {
+      "source": "edc2e66abd670065cf0d",
+      "target": "914b98990679c5ed543b",
+      "type": "NoFilter"
+    }
+  ],
+  "objects": {
+    "background": [
+      {
+        "properties": {
+          "color": {
+            "solid": {
+              "color": {
+                "expr": {
+                  "Literal": {
+                    "Value": "'#040816'"
+                  }
+                }
+              }
+            }
+          },
+          "transparency": {
+            "expr": {
+              "Literal": {
+                "Value": "0D"
+              }
+            }
+          }
+        }
+      }
+    ]
+  }
+}

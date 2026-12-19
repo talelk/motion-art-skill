@@ -1,0 +1,30 @@
+table Gates
+
+	column Departure
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Departure
+
+	column City
+		dataType: string
+		summarizeBy: none
+		sourceColumn: City
+
+	column Minute
+		dataType: int64
+		isHidden
+		summarizeBy: none
+		sourceColumn: Minute
+
+	partition Gates = m
+		mode: import
+		source =
+				let
+					Source = #table(type table [#"Departure" = text, #"City" = text, #"Minute" = Int64.Type], {
+					{"JFK 17:45", "New York", 1065},
+					{"DKR 18:20", "Dakar", 1100},
+					{"DXB 18:55", "Dubai", 1135},
+					{"CDG 19:15", "Paris", 1155}
+					})
+				in
+					Source

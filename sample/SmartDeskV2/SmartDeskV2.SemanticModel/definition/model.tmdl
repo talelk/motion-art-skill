@@ -1,0 +1,23 @@
+model Model
+	culture: fr-FR
+	defaultPowerBIDataSourceVersion: powerBI_V3
+	sourceQueryCulture: fr-FR
+
+annotation __PBI_TimeIntelligenceEnabled = 0
+
+ref table Trimestre
+ref table Exercice
+ref table Choix
+ref table Compte
+ref table Gamme
+ref table Segment
+ref table Marque
+ref table Client
+ref table Region
+ref table Cycle
+ref table Jours
+ref table Desk
+ref table Pieces
+ref table Appareils
+ref table Theme
+ref table Recette

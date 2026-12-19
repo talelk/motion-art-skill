@@ -1,0 +1,74 @@
+table Compte
+
+	measure 'Montant 2023' = CALCULATE ( SUM ( Compte[Dinars] ), ALL ( Choix ), Compte[Exercice choisi] = "2023" ) / 1000
+		formatString: #,0
+
+	measure 'Montant 2024' = CALCULATE ( SUM ( Compte[Dinars] ), ALL ( Choix ), Compte[Exercice choisi] = "2024" ) / 1000
+		formatString: #,0
+
+	measure 'Montant 2025' = CALCULATE ( SUM ( Compte[Dinars] ), ALL ( Choix ), Compte[Exercice choisi] = "2025" ) / 1000
+		formatString: #,0
+
+	measure 'Evolution 2025' = DIVIDE ( [Montant 2025], [Montant 2024] ) - 1
+		formatString: +0.0 %;-0.0 %
+
+	column 'Exercice choisi'
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Exercice choisi
+
+	column Poste
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Poste
+
+	column Court
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Court
+
+	column Ordre
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: Ordre
+
+	column Couleur
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Couleur
+
+	column Dinars
+		dataType: int64
+		isHidden
+		summarizeBy: none
+		sourceColumn: Dinars
+
+	partition Compte = m
+		mode: import
+		source =
+				let
+					Source = #table(type table [#"Exercice choisi" = text, #"Poste" = text, #"Court" = text, #"Ordre" = Int64.Type, #"Couleur" = text, #"Dinars" = Int64.Type], {
+					{"2023", "Achats de marchandises", "Achats", 1, "blue", 286600577},
+					{"2023", "Salaires", "Salaires", 2, "sky", 9160041},
+					{"2023", "Autres charges nettes", "Autres charges", 3, "pale", 5991926},
+					{"2023", "Amortissements et provisions", "Amortissements", 4, "grey", 2723813},
+					{"2023", "Banque et change, nets", "Banque, change", 5, "red", 10006644},
+					{"2023", "Impôts", "Impôts", 6, "amber", 2514454},
+					{"2023", "Bénéfice net", "Bénéfice", 7, "lime", 15345552},
+					{"2024", "Achats de marchandises", "Achats", 1, "blue", 342837784},
+					{"2024", "Salaires", "Salaires", 2, "sky", 9785785},
+					{"2024", "Autres charges nettes", "Autres charges", 3, "pale", 7210672},
+					{"2024", "Amortissements et provisions", "Amortissements", 4, "grey", 3734507},
+					{"2024", "Banque et change, nets", "Banque, change", 5, "red", 11433172},
+					{"2024", "Impôts", "Impôts", 6, "amber", 4470708},
+					{"2024", "Bénéfice net", "Bénéfice", 7, "lime", 15611316},
+					{"2025", "Achats de marchandises", "Achats", 1, "blue", 384288031},
+					{"2025", "Salaires", "Salaires", 2, "sky", 10935310},
+					{"2025", "Autres charges nettes", "Autres charges", 3, "pale", 8007529},
+					{"2025", "Amortissements et provisions", "Amortissements", 4, "grey", 4622352},
+					{"2025", "Banque et change, nets", "Banque, change", 5, "red", 9839947},
+					{"2025", "Impôts", "Impôts", 6, "amber", 5763571},
+					{"2025", "Bénéfice net", "Bénéfice", 7, "lime", 21034237}
+					})
+				in
+					Source

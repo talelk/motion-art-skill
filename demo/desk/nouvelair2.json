@@ -1,0 +1,16 @@
+{"duration": 76, "cursor": "#0A2550", "steps": [
+  [0, "The month", [null], ""],
+  [8, "The month", [12], "12"],
+  [14, "The month", [27], "27"],
+  [18.5, "The month", [null], "Night", {"dark": true}],
+  [24, "Routes", [null, "On time"], "Routes", {"dark": true}],
+  [30, "Routes", [null, "On time"], "Day"],
+  [33.5, "Routes", ["Djerba", "On time"], "Djerba"],
+  [38, "Routes", ["Djerba", "Seats filled"], "Seats filled"],
+  [42.5, "One day", [45, "Aircraft 1"], "One day"],
+  [50, "One day", [90, "Aircraft 1"], "90"],
+  [55, "One day", [90, "Aircraft 4"], "Aircraft 4"],
+  [60, "The cabin", [null, null], "The cabin"],
+  [65.5, "The cabin", ["Middle", null], "Middle"],
+  [69.5, "The cabin", ["Middle", "26 to 30"], "26 to 30"]
+]}

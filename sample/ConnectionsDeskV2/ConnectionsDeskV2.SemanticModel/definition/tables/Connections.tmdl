@@ -1,0 +1,94 @@
+table Connections
+
+	column Inbound
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Inbound
+
+	column Departure
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Departure
+
+	column 'Connecting passengers'
+		dataType: int64
+		isHidden
+		summarizeBy: none
+		sourceColumn: Connecting passengers
+
+	column 'Minutes short'
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: Minutes short
+
+	column Order
+		dataType: int64
+		isHidden
+		summarizeBy: none
+		sourceColumn: Order
+
+	column 'Way in'
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Way in
+
+	column 'Way out'
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Way out
+
+	column People
+		dataType: string
+		summarizeBy: none
+		sourceColumn: People
+
+	column X
+		dataType: double
+		isHidden
+		summarizeBy: none
+		sourceColumn: X
+
+	column Y
+		dataType: double
+		isHidden
+		summarizeBy: none
+		sourceColumn: Y
+
+	column 'Label x'
+		dataType: double
+		isHidden
+		summarizeBy: none
+		sourceColumn: Label x
+
+	column 'Label y'
+		dataType: double
+		isHidden
+		summarizeBy: none
+		sourceColumn: Label y
+
+	column Plane
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Plane
+
+	partition Connections = m
+		mode: import
+		source =
+				let
+					Source = #table(type table [#"Inbound" = text, #"Departure" = text, #"Connecting passengers" = Int64.Type, #"Minutes short" = Int64.Type, #"Order" = Int64.Type, #"Way in" = text, #"Way out" = text, #"People" = text, #"X" = number, #"Y" = number, #"Label x" = number, #"Label y" = number, #"Plane" = text], {
+					{"From CDG", "JFK 17:45", 14, 8, 1, "M754.8 307.3L753 292.5L701.4 298.8L699.3 282", "M699.3 282L687.7 187.6L700.6 186", "M-4.8 13.5h0M1.6 12.7h0M7.9 11.9h0M-5.6 7.1h0M.8 6.4h0M7.1 5.6h0M-6.4 .8h0M0 0h0M6.4 -.8h0M-7.1 -5.6h0M-.8 -6.4h0M5.6 -7.1h0M-7.9 -11.9h0M-1.6 -12.7h0", 699.3, 282.0, 617.3, 260.0, "translate(754.8 307.3) rotate(263) translate(-7 0) scale(.74)"},
+					{"From MAD", "JFK 17:45", 9, 12, 2, "M862 294.2L860.2 279.3L804.1 286.2", "M804.1 286.2L701.4 298.8L687.7 187.6L700.6 186", "M7.1 5.6h0M6.4 -.8h0M5.6 -7.1h0M.8 6.4h0M0 0h0M-.8 -6.4h0M-5.6 7.1h0M-6.4 .8h0M-7.1 -5.6h0", 804.1, 286.2, 834.1, 242.2, "translate(862 294.2) rotate(263) translate(-7 0) scale(.74)"},
+					{"From RAK", "JFK 17:45", 6, 18, 3, "M477.4 419L464.5 420.6L453.3 329.3L531 319.7", "M531 319.7L701.4 298.8L687.7 187.6L700.6 186", "M-4 -6h0M-3.2 .4h0M-2.4 6.7h0M2.4 -6.7h0M3.2 -.4h0M4 6h0", 531.0, 319.7, 457.0, 359.7, "translate(477.4 419) rotate(173) translate(-7 0) scale(.74)"},
+					{"From TUN", "JFK 17:45", 5, 24, 4, "M963.7 359.3L950.8 360.9L947.6 334.3", "M947.6 334.3L939.6 269.5L701.4 298.8L687.7 187.6L700.6 186", "M-6 4h0M.4 3.2h0M6.7 2.4h0M-6.7 -2.4h0M-.4 -3.2h0", 947.6, 334.3, 993.6, 288.3, "translate(963.7 359.3) rotate(173) translate(-7 0) scale(.74)"},
+					{"From LIS", "JFK 17:45", 4, 35, 5, "M182.2 279.9L195.1 278.3L205.1 359.7L312.5 346.5", "M312.5 346.5L701.4 298.8L687.7 187.6L700.6 186", "M-4 -6h0M-3.2 .4h0M-2.4 6.7h0M2.4 -6.7h0", 312.5, 346.5, 342.5, 390.5, "translate(182.2 279.9) rotate(-7) translate(-7 0) scale(.74)"},
+					{"From BCN", "DKR 18:20", 7, 5, 1, "M509 307.3L510.8 322.2L453.3 329.3L459.8 382.3", "M459.8 382.3L466.9 440.4L454 442", "M5.6 -7.1h0M-.8 -6.4h0M-7.1 -5.6h0M6.4 -.8h0M0 0h0M-6.4 .8h0M7.1 5.6h0", 459.8, 382.3, 529.8, 382.3, "translate(509 307.3) rotate(83) translate(-7 0) scale(.74)"},
+					{"From FCO", "DKR 18:20", 5, 14, 2, "M625.8 323.2L624 308.3L564.6 315.6", "M564.6 315.6L453.3 329.3L466.9 440.4L454 442", "M4 6h0M3.2 -.4h0M2.4 -6.7h0M-2.4 6.7h0M-3.2 .4h0", 564.6, 315.6, 624.6, 271.6, "translate(625.8 323.2) rotate(263) translate(-7 0) scale(.74)"},
+					{"From BRU", "DKR 18:20", 3, 28, 3, "M66.2 376.8L125.9 369.4", "M125.9 369.4L453.3 329.3L466.9 440.4L454 442", "M-.8 -6.4h0M0 0h0M.8 6.4h0", 125.9, 369.4, 119.9, 319.4, "translate(66.2 376.8) rotate(-7) translate(-7 0) scale(.74)"},
+					{"From AGA", "DXB 18:55", 11, 9, 1, "M999.3 247.1L1001.1 262L939.6 269.5L940.2 274.3", "M940.2 274.3L953.3 380.7L940.4 382.3", "M5.2 -10.3h0M-1.2 -9.5h0M-7.5 -8.7h0M6 -4h0M-.4 -3.2h0M-6.7 -2.4h0M6.7 2.4h0M.4 3.2h0M-6 4h0M7.5 8.7h0M1.2 9.5h0", 940.2, 274.3, 856.2, 266.3, "translate(999.3 247.1) rotate(83) translate(-7 0) scale(.74)"},
+					{"From DKR", "DXB 18:55", 8, 22, 2, "M678.5 219L691.4 217.4L698.6 276.2", "M698.6 276.2L701.4 298.8L939.6 269.5L953.3 380.7L940.4 382.3", "M5.6 -7.1h0M-.8 -6.4h0M-7.1 -5.6h0M6.4 -.8h0M0 0h0M-6.4 .8h0M7.1 5.6h0M.8 6.4h0", 698.6, 276.2, 634.6, 322.2, "translate(678.5 219) rotate(-7) translate(-7 0) scale(.74)"},
+					{"From ABJ", "DXB 18:55", 6, 33, 3, "M472.3 377.3L459.4 378.9L453.3 329.3L549.7 317.4", "M549.7 317.4L939.6 269.5L953.3 380.7L940.4 382.3", "M-4 -6h0M-3.2 .4h0M-2.4 6.7h0M2.4 -6.7h0M3.2 -.4h0M4 6h0", 549.7, 317.4, 529.7, 267.4, "translate(472.3 377.3) rotate(173) translate(-7 0) scale(.74)"},
+					{"From NDR", "CDG 19:15", 4, 6, 1, "M187.1 319.6L196.2 318.5", "M196.2 318.5L200 318L191.5 248.6L204.4 247", "M-4 -6h0M-3.2 .4h0M-2.4 6.7h0M2.4 -6.7h0", 196.2, 318.5, 274.2, 342.5, "translate(187.1 319.6) rotate(-7) translate(-7 0) scale(.74)"},
+					{"From OUD", "CDG 19:15", 3, 16, 2, "M449.1 402.3L462 400.7L453.3 329.3L372.8 339.1", "M372.8 339.1L205.1 359.7L191.5 248.6L204.4 247", "M.8 6.4h0M0 0h0M-.8 -6.4h0", 372.8, 339.1, 406.8, 293.1, "translate(449.1 402.3) rotate(-7) translate(-7 0) scale(.74)"}
+					})
+				in
+					Source

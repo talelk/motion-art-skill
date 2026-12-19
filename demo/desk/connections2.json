@@ -1,0 +1,15 @@
+{"duration": 76, "cursor": "#17242E", "steps": [
+  [0, "Wait", ["JFK 17:45", 0], ""],
+  [7, "Wait", ["JFK 17:45", 15], "15"],
+  [13, "Wait", ["JFK 17:45", 25], "25"],
+  [21, "Wait", ["DXB 18:55", 25], "DXB 18:55"],
+  [26.5, "Wait", ["DXB 18:55", 35], "35"],
+  [32, "Wait", ["DXB 18:55", 35], "Dark", {"dark": true}],
+  [36, "Network", [null, null], "Network", {"dark": true}],
+  [41.5, "Network", [null, null], "Light"],
+  [46, "Network", [null, "11 to 20 Nov"], "11 to 20 Nov"],
+  [51, "Network", ["Paris", "11 to 20 Nov"], "Paris"],
+  [56.5, "Passengers", ["JFK 17:45", 0], "Passengers"],
+  [62, "Passengers", ["JFK 17:45", 25], "25"],
+  [70, "Passengers", ["DKR 18:20", 25], "DKR 18:20"]
+]}

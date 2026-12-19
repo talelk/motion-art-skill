@@ -1,0 +1,172 @@
+table Plan
+
+	measure 'Choix' = SELECTEDVALUE ( Renfort[Renfort], 0 )
+		formatString: 0
+
+	measure 'Demande' = VAR __r = [Choix] RETURN CALCULATE ( SUM ( Plan[Besoin] ), Plan[Renfort] = __r )
+		formatString: #,0
+
+	measure 'Production' = VAR __r = [Choix] RETURN CALCULATE ( SUM ( Plan[Fabrication] ), Plan[Renfort] = __r )
+		formatString: #,0
+
+	measure 'Stock' = VAR __r = [Choix] RETURN CALCULATE ( SUM ( Plan[Reste] ), Plan[Renfort] = __r )
+		formatString: #,0
+
+	measure 'Manque' = VAR __r = [Choix] RETURN CALCULATE ( SUM ( Plan[Rupture] ), Plan[Renfort] = __r )
+		formatString: #,0
+
+	measure 'Renfort produit' = VAR __r = [Choix] RETURN CALCULATE ( SUM ( Plan[Renfort tonnes] ), Plan[Renfort] = __r )
+		formatString: #,0
+
+	measure 'Coût ventes perdues' = [Manque] * 900 / 1000
+		formatString: #,0
+
+	measure 'Coût heures' = [Renfort produit] * 180 / 1000
+		formatString: #,0
+
+	measure 'Coût stockage' = [Stock] * 14 / 1000
+		formatString: #,0
+
+	measure 'Coût total' = [Coût ventes perdues] + [Coût heures] + [Coût stockage]
+		formatString: #,0
+
+	measure 'Demande autour du ramadan' = IF ( SELECTEDVALUE ( Semaine[Rang], 0 ) >= 6, [Demande] )
+		formatString: #,0
+
+	measure 'Production autour du ramadan' = IF ( SELECTEDVALUE ( Semaine[Rang], 0 ) >= 6, [Production] )
+		formatString: #,0
+
+	measure 'Stock autour du ramadan' = IF ( SELECTEDVALUE ( Semaine[Rang], 0 ) >= 6, [Stock] )
+		formatString: #,0
+
+	measure 'Manque autour du ramadan' = IF ( SELECTEDVALUE ( Semaine[Rang], 0 ) >= 6, [Manque] )
+		formatString: #,0
+
+	column Renfort
+		dataType: int64
+		isHidden
+		summarizeBy: none
+		sourceColumn: Renfort
+
+	column Semaine
+		dataType: dateTime
+		formatString: d mmm
+		summarizeBy: none
+		sourceColumn: Semaine
+
+	column Besoin
+		dataType: int64
+		isHidden
+		summarizeBy: none
+		sourceColumn: Besoin
+
+	column Fabrication
+		dataType: int64
+		isHidden
+		summarizeBy: none
+		sourceColumn: Fabrication
+
+	column 'Renfort tonnes'
+		dataType: int64
+		isHidden
+		summarizeBy: none
+		sourceColumn: Renfort tonnes
+
+	column Reste
+		dataType: int64
+		isHidden
+		summarizeBy: none
+		sourceColumn: Reste
+
+	column Rupture
+		dataType: int64
+		isHidden
+		summarizeBy: none
+		sourceColumn: Rupture
+
+	partition Plan = m
+		mode: import
+		source =
+				let
+					Source = #table(type table [#"Renfort" = Int64.Type, #"Semaine" = date, #"Besoin" = Int64.Type, #"Fabrication" = Int64.Type, #"Renfort tonnes" = Int64.Type, #"Reste" = Int64.Type, #"Rupture" = Int64.Type], {
+					{0, #date(2026, 12, 21), 2700, 2900, 0, 2000, 0},
+					{0, #date(2026, 12, 28), 2600, 2900, 0, 2300, 0},
+					{0, #date(2027, 1, 4), 2650, 2900, 0, 2550, 0},
+					{0, #date(2027, 1, 11), 2700, 2900, 0, 2750, 0},
+					{0, #date(2027, 1, 18), 2800, 2900, 0, 2850, 0},
+					{0, #date(2027, 1, 25), 2950, 2900, 0, 2800, 0},
+					{0, #date(2027, 2, 1), 3450, 2900, 0, 2250, 0},
+					{0, #date(2027, 2, 8), 4300, 2900, 0, 850, 0},
+					{0, #date(2027, 2, 15), 4150, 2900, 0, 0, 400},
+					{0, #date(2027, 2, 22), 3900, 2900, 0, 0, 1000},
+					{0, #date(2027, 3, 1), 3650, 2900, 0, 0, 750},
+					{0, #date(2027, 3, 8), 3150, 2900, 0, 0, 250},
+					{0, #date(2027, 3, 15), 2600, 2900, 0, 300, 0},
+					{5, #date(2026, 12, 21), 2700, 2900, 0, 2000, 0},
+					{5, #date(2026, 12, 28), 2600, 2900, 0, 2300, 0},
+					{5, #date(2027, 1, 4), 2650, 3045, 145, 2695, 0},
+					{5, #date(2027, 1, 11), 2700, 3045, 145, 3040, 0},
+					{5, #date(2027, 1, 18), 2800, 3045, 145, 3285, 0},
+					{5, #date(2027, 1, 25), 2950, 3045, 145, 3380, 0},
+					{5, #date(2027, 2, 1), 3450, 3045, 145, 2975, 0},
+					{5, #date(2027, 2, 8), 4300, 3045, 145, 1720, 0},
+					{5, #date(2027, 2, 15), 4150, 3045, 145, 615, 0},
+					{5, #date(2027, 2, 22), 3900, 3045, 145, 0, 240},
+					{5, #date(2027, 3, 1), 3650, 2900, 0, 0, 750},
+					{5, #date(2027, 3, 8), 3150, 2900, 0, 0, 250},
+					{5, #date(2027, 3, 15), 2600, 2900, 0, 300, 0},
+					{10, #date(2026, 12, 21), 2700, 2900, 0, 2000, 0},
+					{10, #date(2026, 12, 28), 2600, 2900, 0, 2300, 0},
+					{10, #date(2027, 1, 4), 2650, 3190, 290, 2840, 0},
+					{10, #date(2027, 1, 11), 2700, 3190, 290, 3330, 0},
+					{10, #date(2027, 1, 18), 2800, 3190, 290, 3720, 0},
+					{10, #date(2027, 1, 25), 2950, 3190, 290, 3960, 0},
+					{10, #date(2027, 2, 1), 3450, 3190, 290, 3700, 0},
+					{10, #date(2027, 2, 8), 4300, 3190, 290, 2590, 0},
+					{10, #date(2027, 2, 15), 4150, 3190, 290, 1630, 0},
+					{10, #date(2027, 2, 22), 3900, 3190, 290, 920, 0},
+					{10, #date(2027, 3, 1), 3650, 2900, 0, 170, 0},
+					{10, #date(2027, 3, 8), 3150, 2900, 0, 0, 80},
+					{10, #date(2027, 3, 15), 2600, 2900, 0, 300, 0},
+					{15, #date(2026, 12, 21), 2700, 2900, 0, 2000, 0},
+					{15, #date(2026, 12, 28), 2600, 2900, 0, 2300, 0},
+					{15, #date(2027, 1, 4), 2650, 3335, 435, 2985, 0},
+					{15, #date(2027, 1, 11), 2700, 3335, 435, 3620, 0},
+					{15, #date(2027, 1, 18), 2800, 3335, 435, 4155, 0},
+					{15, #date(2027, 1, 25), 2950, 3335, 435, 4540, 0},
+					{15, #date(2027, 2, 1), 3450, 3335, 435, 4425, 0},
+					{15, #date(2027, 2, 8), 4300, 3335, 435, 3460, 0},
+					{15, #date(2027, 2, 15), 4150, 3335, 435, 2645, 0},
+					{15, #date(2027, 2, 22), 3900, 3335, 435, 2080, 0},
+					{15, #date(2027, 3, 1), 3650, 2900, 0, 1330, 0},
+					{15, #date(2027, 3, 8), 3150, 2900, 0, 1080, 0},
+					{15, #date(2027, 3, 15), 2600, 2900, 0, 1380, 0},
+					{20, #date(2026, 12, 21), 2700, 2900, 0, 2000, 0},
+					{20, #date(2026, 12, 28), 2600, 2900, 0, 2300, 0},
+					{20, #date(2027, 1, 4), 2650, 3480, 580, 3130, 0},
+					{20, #date(2027, 1, 11), 2700, 3480, 580, 3910, 0},
+					{20, #date(2027, 1, 18), 2800, 3480, 580, 4590, 0},
+					{20, #date(2027, 1, 25), 2950, 3480, 580, 5120, 0},
+					{20, #date(2027, 2, 1), 3450, 3480, 580, 5150, 0},
+					{20, #date(2027, 2, 8), 4300, 3480, 580, 4330, 0},
+					{20, #date(2027, 2, 15), 4150, 3480, 580, 3660, 0},
+					{20, #date(2027, 2, 22), 3900, 3480, 580, 3240, 0},
+					{20, #date(2027, 3, 1), 3650, 2900, 0, 2490, 0},
+					{20, #date(2027, 3, 8), 3150, 2900, 0, 2240, 0},
+					{20, #date(2027, 3, 15), 2600, 2900, 0, 2540, 0},
+					{25, #date(2026, 12, 21), 2700, 2900, 0, 2000, 0},
+					{25, #date(2026, 12, 28), 2600, 2900, 0, 2300, 0},
+					{25, #date(2027, 1, 4), 2650, 3625, 725, 3275, 0},
+					{25, #date(2027, 1, 11), 2700, 3625, 725, 4200, 0},
+					{25, #date(2027, 1, 18), 2800, 3625, 725, 5025, 0},
+					{25, #date(2027, 1, 25), 2950, 3625, 725, 5700, 0},
+					{25, #date(2027, 2, 1), 3450, 3625, 725, 5875, 0},
+					{25, #date(2027, 2, 8), 4300, 3625, 725, 5200, 0},
+					{25, #date(2027, 2, 15), 4150, 3625, 725, 4675, 0},
+					{25, #date(2027, 2, 22), 3900, 3625, 725, 4400, 0},
+					{25, #date(2027, 3, 1), 3650, 2900, 0, 3650, 0},
+					{25, #date(2027, 3, 8), 3150, 2900, 0, 3400, 0},
+					{25, #date(2027, 3, 15), 2600, 2900, 0, 3700, 0}
+					})
+				in
+					Source

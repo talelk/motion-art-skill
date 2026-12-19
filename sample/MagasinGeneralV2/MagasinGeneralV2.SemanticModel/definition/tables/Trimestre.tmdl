@@ -1,0 +1,98 @@
+table Trimestre
+
+	measure 'Ventes' = SUM ( Trimestre[Revenus] )
+		formatString: #,0
+
+	measure 'Sur un an' = IF ( NOT ISBLANK ( SUM ( Trimestre[Revenus avant] ) ), DIVIDE ( [Ventes], SUM ( Trimestre[Revenus avant] ) ) - 1 )
+		formatString: +0.0 %;-0.0 %
+
+	measure 'Taux de marge' = 1 - DIVIDE ( SUM ( Trimestre[Achats vendus] ), [Ventes] )
+		formatString: 0.0 %
+
+	column Trimestre
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Trimestre
+
+	column Année
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Année
+
+	column Rang
+		dataType: int64
+		isHidden
+		summarizeBy: none
+		sourceColumn: Rang
+
+	column Casier
+		dataType: int64
+		isHidden
+		summarizeBy: none
+		sourceColumn: Casier
+
+	column Revenus
+		dataType: int64
+		isHidden
+		summarizeBy: none
+		sourceColumn: Revenus
+
+	column 'Revenus avant'
+		dataType: int64
+		isHidden
+		summarizeBy: none
+		sourceColumn: Revenus avant
+
+	column 'Achats vendus'
+		dataType: int64
+		isHidden
+		summarizeBy: none
+		sourceColumn: Achats vendus
+
+	column Personnes
+		dataType: int64
+		isHidden
+		summarizeBy: none
+		sourceColumn: Personnes
+
+	column Statut
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Statut
+
+	column Document
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Document
+
+	partition Trimestre = m
+		mode: import
+		source =
+				let
+					Source = #table(type table [#"Trimestre" = text, #"Année" = text, #"Rang" = Int64.Type, #"Casier" = Int64.Type, #"Revenus" = Int64.Type, #"Revenus avant" = Int64.Type, #"Achats vendus" = Int64.Type, #"Personnes" = Int64.Type, #"Statut" = text, #"Document" = text], {
+					{"2021 T1", "2021", 1, 1, 218556, null, 182603, 3338, "publié", "Avis CMF T1 2022"},
+					{"2021 T2", "2021", 2, 2, 232344, null, 195821, 3358, "publié", "Avis CMF T2 2022"},
+					{"2021 T3", "2021", 3, 3, 248603, null, 207090, 3341, "publié", "Avis CMF T3 2022"},
+					{"2021 T4", "2021", 4, 4, 228830, null, 195010, 3340, "publié", "Avis CMF T4 2022"},
+					{"2022 T1", "2022", 5, 1, 208277, 218556, 175580, 3340, "publié", "Avis CMF T1 2023"},
+					{"2022 T2", "2022", 6, 2, 216395, 232344, 181721, 3350, "publié", "Avis CMF T2 2023"},
+					{"2022 T3", "2022", 7, 3, 254583, 248603, 211970, 3343, "publié", "Avis CMF T3 2023"},
+					{"2022 T4", "2022", 8, 4, 237724, 228830, 199484, 3340, "publié", "Avis CMF T4 2023"},
+					{"2023 T1", "2023", 9, 1, 228680, 208277, 192834, 3357, "publié", "Avis CMF T1 2024"},
+					{"2023 T2", "2023", 10, 2, 228863, 216395, 191455, 3357, "publié", "Avis CMF T2 2024"},
+					{"2023 T3", "2023", 11, 3, 269112, 254583, 224864, 3371, "publié", "Avis CMF T3 2024"},
+					{"2023 T4", "2023", 12, 4, 257900, 237724, 216855, 3373, "publié", "Avis CMF T4 2024"},
+					{"2024 T1", "2024", 13, 1, 245356, 228680, 208015, 3362, "publié", "Avis CMF T1 2025"},
+					{"2024 T2", "2024", 14, 2, 243215, 228863, 207341, 3397, "publié", "Avis CMF T2 2025"},
+					{"2024 T3", "2024", 15, 3, 281913, 269112, 234386, 3406, "publié", "Avis CMF T3 2025"},
+					{"2024 T4", "2024", 16, 4, 270989, 257900, 229765, 3398, "publié", "Avis CMF T4 2025"},
+					{"2025 T1", "2025", 17, 1, 264919, 245356, 223804, 3390, "publié", "Avis CMF T1 2026"},
+					{"2025 T2", "2025", 18, 2, 285772, 243215, 242188, 3712, "publié", "Avis CMF T2 2026"},
+					{"2025 T3", "2025", 19, 3, 318393, 281913, 267015, 3818, "publié", "Avis CMF T3 2026"},
+					{"2025 T4", "2025", 20, 4, 292001, 270989, 242107, 3827, "calculé", "Avis CMF T3 2026"},
+					{"2026 T1", "2026", 21, 1, 280440, 264919, 236272, 3838, "publié", "Avis CMF T1 2026"},
+					{"2026 T2", "2026", 22, 2, 310430, 285772, 262806, 3880, "publié", "Avis CMF T2 2026"},
+					{"2026 T3", "2026", 23, 3, 354443, 318393, 296423, 3862, "publié", "Avis CMF T3 2026"}
+					})
+				in
+					Source

@@ -1,0 +1,24 @@
+table Questions
+
+	column Question
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Question
+
+	column N
+		dataType: int64
+		isHidden
+		summarizeBy: none
+		sourceColumn: N
+
+	partition Questions = m
+		mode: import
+		source =
+				let
+					Source = #table(type table [#"Question" = text, #"N" = Int64.Type], {
+					{"1. Par activité", 1},
+					{"2. Par mouvement", 2},
+					{"3. Par résultat", 3}
+					})
+				in
+					Source

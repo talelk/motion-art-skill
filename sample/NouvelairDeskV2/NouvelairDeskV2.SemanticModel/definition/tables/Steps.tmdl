@@ -1,0 +1,120 @@
+table Steps
+
+	column Step
+		dataType: int64
+		isHidden
+		summarizeBy: none
+		sourceColumn: Step
+
+	column Aircraft
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Aircraft
+
+	column Row
+		dataType: int64
+		isHidden
+		summarizeBy: none
+		sourceColumn: Row
+
+	column Number
+		dataType: int64
+		isHidden
+		summarizeBy: none
+		sourceColumn: Number
+
+	column Leaves
+		dataType: int64
+		isHidden
+		summarizeBy: none
+		sourceColumn: Leaves
+
+	column Lands
+		dataType: int64
+		isHidden
+		summarizeBy: none
+		sourceColumn: Lands
+
+	column 'Y from'
+		dataType: double
+		isHidden
+		summarizeBy: none
+		sourceColumn: Y from
+
+	column 'Y to'
+		dataType: double
+		isHidden
+		summarizeBy: none
+		sourceColumn: Y to
+
+	column Won
+		dataType: int64
+		isHidden
+		summarizeBy: none
+		sourceColumn: Won
+
+	column Call
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Call
+
+	column 'Next leaves'
+		dataType: int64
+		isHidden
+		summarizeBy: none
+		sourceColumn: Next leaves
+
+	column 'Next won'
+		dataType: int64
+		isHidden
+		summarizeBy: none
+		sourceColumn: Next won
+
+	column Away
+		dataType: int64
+		isHidden
+		summarizeBy: none
+		sourceColumn: Away
+
+	column Last
+		dataType: int64
+		isHidden
+		summarizeBy: none
+		sourceColumn: Last
+
+	partition Steps = m
+		mode: import
+		source =
+				let
+					Source = #table(type table [#"Step" = Int64.Type, #"Aircraft" = text, #"Row" = Int64.Type, #"Number" = Int64.Type, #"Leaves" = Int64.Type, #"Lands" = Int64.Type, #"Y from" = number, #"Y to" = number, #"Won" = Int64.Type, #"Call" = text, #"Next leaves" = Int64.Type, #"Next won" = Int64.Type, #"Away" = Int64.Type, #"Last" = Int64.Type], {
+					{1, "Aircraft 1", 1, 1, 375, 525, 560, 275.0, 0, "Paris", 580, 10, 1, 0},
+					{2, "Aircraft 1", 1, 2, 580, 730, 275.0, 560, 10, "Tunis", 800, 35, 0, 0},
+					{3, "Aircraft 1", 1, 3, 800, 895, 560, 379.5, 35, "Marseille", 955, 50, 1, 0},
+					{4, "Aircraft 1", 1, 4, 955, 1050, 379.5, 560, 50, "Tunis", 1115, 70, 0, 0},
+					{5, "Aircraft 1", 1, 5, 1115, 1200, 560, 398.5, 70, "Nice", 1255, 80, 1, 0},
+					{6, "Aircraft 1", 1, 6, 1255, 1340, 398.5, 560, 80, "Tunis", 1340, 80, 0, 1},
+					{7, "Aircraft 2", 2, 1, 400, 570, 560, 237.0, 0, "London", 630, 15, 1, 0},
+					{8, "Aircraft 2", 2, 2, 630, 800, 237.0, 560, 15, "Tunis", 880, 50, 0, 0},
+					{9, "Aircraft 2", 2, 3, 880, 1030, 560, 275.0, 50, "Paris", 1090, 65, 1, 0},
+					{10, "Aircraft 2", 2, 4, 1090, 1240, 275.0, 560, 65, "Tunis", 1240, 65, 0, 1},
+					{11, "Aircraft 3", 3, 1, 420, 535, 560, 341.5, 0, "Lyon", 585, 5, 1, 0},
+					{12, "Aircraft 3", 3, 2, 585, 700, 341.5, 560, 5, "Tunis", 760, 20, 0, 0},
+					{13, "Aircraft 3", 3, 3, 760, 920, 560, 256.0, 20, "Istanbul", 975, 30, 1, 0},
+					{14, "Aircraft 3", 3, 4, 975, 1135, 256.0, 560, 30, "Tunis", 1135, 30, 0, 1},
+					{15, "Aircraft 4", 4, 1, 390, 540, 560, 275.0, 0, "Paris", 590, 5, 1, 0},
+					{16, "Aircraft 4", 4, 2, 590, 740, 275.0, 560, 5, "Monastir", 795, 15, 0, 0},
+					{17, "Aircraft 4", 4, 3, 795, 880, 560, 398.5, 15, "Nice", 930, 20, 1, 0},
+					{18, "Aircraft 4", 4, 4, 930, 1015, 398.5, 560, 20, "Monastir", 1075, 35, 0, 0},
+					{19, "Aircraft 4", 4, 5, 1075, 1190, 560, 341.5, 35, "Lyon", 1240, 40, 1, 0},
+					{20, "Aircraft 4", 4, 6, 1240, 1355, 341.5, 560, 40, "Monastir", 1355, 40, 0, 1},
+					{21, "Aircraft 5", 5, 1, 450, 615, 560, 246.5, 0, "Düsseldorf", 680, 20, 1, 0},
+					{22, "Aircraft 5", 5, 2, 680, 845, 246.5, 560, 20, "Monastir", 940, 70, 0, 0},
+					{23, "Aircraft 5", 5, 3, 940, 1090, 560, 275.0, 70, "Frankfurt", 1150, 85, 1, 0},
+					{24, "Aircraft 5", 5, 4, 1150, 1300, 275.0, 560, 85, "Monastir", 1300, 85, 0, 1},
+					{25, "Aircraft 6", 6, 1, 410, 580, 560, 237.0, 0, "Paris", 635, 10, 1, 0},
+					{26, "Aircraft 6", 6, 2, 635, 805, 237.0, 560, 10, "Djerba", 880, 40, 0, 0},
+					{27, "Aircraft 6", 6, 3, 880, 995, 560, 341.5, 40, "Marseille", 1050, 50, 1, 0},
+					{28, "Aircraft 6", 6, 4, 1050, 1165, 341.5, 560, 50, "Djerba", 1165, 50, 0, 1}
+					})
+				in
+					Source

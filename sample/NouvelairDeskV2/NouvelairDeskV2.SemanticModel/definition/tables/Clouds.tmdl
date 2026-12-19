@@ -1,0 +1,43 @@
+table Clouds
+
+	column Cloud
+		dataType: int64
+		isHidden
+		summarizeBy: none
+		sourceColumn: Cloud
+
+	column Place
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Place
+
+	column Way
+		dataType: int64
+		isHidden
+		summarizeBy: none
+		sourceColumn: Way
+
+	partition Clouds = m
+		mode: import
+		source =
+				let
+					Source = #table(type table [#"Cloud" = Int64.Type, #"Place" = text, #"Way" = Int64.Type], {
+					{1, "translate(1150 560) scale(1.1)", -17},
+					{2, "translate(812 190) scale(1.05)", 20},
+					{3, "translate(660 568) scale(0.95)", -23},
+					{4, "translate(1120 200) scale(0.9)", 14},
+					{5, "translate(330 600) scale(0.85)", -17},
+					{6, "translate(915 590) scale(1.15)", 20},
+					{7, "translate(1000 168) scale(1.0)", -23},
+					{8, "translate(1310 586) scale(0.9)", 14},
+					{9, "translate(500 594) scale(0.8)", -17},
+					{10, "translate(970 262) scale(1.1)", 20},
+					{11, "translate(1236 176) scale(0.7)", -23},
+					{12, "translate(1085 288) scale(1.0)", 14},
+					{13, "translate(834 264) scale(0.85)", -17},
+					{14, "translate(790 594) scale(0.7)", 20},
+					{15, "translate(1050 112) scale(0.7)", -23},
+					{16, "translate(752 118) scale(0.6)", 14}
+					})
+				in
+					Source

@@ -1,0 +1,17 @@
+{"duration": 84, "cursor": "#0B2748", "steps": [
+  [0, "Le billet", [2025], ""],
+  [8, "Le billet", [2021], "2021"],
+  [14, "Le billet", [2023], "2023"],
+  [20, "Le billet", [2023], "Lampe UV", {"dark": true}],
+  [26, "Le billet", [2025], "2025", {"dark": true}],
+  [31, "Le réseau", [null], "Le réseau"],
+  [38, "Le réseau", ["Centre-Est"], "Centre-Est"],
+  [43, "Le réseau", ["Sud"], "Sud"],
+  [48, "Les liasses", ["Dépôts", 2021], "Les liasses"],
+  [55, "Les liasses", ["Crédits", 2021], "Crédits"],
+  [60, "Les liasses", ["Crédits", 2023], "2023"],
+  [65, "La planche", [-5, 6], "La planche"],
+  [71, "La planche", [10, 6], "10"],
+  [76, "La planche", [10, 6], "Lampe UV", {"dark": true}],
+  [80, "La planche", [0, 6], "0", {"dark": true}]
+]}

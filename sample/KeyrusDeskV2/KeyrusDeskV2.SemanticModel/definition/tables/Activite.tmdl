@@ -1,0 +1,46 @@
+table Activite
+
+	measure 'Ventes de l''activité' = SUM ( Activite[Montant] )
+		formatString: 0.0
+
+	measure 'Part du ciel' = DIVIDE ( SUM ( Activite[Montant] ), SUMX ( ALL ( Activite ), Activite[Montant] ) )
+		formatString: 0 %
+
+	column Activité
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Activité
+
+	column Teinte
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Teinte
+
+	column Montant
+		dataType: double
+		isHidden
+		summarizeBy: none
+		sourceColumn: Montant
+
+	column Précision
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Précision
+
+	column Ordre
+		dataType: int64
+		isHidden
+		summarizeBy: none
+		sourceColumn: Ordre
+
+	partition Activite = m
+		mode: import
+		source =
+				let
+					Source = #table(type table [#"Activité" = text, #"Teinte" = text, #"Montant" = number, #"Précision" = text, #"Ordre" = Int64.Type], {
+					{"Grands Comptes hors EPM", "sky", 93.6, "calculé", 1},
+					{"Mid-Market", "violet", 57.5, "+11,2 % publié et organique", 2},
+					{"Pilotage EPM", "orange", 19.1, "+32,3 % publié, +5,5 % organique", 3}
+					})
+				in
+					Source

@@ -1,0 +1,68 @@
+table Recette
+
+	measure 'Recette obtenu' = SWITCH ( SELECTEDVALUE ( 'Recette'[N] ), 1, FORMAT ( [Compte 2023], "0", "en-US" ), 2, FORMAT ( [Compte 2025], "0", "en-US" ), 3, FORMAT ( LEN ( [Fond ventes] ), "0", "en-US" ), 4, FORMAT ( LEN ( [Vie feuilles] ), "0", "en-US" ), 5, FORMAT ( LEN ( [Card rayon] ), "0", "en-US" ), 6, FORMAT ( LEN ( CALCULATE ( [Card rayon], 'Trimestre'[Année] = "2026" ) ), "0", "en-US" ), 7, FORMAT ( LEN ( [Card sac] ), "0", "en-US" ), 8, FORMAT ( LEN ( CALCULATE ( [Card sac], 'Trimestre'[Année] = "2026" ) ), "0", "en-US" ), 9, FORMAT ( LEN ( [Fond ticket] ), "0", "en-US" ), 10, FORMAT ( LEN ( [Card ticket] ), "0", "en-US" ), 11, FORMAT ( LEN ( CALCULATE ( [Card ticket], 'Choix'[Exercice ticket] = "2025" ) ), "0", "en-US" ), 12, FORMAT ( LEN ( [Vie imprimante] ), "0", "en-US" ), 13, FORMAT ( LEN ( [Card reste] ), "0", "en-US" ), 14, FORMAT ( LEN ( CALCULATE ( [Card reste], 'Choix'[Exercice ticket] = "2025" ) ), "0", "en-US" ), 15, FORMAT ( LEN ( [Card corde] ), "0", "en-US" ), 16, FORMAT ( LEN ( [Card écarts] ), "0", "en-US" ), 17, FORMAT ( LEN ( CALCULATE ( [Card écarts], 'Choix'[Exercice ticket] = "2025" ) ), "0", "en-US" ), 18, FORMAT ( LEN ( [Fond rue] ), "0", "en-US" ), 19, FORMAT ( LEN ( [Vie ciel] ), "0", "en-US" ), 20, FORMAT ( LEN ( [Card rue] ), "0", "en-US" ), 21, FORMAT ( LEN ( CALCULATE ( [Card rue], 'Parc'[Année parc] = "2026" ) ), "0", "en-US" ), 22, FORMAT ( LEN ( [Card équipe] ), "0", "en-US" ), 23, FORMAT ( LEN ( CALCULATE ( [Card équipe], 'Parc'[Année parc] = "2026" ) ), "0", "en-US" ), 24, FORMAT ( LEN ( [Card cagettes] ), "0", "en-US" ), 25, FORMAT ( LEN ( [Fond dettes] ), "0", "en-US" ), 26, FORMAT ( LEN ( [Vie fanions] ), "0", "en-US" ), 27, FORMAT ( LEN ( [Card balance] ), "0", "en-US" ), 28, FORMAT ( LEN ( CALCULATE ( [Card balance], 'Dette'[Fin] = "2025", 'Jours'[Jours perdus] = 20 ) ), "0", "en-US" ), 29, FORMAT ( LEN ( [Card délais] ), "0", "en-US" ), 30, FORMAT ( LEN ( CALCULATE ( [Card délais], 'Dette'[Fin] = "2025", 'Jours'[Jours perdus] = 20 ) ), "0", "en-US" ), "" )
+
+	measure 'Recette verdict' = SWITCH ( SELECTEDVALUE ( 'Recette'[N] ), 1, IF ( ABS ( [Compte 2023] - -68018 ) <= 0.0680, "OK", "KO" ), 2, IF ( ABS ( [Compte 2025] - 92479 ) <= 0.0925, "OK", "KO" ), 3, IF ( ABS ( LEN ( [Fond ventes] ) - 17886 ) <= 45, "OK", "KO" ), 4, IF ( ABS ( LEN ( [Vie feuilles] ) - 5034 ) <= 13, "OK", "KO" ), 5, IF ( ABS ( LEN ( [Card rayon] ) - 26545 ) <= 67, "OK", "KO" ), 6, IF ( ABS ( LEN ( CALCULATE ( [Card rayon], 'Trimestre'[Année] = "2026" ) ) - 26574 ) <= 67, "OK", "KO" ), 7, IF ( ABS ( LEN ( [Card sac] ) - 11494 ) <= 29, "OK", "KO" ), 8, IF ( ABS ( LEN ( CALCULATE ( [Card sac], 'Trimestre'[Année] = "2026" ) ) - 11379 ) <= 29, "OK", "KO" ), 9, IF ( ABS ( LEN ( [Fond ticket] ) - 14979 ) <= 38, "OK", "KO" ), 10, IF ( ABS ( LEN ( [Card ticket] ) - 18243 ) <= 46, "OK", "KO" ), 11, IF ( ABS ( LEN ( CALCULATE ( [Card ticket], 'Choix'[Exercice ticket] = "2025" ) ) - 18063 ) <= 46, "OK", "KO" ), 12, IF ( ABS ( LEN ( [Vie imprimante] ) - 4101 ) <= 11, "OK", "KO" ), 13, IF ( ABS ( LEN ( [Card reste] ) - 7293 ) <= 19, "OK", "KO" ), 14, IF ( ABS ( LEN ( CALCULATE ( [Card reste], 'Choix'[Exercice ticket] = "2025" ) ) - 7315 ) <= 19, "OK", "KO" ), 15, IF ( ABS ( LEN ( [Card corde] ) - 5677 ) <= 15, "OK", "KO" ), 16, IF ( ABS ( LEN ( [Card écarts] ) - 5391 ) <= 14, "OK", "KO" ), 17, IF ( ABS ( LEN ( CALCULATE ( [Card écarts], 'Choix'[Exercice ticket] = "2025" ) ) - 5388 ) <= 14, "OK", "KO" ), 18, IF ( ABS ( LEN ( [Fond rue] ) - 23278 ) <= 59, "OK", "KO" ), 19, IF ( ABS ( LEN ( [Vie ciel] ) - 5712 ) <= 15, "OK", "KO" ), 20, IF ( ABS ( LEN ( [Card rue] ) - 20397 ) <= 51, "OK", "KO" ), 21, IF ( ABS ( LEN ( CALCULATE ( [Card rue], 'Parc'[Année parc] = "2026" ) ) - 19743 ) <= 50, "OK", "KO" ), 22, IF ( ABS ( LEN ( [Card équipe] ) - 10312 ) <= 26, "OK", "KO" ), 23, IF ( ABS ( LEN ( CALCULATE ( [Card équipe], 'Parc'[Année parc] = "2026" ) ) - 10476 ) <= 27, "OK", "KO" ), 24, IF ( ABS ( LEN ( [Card cagettes] ) - 11011 ) <= 28, "OK", "KO" ), 25, IF ( ABS ( LEN ( [Fond dettes] ) - 16349 ) <= 41, "OK", "KO" ), 26, IF ( ABS ( LEN ( [Vie fanions] ) - 6378 ) <= 16, "OK", "KO" ), 27, IF ( ABS ( LEN ( [Card balance] ) - 24652 ) <= 62, "OK", "KO" ), 28, IF ( ABS ( LEN ( CALCULATE ( [Card balance], 'Dette'[Fin] = "2025", 'Jours'[Jours perdus] = 20 ) ) - 25816 ) <= 65, "OK", "KO" ), 29, IF ( ABS ( LEN ( [Card délais] ) - 10753 ) <= 27, "OK", "KO" ), 30, IF ( ABS ( LEN ( CALCULATE ( [Card délais], 'Dette'[Fin] = "2025", 'Jours'[Jours perdus] = 20 ) ) - 10765 ) <= 27, "OK", "KO" ), BLANK () )
+
+	measure 'Recette couleur' = IF ( [Recette verdict] = "OK", "#0F7B4F", "#B3261E" )
+
+	measure 'Recette noir' = "#16202C"
+
+	measure 'Recette blanc' = "#FFFFFF"
+
+	measure 'Card recette' = VAR __ok = COUNTROWS ( FILTER ( ALL ( 'Recette' ), [Recette verdict] = "OK" ) ) + 0 VAR __svg = "<svg xmlns='http://www.w3.org/2000/svg' width='1360' height='108' viewBox='0 0 1360 108'>" & "<style>text{font-family:'Segoe UI',Selawik,Arial,sans-serif}@keyframes go{to{transform:translateX(220px)}}.go{animation:go 2.4s ease-in-out infinite alternate}</style><rect width='1360' height='108' rx='10' style='fill:#F3F6F9'/><circle cx='54' cy='54' r='26' style='fill:" & IF ( __ok = 30, "#0F7B4F", "#B3261E" ) & "'/><path d='" & IF ( __ok = 30, "M42 55l8 8l16 -17", "M44 44l20 20M64 44l-20 20" ) & "' fill='none' stroke='#FFFFFF' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'/><text x='98' y='50' style='font-size:24px;font-weight:600;fill:#16202C'>" & KR.Svg.Text ( __ok & " / 30 contrôles réussis" ) & "</text><text x='98' y='76' style='font-size:14px;fill:#5A6675'>" & KR.Svg.Text ( IF ( __ok = 30, "Le moteur de Power BI donne les valeurs attendues.", "Regarder les lignes KO du tableau." ) ) & "</text><text x='760' y='42' style='font-size:14px;fill:#16202C'>Lettres à vérifier : é è ç à œ, R&amp;D, l'été, 12 %</text><text x='760' y='76' style='font-size:14px;fill:#16202C'>Ce point doit se déplacer sans arrêt.</text><path d='M1080 71h220' stroke='#C9D3DC' stroke-width='3'/><circle class='go' cx='1080' cy='71' r='8' style='fill:#0F7B4F'/></svg>" RETURN "data:image/svg+xml;utf8," & SUBSTITUTE ( SUBSTITUTE ( __svg, "%", "%25" ), "#", "%23" )
+		dataCategory: ImageUrl
+
+	column N
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: N
+
+	column Controle
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Controle
+
+	column Attendu
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Attendu
+
+	partition Recette = m
+		mode: import
+		source =
+				let
+					Source = #table(type table [#"N" = Int64.Type, #"Controle" = text, #"Attendu" = text], {
+					{1, "Compte 2023, part du ticket", "-68018"},
+					{2, "Compte 2025, part du ticket", "92479"},
+					{3, "Image Fond ventes, sans choix", "17886"},
+					{4, "Image Vie feuilles, sans choix", "5034"},
+					{5, "Image rayon, sans choix", "26545"},
+					{6, "Image rayon, avec choix", "26574"},
+					{7, "Image sac, sans choix", "11494"},
+					{8, "Image sac, avec choix", "11379"},
+					{9, "Image Fond ticket, sans choix", "14979"},
+					{10, "Image ticket, sans choix", "18243"},
+					{11, "Image ticket, avec choix", "18063"},
+					{12, "Image Vie imprimante, sans choix", "4101"},
+					{13, "Image reste, sans choix", "7293"},
+					{14, "Image reste, avec choix", "7315"},
+					{15, "Image corde, sans choix", "5677"},
+					{16, "Image écarts, sans choix", "5391"},
+					{17, "Image écarts, avec choix", "5388"},
+					{18, "Image Fond rue, sans choix", "23278"},
+					{19, "Image Vie ciel, sans choix", "5712"},
+					{20, "Image rue, sans choix", "20397"},
+					{21, "Image rue, avec choix", "19743"},
+					{22, "Image équipe, sans choix", "10312"},
+					{23, "Image équipe, avec choix", "10476"},
+					{24, "Image cagettes, sans choix", "11011"},
+					{25, "Image Fond dettes, sans choix", "16349"},
+					{26, "Image Vie fanions, sans choix", "6378"},
+					{27, "Image balance, sans choix", "24652"},
+					{28, "Image balance, avec choix", "25816"},
+					{29, "Image délais, sans choix", "10753"},
+					{30, "Image délais, avec choix", "10765"}
+					})
+				in
+					Source

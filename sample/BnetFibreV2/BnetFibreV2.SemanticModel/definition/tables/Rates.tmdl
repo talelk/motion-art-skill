@@ -1,0 +1,35 @@
+table Rates
+
+	measure 'First visit rate' = IF ( COUNTROWS ( Rates ) = 1, SUM ( Rates[Success] ), 0.982 )
+		formatString: 0.0%
+
+	measure 'Extra visits' = 27161 * ( 1 - [First visit rate] )
+		formatString: #,0
+
+	measure 'Saved visits' = ROUND ( 27161 * 0.05, 0 ) - ROUND ( [Extra visits], 0 )
+		formatString: #,0
+
+	column Rate
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Rate
+
+	column Success
+		dataType: double
+		isHidden
+		summarizeBy: none
+		sourceColumn: Success
+
+	partition Rates = m
+		mode: import
+		source =
+				let
+					Source = #table(type table [#"Rate" = text, #"Success" = number], {
+					{"95%", 0.95},
+					{"96%", 0.96},
+					{"97%", 0.97},
+					{"98%", 0.98},
+					{"98.2%", 0.982}
+					})
+				in
+					Source

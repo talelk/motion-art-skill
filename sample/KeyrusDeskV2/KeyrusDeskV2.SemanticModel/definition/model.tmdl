@@ -1,0 +1,27 @@
+model Model
+	culture: fr-FR
+	defaultPowerBIDataSourceVersion: powerBI_V3
+	sourceQueryCulture: fr-FR
+
+annotation __PBI_TimeIntelligenceEnabled = 0
+
+ref table Activite
+ref table Flux
+ref table Semestre
+ref table Zone
+ref table Operation
+ref table Bilan
+ref table Exercice
+ref table Desk
+ref table Questions
+ref table Etoiles
+ref table Dessins
+ref table Poses
+ref table Amas
+ref table Rayons
+ref table Etapes
+ref table Etiquettes
+ref table Ciels
+ref table Textes
+ref table Theme
+ref table Recette

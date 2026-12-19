@@ -1,0 +1,67 @@
+table Places
+
+	column City
+		dataType: string
+		summarizeBy: none
+		sourceColumn: City
+
+	column X
+		dataType: double
+		isHidden
+		summarizeBy: none
+		sourceColumn: X
+
+	column Y
+		dataType: double
+		isHidden
+		summarizeBy: none
+		sourceColumn: Y
+
+	column 'Name x'
+		dataType: double
+		isHidden
+		summarizeBy: none
+		sourceColumn: Name x
+
+	column 'Name y'
+		dataType: double
+		isHidden
+		summarizeBy: none
+		sourceColumn: Name y
+
+	column Side
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Side
+
+	column 'Place order'
+		dataType: int64
+		isHidden
+		summarizeBy: none
+		sourceColumn: Place order
+
+	partition Places = m
+		mode: import
+		source =
+				let
+					Source = #table(type table [#"City" = text, #"X" = number, #"Y" = number, #"Name x" = number, #"Name y" = number, #"Side" = text, #"Place order" = Int64.Type], {
+					{"Paris", 820.5, 229.6, 808.5, 223.6, "end", 1},
+					{"Lyon", 862.4, 323.9, 850.4, 327.9, "end", 2},
+					{"Marseille", 869.2, 396.5, 857.2, 412.5, "end", 3},
+					{"Nice", 910.0, 386.6, 922.0, 404.6, "start", 4},
+					{"Brussels", 863.2, 174.6, 851.2, 170.6, "end", 5},
+					{"Geneva", 889.6, 312.5, 901.6, 314.5, "start", 6},
+					{"Frankfurt", 942.9, 199.8, 954.9, 209.8, "start", 7},
+					{"Munich", 998.5, 257.2, 1010.5, 261.2, "start", 8},
+					{"Milan", 951.1, 335.9, 963.1, 343.9, "start", 9},
+					{"Madrid", 664.0, 458.4, 652.0, 462.4, "end", 10},
+					{"London", 783.4, 147.5, 771.4, 139.5, "end", 11},
+					{"Istanbul", 1382.5, 418.4, 1382.5, 444.4, "middle", 12},
+					{"Algiers", 804.8, 584.1, 794.8, 606.1, "end", 13},
+					{"Casablanca", 540.5, 639.4, 540.5, 665.4, "middle", 14},
+					{"Düsseldorf", 908.6, 166.0, 920.6, 162.0, "start", 15},
+					{"Hanover", 962.9, 133.9, 974.9, 127.9, "start", 16},
+					{"Nantes", 739.0, 268.0, 727.0, 272.0, "end", 17}
+					})
+				in
+					Source

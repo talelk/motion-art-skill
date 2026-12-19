@@ -1,0 +1,15 @@
+{"duration": 70, "cursor": "#3A0D14", "steps": [
+  [0, "Ventes", [null], ""],
+  [8, "Ventes", ["4. Libye"], "4. Libye"],
+  [13, "Ventes", ["1. Épiceries"], "1. Épiceries"],
+  [18, "Gamme", [null], "Gamme"],
+  [25, "Gamme", ["Pâtes longues"], "Pâtes longues"],
+  [30, "Gamme", ["Spéciales"], "Spéciales"],
+  [34.5, "Régions", [null, null], "Régions"],
+  [41, "Régions", ["Sud", null], "Sud"],
+  [46, "Régions", ["Sud", "7. Intégrales"], "7. Intégrales"],
+  [51, "Ramadan", [0], "Ramadan"],
+  [57.5, "Ramadan", [5], "5"],
+  [61.5, "Ramadan", [10], "10"],
+  [66.5, "Ventes", [null], "Ventes"]
+]}

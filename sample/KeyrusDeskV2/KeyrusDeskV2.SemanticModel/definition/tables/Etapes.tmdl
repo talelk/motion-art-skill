@@ -1,0 +1,47 @@
+table Etapes
+
+	measure 'S1 2026 (M€)' = SUM ( Etapes[A] )
+		formatString: +0.0;-0.0;0.0
+
+	measure 'S1 2025 (M€)' = SUM ( Etapes[B] )
+		formatString: +0.0;-0.0;0.0
+
+	measure 'S1 2025 hors plus-value (M€)' = SUM ( Etapes[C] )
+		formatString: +0.0;-0.0;0.0
+
+	column Étape
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Étape
+
+	column A
+		dataType: double
+		isHidden
+		summarizeBy: none
+		sourceColumn: A
+
+	column B
+		dataType: double
+		isHidden
+		summarizeBy: none
+		sourceColumn: B
+
+	column C
+		dataType: double
+		isHidden
+		summarizeBy: none
+		sourceColumn: C
+
+	partition Etapes = m
+		mode: import
+		source =
+				let
+					Source = #table(type table [#"Étape" = text, #"A" = number, #"B" = number, #"C" = number], {
+					{"1. Courant", 4.7, 2.6, 2.6},
+					{"2. Plus-value", 0.0, 16.2, 0.0},
+					{"3. Autres éléments", -2.1, -4.1, -4.1},
+					{"4. Financier, impôts", -2.2, -3.7, -3.7},
+					{"5. Résultat net", 0.4, 11.0, -5.2}
+					})
+				in
+					Source

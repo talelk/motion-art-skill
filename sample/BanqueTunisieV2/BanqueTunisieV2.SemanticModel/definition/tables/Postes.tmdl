@@ -1,0 +1,121 @@
+table Postes
+
+	measure 'Montant' = DIVIDE ( SUM ( Postes[Montant kTND] ), 1000 )
+		formatString: #,0
+
+	measure 'Montant 2021' = CALCULATE ( [Montant], Postes[Année] = 2021 )
+		formatString: #,0
+
+	measure 'Montant 2024' = CALCULATE ( [Montant], Postes[Année] = 2024 )
+		formatString: #,0
+
+	measure 'Montant 2025' = CALCULATE ( [Montant], Postes[Année] = 2025 )
+		formatString: #,0
+
+	measure 'Évolution 4 ans' = DIVIDE ( [Montant 2025], [Montant 2021] ) - 1
+		formatString: +0%;-0%;0%
+
+	measure 'Évolution 1 an' = DIVIDE ( [Montant 2025], [Montant 2024] ) - 1
+		formatString: +0.0%;-0.0%;0.0%
+
+	measure 'Part 2025' = DIVIDE ( [Montant 2025], SUMX ( ALL ( Postes[Poste] ), [Montant 2025] ) )
+		formatString: 0.0%
+
+	measure 'Barre part' = [Part 2025]
+		formatString: 0%
+
+	column Vue
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Vue
+
+	column Poste
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Poste
+
+	column Ordre
+		dataType: int64
+		isHidden
+		summarizeBy: none
+		sourceColumn: Ordre
+
+	column Année
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: Année
+
+	column 'Montant kTND'
+		dataType: int64
+		isHidden
+		summarizeBy: none
+		sourceColumn: Montant kTND
+
+	partition Postes = m
+		mode: import
+		source =
+				let
+					Source = #table(type table [#"Vue" = text, #"Poste" = text, #"Ordre" = Int64.Type, #"Année" = Int64.Type, #"Montant kTND" = Int64.Type], {
+					{"Dépôts", "Épargne", 0, 2021, 1644478},
+					{"Dépôts", "Épargne", 0, 2022, 1756102},
+					{"Dépôts", "Épargne", 0, 2023, 2051656},
+					{"Dépôts", "Épargne", 0, 2024, 2297059},
+					{"Dépôts", "Épargne", 0, 2025, 2449216},
+					{"Dépôts", "Dépôts à vue", 1, 2021, 1606205},
+					{"Dépôts", "Dépôts à vue", 1, 2022, 1777706},
+					{"Dépôts", "Dépôts à vue", 1, 2023, 1981243},
+					{"Dépôts", "Dépôts à vue", 1, 2024, 2208933},
+					{"Dépôts", "Dépôts à vue", 1, 2025, 2094265},
+					{"Dépôts", "Dépôts à terme", 2, 2021, 917523},
+					{"Dépôts", "Dépôts à terme", 2, 2022, 1204737},
+					{"Dépôts", "Dépôts à terme", 2, 2023, 1200627},
+					{"Dépôts", "Dépôts à terme", 2, 2024, 1267559},
+					{"Dépôts", "Dépôts à terme", 2, 2025, 1484827},
+					{"Dépôts", "Certificats de dépôts", 3, 2021, 431500},
+					{"Dépôts", "Certificats de dépôts", 3, 2022, 511000},
+					{"Dépôts", "Certificats de dépôts", 3, 2023, 504000},
+					{"Dépôts", "Certificats de dépôts", 3, 2024, 850500},
+					{"Dépôts", "Certificats de dépôts", 3, 2025, 854500},
+					{"Dépôts", "Dettes rattachées", 4, 2021, 34660},
+					{"Dépôts", "Dettes rattachées", 4, 2022, 56133},
+					{"Dépôts", "Dettes rattachées", 4, 2023, 66046},
+					{"Dépôts", "Dettes rattachées", 4, 2024, 71377},
+					{"Dépôts", "Dettes rattachées", 4, 2025, 74846},
+					{"Crédits", "Court terme", 0, 2021, 2546900},
+					{"Crédits", "Court terme", 0, 2022, 2928750},
+					{"Crédits", "Court terme", 0, 2023, 3470504},
+					{"Crédits", "Court terme", 0, 2024, 3867476},
+					{"Crédits", "Court terme", 0, 2025, 4398762},
+					{"Crédits", "Moyen et long terme", 1, 2021, 2146167},
+					{"Crédits", "Moyen et long terme", 1, 2022, 2159388},
+					{"Crédits", "Moyen et long terme", 1, 2023, 2211903},
+					{"Crédits", "Moyen et long terme", 1, 2024, 2186829},
+					{"Crédits", "Moyen et long terme", 1, 2025, 2089636},
+					{"Crédits", "Contentieux", 2, 2021, 242009},
+					{"Crédits", "Contentieux", 2, 2022, 275347},
+					{"Crédits", "Contentieux", 2, 2023, 296331},
+					{"Crédits", "Contentieux", 2, 2024, 250329},
+					{"Crédits", "Contentieux", 2, 2025, 381177},
+					{"Crédits", "Autres crédits", 3, 2021, 329974},
+					{"Crédits", "Autres crédits", 3, 2022, 313223},
+					{"Crédits", "Autres crédits", 3, 2023, 281683},
+					{"Crédits", "Autres crédits", 3, 2024, 206659},
+					{"Crédits", "Autres crédits", 3, 2025, 158629},
+					{"Crédits", "Leasing", 4, 2021, 102532},
+					{"Crédits", "Leasing", 4, 2022, 108123},
+					{"Crédits", "Leasing", 4, 2023, 116314},
+					{"Crédits", "Leasing", 4, 2024, 124152},
+					{"Crédits", "Leasing", 4, 2025, 143137},
+					{"Paiements", "Retraits aux DAB", 0, 2021, 887027},
+					{"Paiements", "Retraits aux DAB", 0, 2022, 979480},
+					{"Paiements", "Retraits aux DAB", 0, 2023, 1030167},
+					{"Paiements", "Retraits aux DAB", 0, 2024, 1092496},
+					{"Paiements", "Retraits aux DAB", 0, 2025, 1185407},
+					{"Paiements", "TPE et e-commerce", 1, 2021, 264587},
+					{"Paiements", "TPE et e-commerce", 1, 2022, 386868},
+					{"Paiements", "TPE et e-commerce", 1, 2023, 521665},
+					{"Paiements", "TPE et e-commerce", 1, 2024, 654857},
+					{"Paiements", "TPE et e-commerce", 1, 2025, 839235}
+					})
+				in
+					Source
