@@ -1,53 +1,32 @@
-"""Performance Profiler: static DAX and report review, plus a Performance Analyzer export summary.
+"""Performance Profiler: static DAX review, plus a Performance Analyzer export summary.
 
 Usage: python3 profile_model.py <project-folder> [--trace PowerBIPerformanceData.json]
 Static findings are candidates. Only a trace from Power BI Desktop measures time.
 """
 import argparse
 import json
-import re
 import sys
 from collections import defaultdict
+from datetime import datetime
 from pathlib import Path
 
-RULES = [
-    (r"\bFILTER\s*\(\s*(?:'[^']+'|[A-Za-z_]\w*)\s*,", "filters a whole table, filter the column instead where possible"),
-    (r"(?<![\w.])(?:SUMX|AVERAGEX|MAXX|MINX)\s*\([^()]*\b(?:SUMX|AVERAGEX|MAXX|MINX)\s*\(", "nests iterators"),
-    (r"\bIFERROR\s*\(|\bISERROR\s*\(", "error trapping slows evaluation, test the input instead"),
-    (r"(?<!/)/(?!/)\s*(?:\[|SUM|COUNT)", "divides with /, DIVIDE handles zero"),
-    (r"\bEARLIER\s*\(", "uses EARLIER, a variable is clearer and safer"),
-]
-
-
-def measures(project):
-    for path in sorted(project.rglob("*.tmdl")):
-        text = path.read_text(encoding="utf-8-sig")
-        for m in re.finditer(r"(?m)^\tmeasure\s+('(?:[^']|'')+'|\S+)\s*=(.*(?:\n\t{3,}.*|\n\s*$)*)", text):
-            yield path.stem, m[1].strip("'"), m[2]
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "assets/desk"))
+import rules  # noqa: E402
 
 
 def static(project):
-    found, items = [], list(measures(project))
-    for table, name, dax in items:
-        bare = re.sub(r'"(?:[^"]|"")*"', '""', dax)
-        for pattern, why in RULES:
-            if re.search(pattern, bare, re.I):
-                found.append((f"{table}[{name}]", why))
-        refs = re.findall(r"(?<![\w'\]])\[([^\]@]+)\]", bare)
-        for r in sorted({r for r in refs if refs.count(r) >= 3 and not r.startswith("UI ")}):
-            found.append((f"{table}[{name}]", f"evaluates [{r}] {refs.count(r)} times, store it in a variable"))
-    for pages in project.rglob("pages"):
-        for page in (p for p in pages.iterdir() if p.is_dir()):
-            visuals = list(page.glob("visuals/*/visual.json"))
-            if len(visuals) > 20:
-                found.append((json.loads((page / "page.json").read_text(encoding="utf-8")).get("displayName", page.name), f"has {len(visuals)} visuals, each sends its own query"))
-    return len(items), found
+    """Returns the number of measures read and the candidates as (table[measure], words)."""
+    found, count = [], 0
+    for path in sorted(project.rglob("*.tmdl")):
+        for _, name, dax in rules.measures(path.read_text(encoding="utf-8-sig")):
+            count += 1
+            found += [(f"{path.stem}[{name}]", why) for why in rules.dax_hints(dax)]
+    return count, found
 
 
 def trace(path):
     """Sum durations by visual and event name from a Performance Analyzer export."""
     events = json.loads(Path(path).read_text(encoding="utf-8-sig"))["events"]
-    from datetime import datetime
     parse = lambda s: datetime.fromisoformat(s.replace("Z", "+00:00"))
     by_id, total = {e["id"]: e for e in events if "id" in e}, defaultdict(lambda: defaultdict(float))
     for e in events:
@@ -68,8 +47,12 @@ if __name__ == "__main__":
     p.add_argument("project", type=Path)
     p.add_argument("--trace", type=Path)
     a = p.parse_args()
+    if not a.project.is_dir():
+        sys.exit(f"FAIL | {a.project} is not a folder")
     try:
         count, found = static(a.project)
+        if not count:
+            sys.exit(f"FAIL | no measures found in {a.project}")
         print(f"{count} measures read, {len(found)} candidates")
         for where, why in found:
             print(f"  {where}: {why}")

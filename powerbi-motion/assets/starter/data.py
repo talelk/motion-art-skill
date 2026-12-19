@@ -18,3 +18,5 @@ TABLE_SOURCES = {"Years": "layout", "Sales": "sample", "Desk": "layout"}
 TOTALS = [("Sales 2025", [v[-1] for v in SALES.values()], 117.0, .05)]
 # (figure, value kept, document, value set aside, document, reason)
 CONFLICTS = []
+# {measure: one sentence for the Data pane of Power BI: what it counts, and its formula when you computed it}
+NOTES = {"Growth": "Change of sales on the year before. Computed: (sales - sales before) / sales before."}

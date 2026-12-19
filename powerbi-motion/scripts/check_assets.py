@@ -1,8 +1,8 @@
 """Asset Manager: every bundled image, model, font, map or animation needs a recorded source and licence.
 
-Usage: python3 check_assets.py <folder> [--init]
---init lists unrecorded files in <folder>/assets.lock.json with blank fields for a person to fill in.
+The record is <folder>/assets.lock.json. A person fills in its fields.
 """
+import argparse
 import hashlib
 import json
 import sys
@@ -36,11 +36,15 @@ def check(folder):
 
 
 if __name__ == "__main__":
-    if len(sys.argv) not in (2, 3):
-        sys.exit(__doc__)
-    folder = Path(sys.argv[1])
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("folder", type=Path)
+    parser.add_argument("--init", action="store_true", help="add the unrecorded files to the record, with blank fields")
+    args = parser.parse_args()
+    folder = args.folder
+    if not folder.is_dir():
+        sys.exit(f"FAIL | {folder} is not a folder")
     files, known, issues = check(folder)
-    if "--init" in sys.argv:
+    if args.init:
         for name, digest in files.items():
             known.setdefault(name, {"sha256": digest, **{k: "" for k in FIELDS}})
         (folder / "assets.lock.json").write_text(json.dumps(known, indent=2) + "\n", encoding="utf-8")

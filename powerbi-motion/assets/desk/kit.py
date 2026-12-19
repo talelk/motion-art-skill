@@ -6,7 +6,7 @@ import json
 from pathlib import Path
 
 import system
-from system import T, TOKENS, box, role, words
+from system import T, TOKENS, box, words
 
 
 def dress(folder, locale="en-US"):
@@ -16,7 +16,7 @@ def dress(folder, locale="en-US"):
     system.TOKENS["type"], system.TOKENS["Light"], system.TOKENS["Dark"] = tokens["type"], tokens["colors"], tokens["colors"]
     system.RADIUS.clear()
     system.RADIUS.update(tokens["radius"])
-    system.WRAP["i"] = system.WRAP["i"].replace("en-US", locale)
+    system.set_locale(locale)
     native.FIXED = tokens["colors"]
     return tokens
 

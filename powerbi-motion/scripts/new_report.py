@@ -6,6 +6,8 @@ import sys
 from pathlib import Path
 
 if __name__ == "__main__":
+    if sys.version_info < (3, 12):  # noqa: UP036
+        sys.exit("FAIL | the skill needs Python 3.12 or later")
     a = argparse.ArgumentParser(description=__doc__)
     a.add_argument("folder", type=Path)
     a.add_argument("name")
@@ -24,4 +26,4 @@ if __name__ == "__main__":
         for old, new in swaps.items():
             text = text.replace(old, new)
         (a.folder / file).write_text(text, encoding="utf-8")
-    print(f"Wrote {a.folder}. Next: python3 {a.folder / 'report.py'} preview")
+    print(f"Wrote {a.folder}. Next: python3 {a.folder / 'report.py'} preview. When it is ready: python3 {Path(__file__).resolve().parent / 'deliver.py'} {a.folder}")

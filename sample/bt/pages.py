@@ -25,7 +25,7 @@ signed = lambda e: f'FORMAT ( {e}, "+0.0;-0.0;0.0", "fr-FR" )'
 pct = lambda e: f'FORMAT ( 100 * {e}, "0", "fr-FR" ) & " %"'
 
 # Les pièces circulent le long des flux : des points espacés de 5, décalés de 100.
-system.MOTION = system.MOTION.replace("@media(", ".coins{animation:flow 14s linear infinite}.sweep{transform-origin:0 0;animation:turn 7s linear infinite}@media(", 1).replace(".fly,.flow,.ping{", ".fly,.flow,.ping,.coins,.sweep{")
+system.add_motion(".coins{animation:flow 14s linear infinite}.sweep{transform-origin:0 0;animation:turn 7s linear infinite}", endless=".coins,.sweep")
 
 
 COLORS = {"Ui surface": color([], "surface"), "Ui ink": color([], "ink"), "Ui muted": color([], "muted"), "Color line": color([], "blue"),
@@ -104,7 +104,7 @@ def river():
         right += words(M, N(a + " + 4.5"), label, "body", "on-blue") + words(LEFT - 12, N(a + " + 4.5"), T(dec(f"[{m}]")), "body", "white", True, "end")
     for i, (m, label, hue) in enumerate(OUT):
         a, b = f"{TOP_MID} + {total('o', i)} + __o{i} / 2", f"{TOP_OUT + i * GAP_OUT} + {total('o', i)} + __o{i} / 2"
-        show = lambda s: when(f"__o{i} > 0", s) if i == 5 else s
+        show = lambda s, i=i: when(f"__o{i} > 0", s) if i == 5 else s
         left += show(ribbon(f"M{MID + 12} {N(a)}C{MID + 210} {N(a)} {RIGHT - 210} {N(b)} {RIGHT} {N(b)}", f"__o{i}", hue, .7 + .08 * i, i < 5))
         big = i == 0
         right += show(f"<g class='up' style='animation-delay:{1.3 + .08 * i:.2f}s'>" + (f"<text x='{RIGHT + 14}' y='{N(b + ' + 8')}' class='hero' style='fill:{role('yellow')};font-size:44px'>{T(dec(f'[{m}]'))}</text>" + words(RIGHT + 16, N(b + " + 29"), T(f'"Résultat net, " & {pct("[Part résultat]")} & " du PNB"'), "body", "white") if big
@@ -120,7 +120,7 @@ _v, _flows, _labels = river()
 _all = " + ".join(f"__i{j}" for j in range(len(IN)))
 HERO = scene(f"""<g fill='none'>{_flows}</g><g class='rise' style='animation-delay:.45s'><rect x='{MID}' y='{TOP_MID - 6}' width='12' height='{N(_all + ' + 12')}' rx='6' style='fill:{role('white')}'/></g>
 <g class='up' style='animation-delay:.6s'><text x='{MID + 6}' y='{TOP_MID - 22}' text-anchor='middle' class='num' style='fill:{role('white')}'>{T(dec('[PNB]'))}</text>{words(MID + 6, TOP_MID - 58, "Produit net bancaire", "small", "on-blue", anchor="middle")}</g>{_labels}
-{title(124, f'"Sur 100 dinars de PNB,"', f'{num("100 * [Part résultat]")} & " restent en résultat."', f'"Exercice " & __a & ", en millions de dinars."')}{box(W - M - 330, 64, 330, 36, "tray", "tile")}""", "VAR __a = [An] " + _v)
+{title(124, '"Sur 100 dinars de PNB,"', f'{num("100 * [Part résultat]")} & " restent en résultat."', '"Exercice " & __a & ", en millions de dinars."')}{box(W - M - 330, 64, 330, 36, "tray", "tile")}""", "VAR __a = [An] " + _v)
 
 YEARS = "ALL ( Comptes[Année] )"
 _cw = (W - 2 * M - 3 * GAP) / 4
@@ -175,7 +175,7 @@ DOTS = scene(f"""<g>{each("ALL ( Agences )", f"<circle class='pop' cx='{N('Agenc
 <g class='up' style='animation-delay:.34s'><text x='{M - 2}' y='446' class='hero' style='fill:{role('white')}'>{I("[Points]")}</text>{words(M, 472, "points de contact", "body", "on-blue")}<text x='{M + 188}' y='446' class='hero' style='fill:{role('white')}'>{I("[Km moyen]")}<tspan class='num' dx='6'>km</tspan></text>{words(M + 190, 472, "du siège en moyenne", "body", "on-blue")}</g>""",
              f'VAR __regions = CONCATENATEX ( VALUES ( Agences[Région] ), Agences[Région], "|" ) VAR __r = SELECTEDVALUE ( Agences[Région], "" ) VAR __all = COUNTROWS ( ALL ( Agences ) ) VAR __tunis = COUNTROWS ( FILTER ( ALL ( Agences ), {CAPITAL} ) ) '
              f'VAR __towns = COUNTROWS ( VALUES ( Agences[Gouvernorat] ) ) VAR __line1 = IF ( __r = "", pLead, __r & " :" ) VAR __line2 = IF ( __r = "", {pct("DIVIDE ( __tunis, __all )")} & " dans le Grand Tunis.", {pct("[Part réseau]")} & " du réseau." ) '
-             f'VAR __line3 = __towns & " gouvernorats couverts" & IF ( __r = "", " sur 24.", " dans cette région." ) '.replace("pLead", f'__all & " points de contact,"'))
+             f'VAR __line3 = __towns & " gouvernorats couverts" & IF ( __r = "", " sur 24.", " dans cette région." ) '.replace("pLead", '__all & " points de contact,"'))
 NET = svg(W, 290, section(M, 22, 380, "Par gouvernorat") + section(M + 420, 22, 380, "Du plus proche au plus loin du siège") + section(M + 840, 22, 520, "Par région", "points de contact") + line(M + 400, 12, M + 400, 262) + line(M + 820, 12, M + 820, 262)
           + foot("Source : carte des agences de bt.com.tn, décembre 2026, siège, centres d'affaires et bureaux de change compris. Le rapport annuel 2025 compte 124 agences. Maquette non officielle."))
 

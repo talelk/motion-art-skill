@@ -1,0 +1,15 @@
+# House style: short lambdas and long lines are fine, hidden mistakes and deep nesting are not.
+target-version = "py312"
+line-length = 400
+extend-exclude = ["sample/*/*.SemanticModel", "sample/*/*.Report"]
+
+[lint]
+select = ["E9", "F", "B", "UP", "SIM", "C901"]
+
+[lint.mccabe]
+max-complexity = 12
+
+[lint.per-file-ignores]
+"sample/*" = ["B905"]
+"tests/*" = ["B905"]
+"powerbi-motion/assets/actions/*" = ["UP017"]  # runs on the Python version of Fabric

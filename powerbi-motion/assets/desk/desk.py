@@ -1,7 +1,7 @@
 """Connections desk, page 1: should this flight wait? Panels are templates built from system.py."""
 from frame import TOP, head, picture, slicer, start
 from native import Native
-from system import I, N, PAD, RADIUS, S, T, after, box, chip, dot_defs, dots, each, key, line, panel, plate, role, tone, when, words
+from system import I, N, PAD, RADIUS, T, after, box, chip, dot_defs, dots, each, key, line, panel, plate, role, tone, when, words
 
 MIN = '" min"'
 BASE = ("VAR __h = [Selected hold] VAR __all = COALESCE ( [Connecting passengers], 0 ) VAR __missed = COALESCE ( [Missed at hold], 0 ) VAR __made = __all - __missed "

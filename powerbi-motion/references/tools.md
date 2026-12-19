@@ -1,11 +1,17 @@
 # Generators and checkers
 
-Run from the skill directory. Every generator refuses to overwrite existing output.
+Run from the skill directory. Every generator refuses to overwrite existing output. `--help` gives the options.
+
+Findings have three levels. STOP: Power BI refuses it or shows something false. LOOK: a person must judge. HINT: it works and could be better. The rules are in `assets/desk/rules.py`, which the generator also applies before it writes a file. Add a new rule there, once.
 
 | Need | Command | Notes |
 | --- | --- | --- |
 | Company report | `python3 scripts/new_report.py folder Name --title "Company, concept" --locale fr-FR` | Builds at once. Then `report.py preview` or `report.py film`. See [company reports](company.md) |
-| Look at every state | `node scripts/check_preview.cjs preview.html out/ --states 12` | Text over text, clipped text, cut cells, page errors, one capture per state. Set `PLAYWRIGHT_FROM`. Add `--flat` to leave 3D visuals out |
+| Deliver a company report | `python3 scripts/deliver.py folder [--fonts folder] [--no-film]` | Build, tests, ZIP, checks, every state, video. Writes `folder/delivery` only when all of it passed |
+| Every offline check | `python3 scripts/check.py project-or-zip [--hints]` | Links, known mistakes, layout, text fit and model hints. Runs the next three checkers |
+| Links and known mistakes | `python3 scripts/check_pbip.py project-or-zip` | Reads files only, runs no report code |
+| Rectangles | `python3 scripts/check_layout.py Name.Report` | Outside the page, controls over controls, missing alternative text. Counts a control over a picture without listing it |
+| Look at every state | `node scripts/check_preview.cjs preview.html out/ --states 12` | Text over text, clipped text, cut cells, page errors, one capture per state. `PLAYWRIGHT_FROM` is the folder that has `playwright-core` in its `node_modules`. Add `--flat` to leave 3D visuals out |
 | Country or region outline | `python3 -I scripts/make_map.py config.json shapes.shp out.json` | Shapefile to short SVG paths, with `merge` for one outline |
 | Logo shapes | `python3 -I scripts/extract_logo.py logo.svg out.json --source "address, owner"` | Vector shapes only. Reports what it ignored |
 | What-if scenario | `python3 scripts/make_scenario.py assets/scenarios/price.json out/` | Needs a benefit and a cost. Templates: price, staffing, discount, capacity |

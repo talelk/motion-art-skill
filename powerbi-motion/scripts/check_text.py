@@ -1,11 +1,15 @@
-"""Visual QA: estimate whether literal card labels, notes and report titles fit. Usage: python3 check_text.py <project-folder>
+"""Visual QA: estimate whether literal card labels, notes and report titles fit.
 
 Widths are estimates for Segoe UI. Dynamic text and translated text still need a look at page size.
 """
+import argparse
 import json
 import re
 import sys
 from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "assets/desk"))
+from rules import Finding, show  # noqa: E402
 
 NARROW, WIDE = set("iljtfrI.,:;'|!()[] "), set("mwMW@%")
 
@@ -37,38 +41,42 @@ def literals(call):
     return [(n, a[1:-1].replace('""', '"')) for n, a in enumerate(args) if a.startswith('"') and a.endswith('"') and '" &' not in a], len(args)
 
 
-def check(project):
-    issues = total = 0
-    for path in sorted(project.rglob("*.tmdl")):
-        if path.name == "functions.tmdl":
-            continue
-        for m in re.finditer(r"\b(KR\.(?!Svg|Insight)\w+)\s*\(", path.read_text(encoding="utf-8-sig")):
-            texts, count = literals(m.string[m.end():])
-            ring = '"ring"' in m.string[m.end():m.end() + 200] or m[1] in ("KR.RadialGauge", "KR.Countdown")
-            for n, text in texts:
-                size, room, what = (13, 232, "label") if n == 0 else (12, 232, "note") if n == count - 2 else (0, 0, "")
-                if what:
-                    total += 1
-                    need = width(text, size, what == "label")
-                    room = 146 if ring and what == "label" else room
-                    if need > room:
-                        issues += 1
-                        print(f"  {path.stem} {m[1]} {what} needs about {need:.0f} of {room} px: {text}")
-    for path in project.rglob("visual.json"):
-        v = json.loads(path.read_text(encoding="utf-8-sig"))
-        for t in v.get("visual", {}).get("visualContainerObjects", {}).get("title", []):
-            value = t["properties"].get("text", {}).get("expr", {}).get("Literal", {}).get("Value")
-            if value:
-                total += 1
-                if width(value.strip("'"), 18.7) > v["position"]["width"] - 16:
-                    issues += 1
-                    print(f"  Title may clip in {path.parent.name}: {value}")
-    return total, issues
+def card_labels(path):
+    """(words, pixels needed, pixels available) for each literal label and note of a KR card."""
+    text = path.read_text(encoding="utf-8-sig")
+    for m in re.finditer(r"\b(KR\.(?!Svg|Insight)\w+)\s*\(", text):
+        call = text[m.end():]
+        found, count = literals(call)
+        ring = '"ring"' in call[:200] or m[1] in ("KR.RadialGauge", "KR.Countdown")
+        for n, words in found:
+            if n == 0:
+                yield f"{path.stem} {m[1]} label", words, width(words, 13, True), 146 if ring else 232
+            elif n == count - 2:
+                yield f"{path.stem} {m[1]} note", words, width(words, 12), 232
+
+
+def titles(path):
+    v = json.loads(path.read_text(encoding="utf-8-sig"))
+    for t in v.get("visual", {}).get("visualContainerObjects", {}).get("title", []):
+        if value := t["properties"].get("text", {}).get("expr", {}).get("Literal", {}).get("Value"):
+            yield f"title of {path.parent.name}", value, width(value.strip("'"), 18.7), v["position"]["width"] - 16
+
+
+def inspect(project):
+    """Returns the number of literal texts and the findings."""
+    texts = [t for p in sorted(project.rglob("*.tmdl")) if p.name != "functions.tmdl" for t in card_labels(p)] + [t for p in sorted(project.rglob("visual.json")) for t in titles(p)]
+    return len(texts), [Finding("LOOK", place, f"needs about {need:.0f} of {room:.0f} px: {words}") for place, words, need, room in texts if need > room]
 
 
 if __name__ == "__main__":
-    if len(sys.argv) != 2:
-        sys.exit(__doc__)
-    n, bad = check(Path(sys.argv[1]))
-    print(f"{n} literal texts checked, {bad} may not fit")
-    sys.exit(bool(bad))
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("project", type=Path)
+    folder = parser.parse_args().project
+    if not folder.is_dir():
+        sys.exit(f"FAIL | {folder} is not a folder")
+    total, found = inspect(folder)
+    if not any(folder.rglob("*.tmdl")):
+        sys.exit(f"FAIL | no model files (.tmdl) in {folder}")
+    show(found)
+    print(f"{total} literal texts checked, {len(found)} may not fit")
+    sys.exit(bool(found))

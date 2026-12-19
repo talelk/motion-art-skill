@@ -21,9 +21,8 @@ NB, Q = "\u00a0", chr(34)
 num = lambda e: f'SUBSTITUTE ( FORMAT ( {e}, "#,0", "en-US" ), ",", "{NB}" )'
 one = lambda e: f'SUBSTITUTE ( SUBSTITUTE ( FORMAT ( {e}, "#,0.0", "en-US" ), ",", "{NB}" ), ".", "," )'
 two = lambda e: f'SUBSTITUTE ( FORMAT ( {e}, "0.00", "en-US" ), ".", "," )'
-if ".print" not in system.MOTION:
-    system.MOTION = system.MOTION.replace("@media(", "@keyframes print{from{transform:translateY(-430px)}}@keyframes scan{0%{transform:translateX(0)}50%{transform:translateX(888px)}100%{transform:translateX(0)}}@keyframes bob{50%{transform:translateY(-4px)}}"
-                                          ".print{animation:print 2.2s steps(22) both}.scan{animation:scan 7s ease-in-out infinite}.bob{animation:bob 2.4s ease-in-out infinite}@media(", 1)
+system.add_motion("@keyframes print{from{transform:translateY(-430px)}}@keyframes scan{0%{transform:translateX(0)}50%{transform:translateX(888px)}100%{transform:translateX(0)}}@keyframes bob{50%{transform:translateY(-4px)}}"
+                                          ".print{animation:print 2.2s steps(22) both}.scan{animation:scan 7s ease-in-out infinite}.bob{animation:bob 2.4s ease-in-out infinite}")
 
 
 COLORS = {"Ui surface": color([], "surface"), "Ui ink": color([], "ink"), "Ui muted": color([], "muted"), "Color line": color([], "blue"), "Color line red": color([], "red"),

@@ -3,13 +3,12 @@
 Le motif est le Q du logo : un anneau et sa barre. Il tourne dans le fond, devient la loupe de la carte et le rotor des turbines.
 À importer après que report.py a mis les couleurs de TAQA Morocco à la place de celles du générateur.
 """
-import system
 from frame import picture, slicer
 from kit import color, open_table
 from native import Native
 from system import I, N, RADIUS, S, T, TOKENS, after, box, each, line, role, svg, tone, when, words
 
-from commun import EDGE, GAP, M, NAMES, Q, W, chrome, dec, foot, num, pct, ring, scene, section, signed, stage, stat, title, volt
+from commun import GAP, M, NAMES, Q, W, dec, foot, num, pct, ring, scene, section, signed, stage, stat, title, volt
 from causes import HERO as CASCADE
 from data import CHAPTERS, GOALS, LENS, MAP, STEPS, YEARS, at
 from recit import FACTS as LESSONS, STORY
@@ -305,7 +304,7 @@ def pages(b, grid, guids):
     out.append(p)
 
     p, n = start(b, NAMES[3], grid, "Card centrale", "Les six unités de Jorf Lasfar et leur disponibilité")
-    when_ = slicer(b, p, "periode", (M + 5, 267, 398, 34), "Periodes", "Période", "2025", count=5, size=10, radius=r)
+    slicer(b, p, "periode", (M + 5, 267, 398, 34), "Periodes", "Période", "2025", count=5, size=10, radius=r)
     picture(b, p, "Card centrale titres", (0, 600, W, 290), "Disponibilité par an, titres du tableau et du graphique", 0)
     n.table("arrets", (M + 512, 644, 396, 220), [(col("Arrets", "Unité"), "Unité", 60, left), (col("Arrets", "Nature"), "Nature", 180, {"color": "Color nature", **left}), (m("Jours arrêt"), "Jours", 110)], (col("Arrets", "Unité"), "Ascending"), "Révisions et inspections de la période")
     open_table(b, p)

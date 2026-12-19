@@ -21,7 +21,7 @@ pct = lambda e, f="0%": f'FORMAT ( {e}, "{f}", "en-US" )'
 num = lambda e: f'FORMAT ( {e}, "#,0", "en-US" )'
 
 # Motion the desk does not have: a drifting sea and bars that slide from plan to reality.
-system.MOTION = system.MOTION.replace("@media(", "@keyframes drift{to{transform:translateX(720px)}}@keyframes slide{from{transform:translateX(var(--from))}}.drift{animation:drift 24s linear infinite}.back{animation:drift 38s linear infinite reverse}.slide{animation:slide 1.1s cubic-bezier(.3,.9,.25,1) both}@media(", 1)
+system.add_motion("@keyframes drift{to{transform:translateX(720px)}}@keyframes slide{from{transform:translateX(var(--from))}}.drift{animation:drift 24s linear infinite}.back{animation:drift 38s linear infinite reverse}.slide{animation:slide 1.1s cubic-bezier(.3,.9,.25,1) both}")
 
 
 COLORS = {"Ui surface": color([], "surface"), "Ui ink": color([], "ink"), "Ui muted": color([], "muted"), "Color line": color([], "blue"),

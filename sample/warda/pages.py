@@ -24,7 +24,7 @@ num = lambda e: f'SUBSTITUTE ( FORMAT ( {e}, "#,0", "en-US" ), ",", "{NB}" )'  #
 one = lambda e: f'SUBSTITUTE ( FORMAT ( {e}, "0.0", "en-US" ), ".", "," )'
 pct = lambda e: f'FORMAT ( 100 * ( {e} ), "0", "en-US" ) & "{NB}%"'
 signed = lambda e: f'IF ( {e} < 0, "−", "+" ) & ' + one(f"ABS ( 100 * ( {e} ) )") + f' & "{NB}%"'
-system.MOTION = system.MOTION.replace("@media(", "@keyframes sway{from{transform:rotate(-3deg)}to{transform:rotate(3deg)}}@keyframes shine{from{stroke-dashoffset:120}to{stroke-dashoffset:0}}.sway{transform-box:fill-box;transform-origin:50% 50%;animation:sway 3.6s ease-in-out infinite alternate}.shine{animation:shine 6s linear infinite}@media(", 1).replace(".fly,.flow,.ping{", ".fly,.flow,.ping,.shine{")
+system.add_motion("@keyframes sway{from{transform:rotate(-3deg)}to{transform:rotate(3deg)}}@keyframes shine{from{stroke-dashoffset:120}to{stroke-dashoffset:0}}.sway{transform-box:fill-box;transform-origin:50% 50%;animation:sway 3.6s ease-in-out infinite alternate}.shine{animation:shine 6s linear infinite}", endless=".shine")
 
 
 COLORS = {"Ui surface": color([], "surface"), "Ui ink": color([], "ink"), "Ui muted": color([], "muted"), "Color line": color([], "red"),
@@ -179,7 +179,7 @@ CARTE = svg(W, 900, f"""<defs>{GOLD}<linearGradient id='side' x1='0' y1='0' x2='
 {section(700, 450, 700, "Les gouvernorats, du moins servi au mieux servi", T('IF ( __f = "", "toutes les familles", __f )'))}""",
     'VAR __f = SELECTEDVALUE ( Rayon[Famille], "" ) VAR __t = ADDCOLUMNS ( ALL ( Gouvernorat ), "@p", CALCULATE ( [Présence] ) ) VAR __b = TOPN ( 3, __t, [@p], ASC, Gouvernorat[Y], ASC ) VAR __1 = TOPN ( 1, __t, [@p], ASC, Gouvernorat[Y], ASC ) '
     'VAR __z = ADDCOLUMNS ( ALL ( Gouvernorat[Région] ), "@p", CALCULATE ( [Présence] ) ) VAR __n = COUNTROWS ( FILTER ( __t, [@p] < 0.7 ) ) + 0 '
-    f'VAR __line1 = "À " & MINX ( __1, Gouvernorat[Gouvernorat] ) & ", " & {pct("1 - MINX ( __1, [@p] )")} & " des rayons" VAR __line2 = "sont vides. " & IF ( __n = 0, "Aucune zone", __n & IF ( __n = 1, " gouvernorat", " gouvernorats" ) ) & " sous 70{NB}%."').replace("__RANG", f'SWITCH ( Gouvernorat[Région], "Nord", 0, "Centre", 1, 2 )')
+    f'VAR __line1 = "À " & MINX ( __1, Gouvernorat[Gouvernorat] ) & ", " & {pct("1 - MINX ( __1, [@p] )")} & " des rayons" VAR __line2 = "sont vides. " & IF ( __n = 0, "Aucune zone", __n & IF ( __n = 1, " gouvernorat", " gouvernorats" ) ) & " sous 70{NB}%."').replace("__RANG", 'SWITCH ( Gouvernorat[Région], "Nord", 0, "Centre", 1, 2 )')
 
 
 # Ramadan: how much to add before the peak ------------------------------------

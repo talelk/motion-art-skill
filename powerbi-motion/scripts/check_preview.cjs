@@ -3,10 +3,9 @@
 // --flat leaves custom visuals out: 3D scenes are slow without a graphics card, and only the SVG and native text is measured anyway.
 // Needs Chrome and playwright-core (found through PLAYWRIGHT_FROM, a folder that has node_modules). Use a preview built without the word film.
 'use strict';
-const path = require('node:path'), fs = require('node:fs'), { createRequire } = require('node:module');
+const path = require('node:path'), fs = require('node:fs'), { launch, address } = require('./browser.cjs');
 const args = process.argv.slice(2), [file, out] = args, limit = args.includes('--states') ? +args[args.indexOf('--states') + 1] : 12;
 if (!file || !out) { console.error('Usage: node check_preview.cjs preview.html out-folder [--states 12]'); process.exit(2); }
-const { chromium } = createRequire(path.resolve(process.env.PLAYWRIGHT_FROM || process.cwd(), 'x.js'))('playwright-core');
 
 // Runs before the page. Every custom visual becomes an empty one.
 function flatten() {
@@ -45,16 +44,16 @@ function measure() {
 }
 (async () => {
   fs.mkdirSync(out, { recursive: true });
-  const browser = await chromium.launch({ executablePath: process.env.CHROME || '/usr/bin/google-chrome', args: (process.env.CHROME_ARGS || '').split(' ').filter(Boolean) });
+  const browser = await launch();
   const open = async o => { const p = await browser.newPage(o); if (args.includes('--flat')) await p.addInitScript(flatten); return p; };
-  const first = await open(); await first.goto('file://' + path.resolve(file));
+  const first = await open(); await first.goto(address(file));
   // The first state, the last one, and others spread between them.
   const jobs = await first.evaluate(limit => P.flatMap(p => { const keys = Object.keys(p.states), n = Math.min(limit, keys.length), start = JSON.stringify(p.pick); return [...new Set([start, ...Array.from({ length: n }, (_, i) => keys[Math.round(i * (keys.length - 1) / Math.max(1, n - 1))])])].map((c, i) => [p.name, c, i]); }), limit);
   await first.close();
   let bad = 0, texts = 0, next = 0; const lines = [];
   await Promise.all(Array.from({ length: Math.min(6, jobs.length) }, async () => {
     const page = await open({ viewport: { width: 1440, height: 900 } }), errors = []; page.on('pageerror', e => errors.push(e.message));
-    await page.goto('file://' + path.resolve(file)); await page.evaluate(() => document.fonts.ready); await page.evaluate(prepare);
+    await page.goto(address(file)); await page.evaluate(() => document.fonts.ready); await page.evaluate(prepare);
     while (next < jobs.length) {
       const [name, choice, i] = jobs[next++]; errors.length = 0;
       await page.evaluate(([n, c]) => { go(n); pick(n, ...JSON.parse(c)); }, [name, choice]);

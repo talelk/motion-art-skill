@@ -7,7 +7,7 @@ from system import N, S, T, box, each, role, svg, when, words
 from story import travel_css
 
 from commun import M, Q, W, dec, foot, num, scene, section, volt
-from data import CHAPTERS, CLUSTERS, LANES, MAP, STAGES, STORY_MAP, TOWERS, at
+from data import CLUSTERS, LANES, MAP, STAGES, STORY_MAP, TOWERS, at
 
 HUES = {"Charbon": "ice", "Gaz": "sky", "Renouvelable": "volt"}
 SHOT = 6  # secondes par chapitre
@@ -98,7 +98,7 @@ def reel():
     out = ""
     for k, (words_, decor) in enumerate(SHOTS, 1):
         show = f"<g class='{'last' if k == 5 else 'shot'}' style='animation-delay:{SHOT * (k - 1)}s'>{decor}{words_}</g>"
-        out += when(f"__n = 0", show, when(f"__n = {k}", f"<g class='fade' style='animation-delay:.5s'>{decor}</g>{words_}"))
+        out += when("__n = 0", show, when(f"__n = {k}", f"<g class='fade' style='animation-delay:.5s'>{decor}</g>{words_}"))
     return out
 
 

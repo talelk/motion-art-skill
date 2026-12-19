@@ -115,7 +115,7 @@ MIDDLE = head("Cabin", "Which seats do we fail to sell?", "FALSE ()", "__line1",
 # The system, drawn from the same tokens and parts as every other panel ------
 _names = {"cap": "Axis and captions", "small": "Notes and legends", "body": "Labels and rows", "title": "Panel titles", "head": "Page title", "num": "57,400", "hero": "57,400"}
 
-TYPE = panel(424, 348, "Type", "list-ordered", "".join(words(PAD, y + 8, _names[k], k) + words(404, y + 8, f"{k}, {TOKENS['type'][k][0]} px", "small", "muted", anchor="end") + (line(PAD, y + 24, 404, y + 24) if k != "hero" else "") for k, y in zip(TOKENS["type"], [70, 100, 132, 168, 210, 258, 316])), note="Segoe UI")
+TYPE = panel(424, 348, "Type", "list-ordered", "".join(words(PAD, y + 8, _names[k], k) + words(404, y + 8, f"{k}, {TOKENS['type'][k][0]} px", "small", "muted", anchor="end") + (line(PAD, y + 24, 404, y + 24) if k != "hero" else "") for k, y in zip(TOKENS["type"], [70, 100, 132, 168, 210, 258, 316], strict=True)), note="Segoe UI")
 
 COLOR = panel(968, 348, "Colour roles", "palette", "".join(
     words(PAD, 84 + i * 70, title, "body", bold=True) + words(PAD, 100 + i * 70, note, "small", "muted") + "".join(box(232 + j * 180, 64 + i * 70, 168, 36, n, "control") + words(232 + j * 180, 115 + i * 70, n, "cap", "muted") for j, n in enumerate(names))

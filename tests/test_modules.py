@@ -1,7 +1,6 @@
 """Checks for the generator and checker scripts in the skill."""
 import importlib.util
 import json
-import re
 import sys
 import tempfile
 import types
@@ -78,7 +77,7 @@ class Review(unittest.TestCase):
             found, font = theme.colors(css)
             tokens, notes = theme.propose(found, "Test", font)
             for mode in ("Light", "Dark"):
-                rgb = lambda k: tuple(int(tokens[mode][k][i:i + 2], 16) for i in (1, 3, 5))
+                rgb = lambda k, mode=mode: tuple(int(tokens[mode][k][i:i + 2], 16) for i in (1, 3, 5))
                 for role in ("Ink", "Muted", "Accent", "Secondary", "Good", "Warning", "Bad"):
                     self.assertGreaterEqual(theme.contrast(rgb(role), rgb("Card")), 4.5, (mode, role))
             self.assertIn("#FF7900", notes[0])
@@ -98,9 +97,9 @@ class Review(unittest.TestCase):
 
     def test_text(self):
         tool = load(SKILL / "scripts/check_text.py")
-        total, issues = tool.check(ROOT / "sample/OpsSample")
+        total, found = tool.inspect(ROOT / "sample/OpsSample")
         self.assertGreater(total, 30)
-        self.assertEqual(issues, 0)
+        self.assertEqual(found, [])
         self.assertGreater(tool.width("A label that is clearly much too long for one card", 13, True), 232)
 
     def test_assets(self):

@@ -22,9 +22,8 @@ num = lambda e: f'SUBSTITUTE ( FORMAT ( {e}, "#,0", "en-US" ), ",", "{NB}" )'
 one = lambda e: f'SUBSTITUTE ( FORMAT ( {e}, "#,0.0", "en-US" ), ".", "," )'
 two = lambda e: f'SUBSTITUTE ( FORMAT ( {e}, "0.00", "en-US" ), ".", "," )'
 signed = lambda e: f'IF ( {e} < 0, "\u2212", "+" ) & ' + one(f"ABS ( 100 * ( {e} ) )") + f' & "{NB}%"'
-if ".truck" not in system.MOTION:
-    system.MOTION = system.MOTION.replace("@media(", "@keyframes truck{from{transform:translateX(170px)}}@keyframes tap{0%,90%,100%{transform:translateY(0)}94%{transform:translateY(4px)}}@keyframes blink{0%,60%{opacity:1}70%,90%{opacity:.25}}@keyframes roll{to{stroke-dashoffset:-24}}"
-                                          ".truck{animation:truck 1.6s cubic-bezier(.2,.8,.3,1) both}.tap{animation:tap 5s ease-in-out infinite}.blink{animation:blink 1.8s linear infinite}.roll{animation:roll 1.4s linear infinite}@media(", 1)
+system.add_motion("@keyframes truck{from{transform:translateX(170px)}}@keyframes tap{0%,90%,100%{transform:translateY(0)}94%{transform:translateY(4px)}}@keyframes blink{0%,60%{opacity:1}70%,90%{opacity:.25}}@keyframes roll{to{stroke-dashoffset:-24}}"
+                                          ".truck{animation:truck 1.6s cubic-bezier(.2,.8,.3,1) both}.tap{animation:tap 5s ease-in-out infinite}.blink{animation:blink 1.8s linear infinite}.roll{animation:roll 1.4s linear infinite}")
 
 
 def style():
@@ -129,7 +128,7 @@ OBJECTS = {
     "printer": _r(-60, -150, 120, 60, "white", 3, f" stroke='{TOKENS['Light']['subtle']}'") + f"<path d='M-44 -134H44M-44 -120H28M-44 -106H36' style='stroke:{role('pale')}' stroke-width='5' stroke-linecap='round'/>" + _r(-96, -96, 192, 78, "ink", 12) + _r(-96, -96, 192, 30, "navy", 12) + _r(-74, -44, 148, 10, "chassis", 4)
                + f"<circle cx='72' cy='-80' r='5' class='blink' style='fill:{role('lime')}'/>" + f"<g class='up' style='animation-delay:.8s'>{_r(-58, -40, 116, 40, 'white', 2)}<rect x='-46' y='-30' width='26' height='20' style='fill:{role('sky')}'/><path d='M-10 -26H42M-10 -15H30' style='stroke:{role('subtle')}' stroke-width='5' stroke-linecap='round'/></g>",
     "server": _r(-70, -170, 140, 170, "ink", 8) + "".join(_r(-60, -160 + i * 32, 120, 26, "chassis", 4) + f"<circle cx='-46' cy='{-147 + i * 32}' r='4' class='blink' style='fill:{role('lime' if i % 2 else 'sky')};animation-delay:{-.37 * i:.2f}s'/><circle cx='-33' cy='{-147 + i * 32}' r='4' class='blink' style='fill:{role('sky')};animation-delay:{-.6 * i:.2f}s'/><path d='M-8 {-151 + i * 32}H48M-8 {-143 + i * 32}H48' style='stroke:{role('grey')}' stroke-width='3' opacity='.7'/>" for i in range(5)),
-    "phone": _r(-46, -184, 92, 184, "ink", 16) + f"<rect x='-40' y='-177' width='80' height='170' rx='11' fill='url(#brush)'/>" + _r(-14, -172, 28, 7, "ink", 3.5) + f"<g class='pop' style='animation-delay:.9s'>{_r(-30, -140, 46, 22, 'white', 8)}</g><g class='pop' style='animation-delay:1.3s'>{_r(-12, -110, 42, 22, 'lime', 8)}</g><g class='pop' style='animation-delay:1.7s'>{_r(-30, -80, 52, 22, 'white', 8)}</g>" + _r(-16, -16, 32, 4, "white", 2),
+    "phone": _r(-46, -184, 92, 184, "ink", 16) + "<rect x='-40' y='-177' width='80' height='170' rx='11' fill='url(#brush)'/>" + _r(-14, -172, 28, 7, "ink", 3.5) + f"<g class='pop' style='animation-delay:.9s'>{_r(-30, -140, 46, 22, 'white', 8)}</g><g class='pop' style='animation-delay:1.3s'>{_r(-12, -110, 42, 22, 'lime', 8)}</g><g class='pop' style='animation-delay:1.7s'>{_r(-30, -80, 52, 22, 'white', 8)}</g>" + _r(-16, -16, 32, 4, "white", 2),
 }
 SILHOUETTE = {"laptop": 25200, "printer": 23540, "server": 23800, "phone": 16700}  # drawn area in px², so that equal sales give equal areas
 _gx = "SWITCH ( Segment[Place], 0, 478, 1, 826, 2, 1052, 1284 )"

@@ -90,7 +90,7 @@ RELATIONSHIPS = [("Poste", "Choix", "Exercice ticket")]
 if __name__ == "__main__":
     for y in ("2021", "2022", "2023", "2024", "2025"):
         r = [v for q, v in QUARTERS.items() if q[:4] == y]; print(y, sum(v[0] for v in r) - SALES[y], sum(v[1] for v in r))
-    for y, a in ACCOUNTS.items(): print(y, "reste", posts(y)[3] - rest(y))
+    for y in ACCOUNTS: print(y, "reste", posts(y)[3] - rest(y))
     for y in NET: a = ACCOUNTS.get(y, NOTICE_2025); print(y, [round(100 * p / a["ventes"], 2) for p in posts(y)], round(100 * a["net"] / a["ventes"], 2))
     print("cumul 2026", 280440 + 310430 + 354443 - NINE["2026"], "par jour", [(p[0], round(p[5] * 1000 / p[1] / p[4]), round(p[2] / p[1], 1), round(100 * p[3] / p[5], 2)) for p in PARK])
     print("jour fournisseurs", COST * TTC / 360, "delai", DEBT["2025"]["fournisseurs"] / (COST * TTC / 360), "stock", 124092 * 360 / COST, "taux", CHARGES / ((174825 + 127735) / 2), "largeur", TABLES["Barre"][1][99], TABLES["Barre"][1][-1])

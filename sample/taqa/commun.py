@@ -4,7 +4,7 @@ from pathlib import Path
 
 import system
 from kit import headline, section as titled
-from system import T, role, svg, words
+from system import role, svg, words
 
 LOGO = json.loads((Path(__file__).parent / "logo.json").read_text())
 W, M, GAP, EDGE = 1440, 40, 40, 566
@@ -16,7 +16,7 @@ signed = lambda e: f'FORMAT ( {e}, "+0.0;-0.0;0.0", "fr-FR" )'
 pct = lambda e: f'FORMAT ( 100 * {e}, "0", "fr-FR" ) & " %"'
 
 # Le courant : des points espacés de 5 qui suivent un tracé. La vapeur monte et s'efface.
-system.MOTION = system.MOTION.replace("@media(", "@keyframes puff{from{transform:translate(0,0) scale(.5);opacity:.5}to{transform:translate(26px,-46px) scale(1.9);opacity:0}}.volt{animation:flow 14s linear infinite}.puff{transform-box:fill-box;transform-origin:50% 50%;animation:puff 5s linear infinite}@media(", 1).replace(".fly,.flow,.ping{", ".fly,.flow,.ping,.volt,.puff{")
+system.add_motion("@keyframes puff{from{transform:translate(0,0) scale(.5);opacity:.5}to{transform:translate(26px,-46px) scale(1.9);opacity:0}}.volt{animation:flow 14s linear infinite}.puff{transform-box:fill-box;transform-origin:50% 50%;animation:puff 5s linear infinite}", endless=".volt,.puff")
 
 
 # Éléments communs -------------------------------------------------------------

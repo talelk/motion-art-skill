@@ -1,13 +1,19 @@
 """Build:    python3 report.py
 Preview:  python3 report.py preview [font folder]        then look at every state with scripts/check_preview.cjs
 Film:     python3 report.py film [font folder]           then record it with scripts/make_video.cjs
+Deliver:  python3 <skill>/scripts/deliver.py <this folder>        all of it, checked and packaged
 """
+import os
 import sys
 from pathlib import Path
 
+if sys.version_info < (3, 12):  # noqa: UP036  says why, where Python would show a syntax error
+    raise SystemExit("The powerbi-motion skill needs Python 3.12 or later")
+
 HERE = Path(__file__).resolve().parent
 NAME, TITLE, LOCALE = "StarterReport", "Company name, concept", "en-US"
-skill = next((p for p in (*(f / "powerbi-motion" for f in HERE.parents), Path.home() / ".claude/skills/powerbi-motion") if (p / "SKILL.md").exists()), None)
+own = os.environ.get("POWERBI_MOTION")  # deliver.py names its own folder, so one version builds and checks
+skill = next((p for p in (*([Path(own)] if own else []), *(f / "powerbi-motion" for f in HERE.parents), Path.home() / ".claude/skills/powerbi-motion") if (p / "SKILL.md").exists()), None)
 if not skill:
     raise SystemExit("Install the powerbi-motion skill, or copy its folder beside this one")
 sys.path[:0] = [str(HERE), str(skill / "assets/desk")]
@@ -26,7 +32,7 @@ MEASURES = {
     "Years": {"Chosen year": ("SELECTEDVALUE ( Years[Year], 2025 )", "0")},
     "Desk": {**{k: (v, None) for k, v in {**pages.CARDS, **pages.COLORS}.items()}, "Desk style": (kit.style(), None)},
 }
-MODEL = generator.Model(data.TABLES, MEASURES, data.RELATIONSHIPS, data.VISIBLE, data.SOURCES, data.TABLE_SOURCES, data.TOTALS, data.CONFLICTS)
+MODEL = generator.Model(data.TABLES, MEASURES, data.RELATIONSHIPS, data.VISIBLE, data.SOURCES, data.TABLE_SOURCES, data.TOTALS, data.CONFLICTS, data.NOTES)
 
 
 def main(task="build", fonts=None):

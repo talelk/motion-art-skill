@@ -36,7 +36,7 @@ def build(spec):
     out = [f"table '{table}'", ""]
     for m, dax, f in measures:
         out += [f"\tmeasure '{m}' = {dax}"] + ([f"\t\tformatString: {f}"] if f and f != "General Number" else []) + [""]
-    out += [f"\tcolumn '{column}'", "\t\tdataType: double", "\t\tsummarizeBy: none", f"\t\tsourceColumn: [Value]", "",
+    out += [f"\tcolumn '{column}'", "\t\tdataType: double", "\t\tsummarizeBy: none", "\t\tsourceColumn: [Value]", "",
             f"\tpartition '{table}' = calculated", "\t\tmode: import", f"\t\tsource = GENERATESERIES ( {low}, {high}, {step} )", ""]
     return table, {m: d for m, d, _ in measures}, "\n".join(out)
 

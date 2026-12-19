@@ -5,7 +5,7 @@ Le modèle calcule l'effet de chaque poste, les trie et nomme le premier. Les ef
 from story import BRIDGE_CSS, bridge, level
 from system import N, T, box, role, when, words
 
-from commun import M, W, dec, num, scene, title
+from commun import M, dec, num, scene, title
 
 X0, STEP, WIDE, TOP, PX = 560, 106, 78, 196, 0.38  # premier pilier, pas, largeur, haut et pixels par million de dirhams
 VARS = ('VAR __a = [Année de départ] VAR __b = [An] VAR __from = [Résultat de départ] VAR __to = [Résultat d\'arrivée] VAR __gap = __to - __from VAR __top = MAX ( __from, __to ) '

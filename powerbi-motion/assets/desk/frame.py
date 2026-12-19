@@ -1,6 +1,6 @@
 """The frame every page shares: app bar with native page tabs and theme switch, title with the computed answer, native slicers."""
 from native import Native
-from system import I, N, PAD, RADIUS, S, T, TOKENS, box, each, icon, line, role, star, svg, text, tone, when, words, panel
+from system import S, T, TOKENS, box, role, star, svg, tone, words, panel
 
 NAMES = ["Wait", "Network", "Cabin", "System"]
 W, TOP = 1408, 152  # content width and the y where panels start
@@ -43,7 +43,7 @@ def picture(b, page, name, at, alt, bleed=16):
 
 def slicer(b, page, key, at, entity, column, value=None, count=3, rows=1, size=10, radius=None, gap=2):
     """Native button slicer. Structure copied from a report saved by Power BI."""
-    lit, (x, y, w, h) = b.lit, at
+    lit, h = b.lit, at[3]
     solid, fixed = lambda c: {"solid": {"color": c}}, lambda name: lit(f"'{TOKENS['Light'][name]}'")
     on, on_text, plain = fixed("n-amber"), fixed("ink"), fixed("night-ink")  # every slicer sits on a dark tray, so it needs no theme measure
     every = lambda state: {"data": [{"dataViewWildcard": {"matchingOption": 1}}], "id": state, "hierarchyMatching": 1}

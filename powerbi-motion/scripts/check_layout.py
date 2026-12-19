@@ -1,10 +1,19 @@
-"""Inspect PBIR page-space rectangles offline. Review intended overlaps manually."""
+"""Inspect the rectangles of a PBIR report offline: visuals outside the page, controls over controls, missing descriptions for screen readers.
+
+A control over a picture is the normal way to build a page with this skill, so it is counted and not listed.
+"""
 import argparse
 import itertools
 import json
 import math
 import sys
 from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "assets/desk"))
+from rules import PAGE_VISUALS, Finding, show  # noqa: E402
+
+LAYERS = {"image", "shape", "basicShape", "textbox"}  # made to stand under or over other visuals
+SILENT = {"textbox", "shape", "basicShape", "pageNavigator", "advancedSlicerVisual", "slicer", "actionButton"}  # read aloud from their own text
 
 
 def read(path):
@@ -21,46 +30,60 @@ def rectangle(item):
     return x, y, x + w, y + h
 
 
-def check(root):
-    pages = root / "definition" / "pages"
+def has_description(visual):
+    return any("altText" in e.get("properties", {}) for e in visual.get("visualContainerObjects", {}).get("general", []))
+
+
+def inspect_page(page):
+    """Returns the page title, its rectangles, the findings and the number of layered pairs."""
+    meta = read(page / "page.json")
+    title, boxes, found, layered = meta.get("displayName", page.name), [], [], 0
+    for path in sorted((page / "visuals").glob("*/visual.json")):
+        item = read(path)
+        visual, kind = item.get("visual", {}), item.get("visual", {}).get("visualType", "group")
+        tag = f"{kind} {item['name']}"
+        if item.get("parentGroupName") or item.get("isHidden") or item.get("visualGroup"):
+            found.append(Finding("LOOK", title, f"hidden or grouped, place it by eye: {tag}"))
+            continue
+        box = rectangle(item)
+        if min(box[:2]) < -0.01 or box[2] > meta["width"] + 0.01 or box[3] > meta["height"] + 0.01:
+            found.append(Finding("STOP", title, f"outside the page: {tag}"))
+        if kind not in SILENT and not has_description(visual):
+            found.append(Finding("HINT", title, f"no alternative text: {tag}"))
+        boxes.append((kind, tag, box))
+    for (kind, a, p), (other, b, r) in itertools.combinations(boxes, 2):
+        w, h = min(p[2], r[2]) - max(p[0], r[0]), min(p[3], r[3]) - max(p[1], r[1])
+        if min(w, h) <= 0.01:
+            continue
+        if LAYERS & {kind, other}:
+            layered += 1
+        else:
+            found.append(Finding("LOOK", title, f"overlap {w:.0f} x {h:.0f}: {a} + {b}"))
+    if len(boxes) > PAGE_VISUALS:
+        found.append(Finding("LOOK", title, f"{len(boxes)} visuals, each sends its own query. Aim for {PAGE_VISUALS} or fewer"))
+    return title, boxes, found, layered
+
+
+def inspect(report):
+    """report: an extracted .Report folder. Returns the findings and one line of totals."""
+    pages = Path(report) / "definition/pages"
     order = read(pages / "pages.json")["pageOrder"]
     if not order:
         raise ValueError("No ordered PBIR pages")
-    problems = reviews = total = 0
-    for name in order:
-        if Path(name).name != name or name in ("", ".", "..") or "\\" in name:
-            raise ValueError("Invalid page name")
-        page = pages / name
-        meta = read(page / "page.json")
-        title = meta.get("displayName", name)
-        boxes = []
-        for path in sorted((page / "visuals").glob("*/visual.json")):
-            item = read(path)
-            tag = item["name"] + " / " + item.get("visual", {}).get("visualType", "group")
-            if item.get("parentGroupName") or item.get("isHidden") or item.get("visualGroup"):
-                print(f"REVIEW {title} | hidden or grouped | {tag}")
-                reviews += 1
-                continue
-            x, y, right, bottom = rectangle(item)
-            if min(x, y) < -0.01 or right > meta["width"] + 0.01 or bottom > meta["height"] + 0.01:
-                problems += 1
-                print(f"OUTSIDE {title} | {tag}")
-            boxes.append((tag, x, y, right, bottom))
-        total += len(boxes)
-        for a, b in itertools.combinations(boxes, 2):
-            w = min(a[3], b[3]) - max(a[1], b[1])
-            h = min(a[4], b[4]) - max(a[2], b[2])
-            if min(w, h) > 0.01:
-                reviews += 1
-                print(f"REVIEW {title} | overlap {w:.1f} x {h:.1f} | {a[0]} + {b[0]}")
-    print(f"{len(order)} pages | {total} rectangles | {problems} outside | {reviews} to review")
-    return problems
+    if any(Path(n).name != n or n in ("", ".", "..") or "\\" in n for n in order):
+        raise ValueError("Invalid page name")
+    results = [inspect_page(pages / n) for n in order]
+    found = [f for r in results for f in r[2]]
+    return found, f"{len(order)} pages | {sum(len(r[1]) for r in results)} rectangles | {sum(r[3] for r in results)} layered pairs | {len(found)} findings"
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("report", type=Path, help="Extracted .Report directory")
     try:
-        sys.exit(int(check(parser.parse_args().report) > 0))
+        findings, totals = inspect(parser.parse_args().report)
     except (OSError, ValueError, KeyError, TypeError) as exc:
-        sys.exit(f"Cannot inspect layout: {exc}")
+        sys.exit(f"FAIL | {exc}")
+    code = show(findings)
+    print(totals)
+    sys.exit(code)

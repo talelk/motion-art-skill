@@ -1,18 +1,26 @@
 """Draw a generated report in a browser: every panel is the SVG its DAX measure returns, computed by the simulator.
 
 Native tables, charts, slicers and page tabs are stand-ins drawn by natives.py from the same JSON. It is a preview, not Power BI.
-Run through a report: python3 report.py preview [font folder] [film]. The font folder holds Selawik (OFL), Microsoft's metric match for Segoe UI.
+Run through a report: python3 report.py preview [font folder]. The font folder holds Selawik (OFL), Microsoft's metric match for Segoe UI.
+
+Three steps: Book reads the project and computes every state of every page, budget() counts what it costs, document() fills preview.html.
 """
-import base64, html as H, itertools, json
+import base64
+import html as H
+import itertools
+import json
+import re
 from pathlib import Path
 from urllib.parse import unquote
 
 import daxsim
 from natives import Draw, value
+from rules import PAGE_VISUALS, PICTURE_GOAL, TEXT_LIMIT
 
-SKILL, TOUR = Path(__file__).resolve().parents[2], Path(__file__).with_name("tour.html")
+SKILL, TOUR, SHELL = Path(__file__).resolve().parents[2], Path(__file__).with_name("tour.html"), Path(__file__).with_name("preview.html")
 NOTE = "Browser preview. Native tables, charts and buttons are stand-ins. Not opened in Power BI Desktop."
-LIMIT = 32767  # longest text Power BI keeps from a measure
+THEMES, MARK = ("Light", "Dark"), "@STYLE@"  # MARK stands for the style element, which every picture repeats
+FONTS = (("selawk", 400), ("selawksb", 600), ("selawkb", 700))
 
 
 def tour(steps_file):
@@ -21,128 +29,155 @@ def tour(steps_file):
     return TOUR.read_text(encoding="utf-8").replace("/*STEPS*/[]", json.dumps(s["steps"], ensure_ascii=False)).replace("/*DURATION*/0", str(s["duration"])).replace("/*CURSOR*/", s["cursor"])
 
 
-def render(b, project, out, title, locale="en-US", note=NOTE, font_folder=None, tour=None, packed=None, custom=None, by_page=True):
-    """b: the model. project: the PBIP folder. tour: the script that tour() returns, or None.
-    packed: {key: packaged .pbiviz.json}. custom: rows for each custom visual. by_page: one object per page instead of one for all."""
-    project = Path(project)
-    fmt = lambda v, f: daxsim.fmt(v, f, locale)
-    root = project / f"{project.name}.Report/definition/pages"
-    functions, rows = daxsim.parse_functions((SKILL / "assets/dax/functions.tmdl").read_text()), daxsim.tables(b)
-    run = daxsim.Engine(functions, {k: v[0] for ms in b.MEASURES.values() for k, v in ms.items()} | {"UI Theme": '"x"'}, rows).run
-    THEMES, MARK = ["Light", "Dark"], "@STYLE@"
-    theme = lambda t: {("Theme", "Theme"): {t}}
-    STYLE = {t: run("[Desk style]", theme(t)) for t in THEMES}
-    js = lambda o: json.dumps(o).replace("<", "\\u003c")
-    draw = Draw(run, fmt, rows, {k: v[1] for ms in b.MEASURES.values() for k, v in ms.items()})
-    book = json.loads((root / "pages.json").read_text())
-    order = [json.loads((root / i / "page.json").read_text()) for i in book["pageOrder"]]
-    PACKED, longest = {}, {}
-    for key, source in (packed or {}).items():
-        pkg = json.loads(Path(source).read_text())
-        PACKED[pkg["visual"]["guid"]] = (key, pkg["content"])
+def in_theme(name):
+    return {("Theme", "Theme"): {name}}
 
-    def picture(name, f):
-        uri = run(f"[{name}]", f)
-        longest[name] = max(longest.get(name, 0), len(uri))
-        return uri
 
-    def page(info):
-        visuals = sorted((json.loads(f.read_text()) for f in (root / info["name"]).glob("visuals/*/visual.json")), key=lambda v: v["position"]["z"])
-        out, parts, slicers, names, scenes = [], [], [], {}, []
-        apart = {(i["source"], i["target"]) for i in info.get("visualInteractions", [])}
-        for x in visuals:
+def settings(visual, clean=lambda v: v):
+    """Objects of a custom visual as an HTML attribute."""
+    return H.escape(json.dumps({part: {n: clean(value(x)) for n, x in e[0]["properties"].items()} for part, e in visual["objects"].items()}), quote=True)
+
+
+class Store:
+    """Keeps each distinct item once and returns its number."""
+
+    def __init__(self):
+        self.items, self.index = [], {}
+
+    def keep(self, item):
+        k = json.dumps(item)
+        if k not in self.index:
+            self.index[k] = len(self.items)
+            self.items.append(item)
+        return self.index[k]
+
+
+class Book:
+    """The generated project with the picture of every visual in every state."""
+
+    def __init__(self, b, project, locale, packed, by_page):
+        self.root = project / f"{project.name}.Report/definition/pages"
+        self.by_page, self.longest = by_page, {}
+        measures, rows = {k: v for ms in b.MEASURES.values() for k, v in ms.items()}, daxsim.tables(b)
+        functions = daxsim.parse_functions((SKILL / "assets/dax/functions.tmdl").read_text(encoding="utf-8"))
+        self.run = daxsim.Engine(functions, {k: dax for k, (dax, _) in measures.items()} | {"UI Theme": '"x"'}, rows).run
+        self.draw = Draw(self.run, lambda v, f: daxsim.fmt(v, f, locale), rows, {k: f for k, (_, f) in measures.items()})
+        self.style = {t: self.run("[Desk style]", in_theme(t)) for t in THEMES}
+        self.packed = {}
+        for key, source in (packed or {}).items():
+            pkg = json.loads(Path(source).read_text(encoding="utf-8"))
+            self.packed[pkg["visual"]["guid"]] = (key, pkg["content"])
+        index = self.read("pages.json")
+        self.start, self.order = index["activePageName"], [self.read(f"{i}/page.json") for i in index["pageOrder"]]
+        self.pages = [self.page(i) for i in self.order]
+
+    def read(self, path):
+        return json.loads((self.root / path).read_text(encoding="utf-8"))
+
+    def visuals(self, info):
+        return sorted((json.loads(f.read_text(encoding="utf-8")) for f in (self.root / info["name"]).glob("visuals/*/visual.json")), key=lambda v: v["position"]["z"])
+
+    def page(self, info):
+        """Frame of the page, its slicers, and for each combination of choices the number of the drawing in each place."""
+        out, parts, slicers, scenes = [], [], [], []
+        for x in self.visuals(info):
             v, p = x["visual"], x["position"]
             kind, box = v["visualType"], f"left:{p['x']}px;top:{p['y']}px;width:{p['width']}px;height:{p['height']}px"
             if kind == "pageNavigator":
-                css, inner = draw.tabs(v, [o["displayName"] for o in order])
+                css, inner = self.draw.tabs(v, [o["displayName"] for o in self.order])
                 out.append(f"<div class='v slicer tabs' style='{box};{css}'>{inner}</div>")
             elif kind == "advancedSlicerVisual":
-                css, field, options, start = draw.slicer(v)
+                css, field, options, start = self.draw.slicer(v)
                 buttons = "".join(f"<button>{i}</button>" for i in options)
                 if field[0] == "Theme":
                     out.append(f"<div class='v slicer theme' style='{box};{css}'>{buttons}</div>")
                     continue
-                names[x["name"]] = len(slicers)
-                slicers.append({"key": field, "options": options, "start": start})
-                out.append(f"<div class='v slicer' style='{box};{css}' data-slicer={len(slicers) - 1}>{buttons}</div>")
-            elif kind in PACKED and "Scene" in v["query"]["queryState"]:  # one text measure drives the visual, and the pages share one scene
-                look = H.escape(json.dumps({k: {n: value(x) for n, x in e[0]["properties"].items()} for k, e in v["objects"].items()}), quote=True)
-                out.append(f"<div class=v style='{box}' data-scene={len(scenes)} data-kind='{PACKED[kind][0]}' data-objects='{look}'></div>")
+                out.append(f"<div class='v slicer' style='{box};{css}' data-slicer={len(slicers)}>{buttons}</div>")
+                slicers.append({"name": x["name"], "key": field, "options": options, "start": start})
+            elif kind in self.packed and "Scene" in v["query"]["queryState"]:  # one text measure drives the visual, and the pages share one scene
+                out.append(f"<div class=v style='{box}' data-scene={len(scenes)} data-kind='{self.packed[kind][0]}' data-objects='{settings(v)}'></div>")
                 scenes.append(v["query"]["queryState"]["Scene"]["projections"][0]["field"]["Measure"]["Property"])
-            elif kind in PACKED:
-                out.append(f"<div class=v style='{box}' data-custom='{PACKED[kind][0]}' data-id='{info["displayName"] if by_page else PACKED[kind][0]}' data-objects='{H.escape(json.dumps({k: {n: value(x).replace("''", "'") for n, x in e[0]["properties"].items()} for k, e in v["objects"].items()}), quote=True)}'></div>")
+            elif kind in self.packed:
+                key = self.packed[kind][0]
+                out.append(f"<div class=v style='{box}' data-custom='{key}' data-id='{info['displayName'] if self.by_page else key}' data-objects='{settings(v, lambda t: t.replace(chr(39) * 2, chr(39)))}'></div>")
             else:
                 alt = H.escape(value(v["visualContainerObjects"]["general"][0]["properties"]["altText"]), quote=True)
                 out.append(f"<div class='v {'native' if kind != 'image' else ''}' style='{box}' data-part={len(parts)} role=img aria-label='{alt}'></div>")
                 parts.append((x["name"], v, p))
-        states, shared, index = {}, [], {}
+        states, store = self.states(info, parts, slicers, scenes)
+        return {"id": info["name"], "name": info["displayName"], "html": "".join(out), "slicers": [{"key": list(s["key"]), "options": s["options"], "start": s["start"]} for s in slicers], "states": states, "art": store.items}
 
-        def keep(item):  # store each distinct picture once
-            k = json.dumps(item)
-            if k not in index:
-                index[k] = len(shared)
-                shared.append(item)
-            return index[k]
-        art = lambda uri: keep(unquote(uri.split(",", 1)[1]).replace(STYLE["Light"], MARK).replace(STYLE["Dark"], MARK))
-        done = {}
+    def states(self, info, parts, slicers, scenes):
+        states, store, done = {}, Store(), {}
+        apart = {(i["source"], i["target"]) for i in info.get("visualInteractions", [])}
+
+        def art(uri):
+            return store.keep(unquote(uri.split(",", 1)[1]).replace(self.style["Light"], MARK).replace(self.style["Dark"], MARK))
+
+        def drawing(v, p, flt):
+            if v["visualType"] == "image":
+                name = v["objects"]["image"][0]["properties"]["sourceField"]["expr"]["Measure"]["Property"]
+                uri = self.run(f"[{name}]", flt)
+                self.longest[name] = max(self.longest.get(name, 0), len(uri))
+                return art(uri)
+            return store.keep([getattr(self.draw, v["visualType"])(v, p["width"], p["height"], flt | in_theme(t), art) for t in THEMES])
+
         for combo in itertools.product(*[s["options"] + ([] if s["start"] is not None else [None]) for s in slicers]):
-            items = []
+            chosen, items = [(s, c) for s, c in zip(slicers, combo, strict=True) if c is not None], []
             for i, (name, v, p) in enumerate(parts):
-                f = {s["key"]: {c} for j, (s, c) in enumerate(zip(slicers, combo)) if c is not None and not any((n, name) in apart for n, at in names.items() if at == j)}
-                k = (i, str(f))
+                flt = {s["key"]: {c} for s, c in chosen if (s["name"], name) not in apart}
+                k = (i, str(flt))
                 if k not in done:
-                    done[k] = art(picture(v["objects"]["image"][0]["properties"]["sourceField"]["expr"]["Measure"]["Property"], f)) if v["visualType"] == "image" else keep([getattr(draw, v["visualType"])(v, p["width"], p["height"], f | theme(t), art) for t in THEMES])
+                    done[k] = drawing(v, p, flt)
                 items.append(done[k])
-            for name in scenes:
-                items.append(keep(run(f"[{name}]", {s["key"]: {c} for s, c in zip(slicers, combo) if c is not None})))
+            items += [store.keep(self.run(f"[{name}]", {s["key"]: {c} for s, c in chosen})) for name in scenes]
             states[json.dumps(combo, separators=(",", ":"), ensure_ascii=False)] = items
-        return {"id": info["name"], "name": info["displayName"], "html": "".join(out), "slicers": [{**s, "key": list(s["key"])} for s in slicers], "states": states, "art": shared}
+        return states, store
 
-    pages = [page(i) for i in order]
-    print("Page | visuals | pictures | redrawn by a choice | heaviest page state, characters")
-    for info, p in zip(order, pages):
-        files = [json.loads(f.read_text())["visual"] for f in (root / info["name"]).glob("visuals/*/visual.json")]
-        seen = list(zip(*p["states"].values()))
+
+def budget(book):
+    """One line per page: what Power BI has to query and draw."""
+    yield "Page | visuals | pictures | redrawn by a choice | heaviest page state, characters"
+    for info, p in zip(book.order, book.pages, strict=True):
+        kinds = [x["visual"]["visualType"] for x in book.visuals(info)]
+        places = list(zip(*p["states"].values(), strict=True))
         size = max(sum(len(p["art"][k]) for k in set(s) if isinstance(p["art"][k], str)) for s in p["states"].values())
-        print(f"{info['displayName']} | {len(files)} | {sum(v['visualType'] == 'image' for v in files)} | {sum(len(set(c)) > 1 for c in seen)} of {len(seen)} | {size}" + (" | REVIEW: more than 14 visuals" if len(files) > 14 else ""))
-    fonts = "".join(f"@font-face{{font-family:Selawik;font-weight:{w};src:url(data:font/ttf;base64,{base64.b64encode((Path(font_folder) / f'{f}.ttf').read_bytes()).decode()})}}" for f, w in (("selawk", 400), ("selawksb", 600), ("selawkb", 700))) if font_folder and (Path(font_folder) / "selawk.ttf").exists() else ""  # without the fonts the page uses the Segoe UI of the machine
-    first = order[0]
-    Path(out).write_text(f"""<!doctype html><html lang={locale[:2]}><meta charset=utf-8><meta name=viewport content="width=device-width"><title>{title}</title><style id=fonts>{fonts}</style><style>{''.join(c['css'] for _, c in PACKED.values())}
-html,body{{margin:0;height:100%;overflow:hidden;background:{value(first['objects']['background'][0]['properties']['color']['solid']['color'])};font-family:'Segoe UI',Selawik,sans-serif}}body.dark{{background:#07181E}}
-#app{{position:absolute;left:50%;top:50%;width:{first['width']}px;height:{first['height']}px;transform-origin:0 0}}.page{{position:absolute;inset:0;visibility:hidden}}.page.on{{visibility:visible}}.v{{position:absolute}}.v>img,.v>iframe,.cell>img,.cell>iframe{{width:100%;height:100%;display:block;border:0;pointer-events:none}}.cell{{display:inline-block;vertical-align:middle}}
-button{{font-family:inherit;cursor:pointer;border:0;padding:0}}.slicer{{display:grid}}.slicer button{{min-width:0;border-radius:var(--r);background:none;color:var(--t);font-size:1em;font-weight:600;white-space:nowrap;transition:background .2s,color .2s}}.slicer button:hover{{background:var(--hv)}}.slicer button[aria-pressed=true]{{background:var(--on);color:var(--ot)}}button:focus-visible{{outline:3px solid #F2A01F;outline-offset:2px}}
-.native{{overflow:auto;scrollbar-width:thin;scrollbar-color:#7d949d transparent}}.native table{{width:100%;border-collapse:collapse;table-layout:fixed;white-space:nowrap}}.native th{{padding:5px 8px;font-weight:600;position:sticky;top:0;background:inherit;z-index:1}}.native td{{overflow:hidden;text-overflow:ellipsis;line-height:18px}}.native td:has(.cell){{line-height:0}}.native tbody tr:hover{{filter:brightness(.96)}}.native tr.off{{opacity:.45}}.pickable tbody tr{{cursor:pointer}}.native tfoot td{{font-weight:600}}
-.grow{{transform-box:fill-box;transform-origin:50% 100%;animation:grow .5s ease-out both}}@keyframes grow{{from{{transform:scaleY(0)}}}}@media(prefers-reduced-motion:reduce){{.grow{{animation:none}}}}
-#src{{position:absolute;right:16px;bottom:1px;font-size:10px;color:#7d949d}}</style>
-<div id=app>{''.join(f'<section class=page data-page={p["id"]}>{p["html"]}</section>' for p in pages)}<div id=src dir=auto>{note}</div></div>
-<script>window.powerbi={{visuals:{{plugins:{{}}}}}}</script>{''.join(f"<script>{c['js'].replace('</script', '<' + chr(92) + '/script')}</script>" for _, c in PACKED.values())}<script>
-const P={js([{k: p[k] for k in ("id", "name", "slicers", "states", "art")} for p in pages])},DATA={js(custom or {})},GUID={js({k: g for g, (k, _) in PACKED.items()})},STYLE={js([STYLE[t] for t in THEMES])},FILM={js(bool(tour))};
-let theme=0,here=P[0];window.log={{failed:[],finished:0}};window.vis={{}};
-const fontCss=document.getElementById('fonts').textContent,host={{locale:'en-US',eventService:{{renderingStarted(){{}},renderingFinished(){{log.finished++}},renderingFailed(o,e){{log.failed.push(String(e))}}}},createSelectionManager:()=>({{select:async()=>{{}},clear:async()=>{{}},showContextMenu(){{}}}}),createSelectionIdBuilder(){{const b={{withTable:()=>b,createSelectionId:()=>1}};return b}}}};
-// A new address each time, so the entrance motion starts again as it does when Power BI loads a new image.
-function paint(box,svg){{svg=svg.replace('{MARK}',STYLE[theme]).replace('<style>','<style>'+(FILM?'':fontCss));if(FILM){{const f=document.createElement('iframe');f.ready=new Promise(ok=>f.onload=()=>f.contentDocument.fonts.ready.then(ok));f.srcdoc=`<style>${{fontCss}}body{{margin:0;overflow:hidden}}body>svg{{display:block;width:100%;height:100%}}</style>`+svg;box.replaceChildren(f);return}}
- const old=box.firstElementChild,u=URL.createObjectURL(new Blob([svg],{{type:'image/svg+xml'}})),i=old??box.appendChild(new Image());if(old)URL.revokeObjectURL(old.src);i.alt='';i.src=u}}
-P.forEach(p=>{{p.el=document.querySelector(`[data-page="${{p.id}}"]`);p.pick=p.slicers.map(s=>s.start);p.el.querySelectorAll('[data-slicer]').forEach((s,i)=>[...s.children].forEach((b,j)=>b.onclick=()=>choose(p,i,p.slicers[i].options[j])))}});
-function choose(p,i,v){{p.pick[i]=p.slicers[i].start===null&&p.pick[i]===v?null:v;draw(p)}}
-function draw(p,again){{const s=p.states[JSON.stringify(p.pick)];
- p.el.querySelectorAll('[data-part]').forEach((e,i)=>{{const k=s[i]+'/'+theme;if(e.at===k&&!again)return;e.at=k;e.t=window.clock??0;const a=p.art[s[i]];if(typeof a==='string')return paint(e,a);e.innerHTML=a[theme];e.querySelectorAll('[data-art]').forEach(c=>paint(c,p.art[c.dataset.art]));
-  const at=p.slicers.findIndex(q=>q.options.includes(e.querySelector('[data-row]')?.dataset.row));e.classList.toggle('pickable',at>=0);if(at>=0)e.querySelectorAll('[data-row]').forEach(r=>r.onclick=()=>choose(p,at,r.dataset.row))}});
- p.el.querySelectorAll('[data-slicer]').forEach((x,i)=>[...x.children].forEach((b,j)=>b.setAttribute('aria-pressed',p.slicers[i].options[j]===p.pick[i])));
- p.el.querySelectorAll('[data-scene]').forEach(e=>{{const s0=vis.scene??=(()=>{{const el=document.createElement('div');el.style.cssText='width:100%;height:100%';e.append(el);return{{el,v:powerbi.visuals.plugins[GUID[e.dataset.kind]].create({{element:el,host}})}}}})();e.append(s0.el);
-  if(FILM)s0.v.time=window.clock??0;s0.v.update({{type:2,viewport:{{width:e.offsetWidth,height:e.offsetHeight}},dataViews:[{{metadata:{{objects:JSON.parse(e.dataset.objects)}},table:{{columns:[{{roles:{{Scene:true}}}}],rows:[[p.art[s[s.length-p.el.querySelectorAll('[data-scene]').length+ +e.dataset.scene]]]]}}}}]}})}});
- p.el.querySelectorAll('[data-custom]').forEach(e=>{{const k=e.dataset.custom,d=DATA[k],v=vis[e.dataset.id]??=powerbi.visuals.plugins[GUID[k]].create({{element:e,host}});
-  const rows=k==='cabin'?d.rows.filter((r,i)=>d.keys[i].every((x,j)=>!p.pick[j]||p.pick[j]===x)).map((r,i)=>[r[0],r[1],r[2],i?null:d.plan,0]):d.rows.filter(r=>r[1]===p.pick[0]).map(r=>r.map((v,i)=>i===10?p.pick[1]:i===12?theme:v));
-  v.update({{type:2,viewport:{{width:e.offsetWidth,height:e.offsetHeight}},dataViews:[{{metadata:{{objects:k==='cabin'?JSON.parse(e.dataset.objects):{{look:{{style:'model'}}}}}},table:{{columns:d.cols.map(r=>({{roles:{{[r]:true}}}})),rows}}}}]}})}})}}
-window.go=id=>{{here=P.find(p=>p.id===id||p.name===id);P.forEach(p=>p.el.classList.toggle('on',p===here));document.querySelectorAll('[data-go]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.go===here.name));draw(here,true)}};document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go));
-window.setTheme=n=>{{theme=n;document.body.className=n?'dark':'';document.querySelectorAll('.theme button').forEach(b=>b.setAttribute('aria-pressed',b.textContent===['Light','Dark'][n]));draw(here)}};document.querySelectorAll('.theme button').forEach(b=>b.onclick=()=>setTheme(b.textContent==='Dark'?1:0));
-window.pick=(name,...v)=>{{const p=P.find(q=>q.name===name);p.pick=v;p===here?draw(p):go(name)}};
-// Film: put every animation on the visible page at an exact time.
-window.step=async t=>{{await Promise.all([...here.el.querySelectorAll('iframe')].map(f=>f.ready));const docs=[[document,null]];here.el.querySelectorAll('iframe').forEach(f=>docs.push([f.contentDocument,f.closest('.v')]));for(const[d,e]of docs){{for(const a of d.getAnimations()){{const v=e??a.effect.target.closest?.('.v');if(!v)continue;a.pause();a.currentTime=Math.max(0,(t-(v.t??0))*1000)}}if(e)for(const s of d.querySelectorAll('body>svg')){{s.pauseAnimations();s.setCurrentTime(Math.max(0,t-(e.t??0)))}}}}}};
-function fit(){{const k=Math.min(innerWidth/{first['width']},innerHeight/{first['height']});document.getElementById('app').style.transform=`scale(${{k}}) translate(-50%,-50%)`}}addEventListener('resize',fit);fit();go({js(book["activePageName"])});setTheme(0);</script>""" + (tour or ""), encoding="utf-8")
+        yield f"{info['displayName']} | {len(kinds)} | {kinds.count('image')} | {sum(len(set(c)) > 1 for c in places)} of {len(places)} | {size}" + (f" | LOOK: more than {PAGE_VISUALS} visuals" if len(kinds) > PAGE_VISUALS else "")
 
-    name, size = max(longest.items(), key=lambda x: x[1], default=("", 0))
-    print(f"Wrote {out} | longest picture {size} characters, {name}")
-    for note in sorted({f"NOTE | table {k!r} never shows {n} of its {t} rows: their measures are blank" for k, (n, t) in draw.hidden.items() if n}):
-        print(note)
-    if size > LIMIT:
-        raise SystemExit(f"{name} passes {LIMIT} characters. Repeat shapes with <use> or split the picture")
+
+def font_faces(folder):
+    """Embedded fonts. Without them the page uses the Segoe UI of the machine."""
+    if not folder or not (Path(folder) / f"{FONTS[0][0]}.ttf").exists():
+        return ""
+    data = lambda f: base64.b64encode((Path(folder) / f"{f}.ttf").read_bytes()).decode()
+    return "".join(f"@font-face{{font-family:Selawik;font-weight:{w};src:url(data:font/ttf;base64,{data(f)})}}" for f, w in FONTS)
+
+
+def document(book, title, locale, note, fonts, film, custom):
+    js = lambda o: json.dumps(o).replace("<", "\\u003c")
+    first, contents = book.order[0], [c for _, c in book.packed.values()]
+    parts = {
+        "LANG": locale[:2], "TITLE": H.escape(title, quote=False), "FONTS": fonts, "NOTE": note, "MARK": MARK, "WIDTH": str(first["width"]), "HEIGHT": str(first["height"]),
+        "BACKGROUND": value(first["objects"]["background"][0]["properties"]["color"]["solid"]["color"]),
+        "SECTIONS": "".join(f'<section class=page data-page={p["id"]}>{p["html"]}</section>' for p in book.pages),
+        "VISUAL_CSS": "".join(c["css"] for c in contents), "VISUAL_JS": "".join(f"<script>{c['js'].replace('</script', '<' + chr(92) + '/script')}</script>" for c in contents),
+        "PAGES": js([{k: p[k] for k in ("id", "name", "slicers", "states", "art")} for p in book.pages]), "DATA": js(custom or {}),
+        "GUID": js({key: guid for guid, (key, _) in book.packed.items()}), "STYLE": js([book.style[t] for t in THEMES]), "FILM": js(film), "START": js(book.start)}
+    return re.sub(r"%%(\w+)%%", lambda m: parts[m[1]], SHELL.read_text(encoding="utf-8").rstrip("\n"))  # one pass, so text inside a part is never read as a place
+
+
+def render(b, project, out, title, locale="en-US", note=NOTE, font_folder=None, tour=None, packed=None, custom=None, by_page=True):
+    """b: the model. project: the PBIP folder. tour: the script that tour() returns, or None.
+    packed: {key: packaged .pbiviz.json}. custom: rows for each custom visual. by_page: one object per page instead of one for all."""
+    book, fonts = Book(b, Path(project), locale, packed, by_page), font_faces(font_folder)
+    print(*budget(book), sep="\n")
+    if not fonts:
+        print("NOTE | no Selawik font embedded. Without Segoe UI on this machine, texts look wider than in Power BI and the state check reports cuts that are not there")
+    Path(out).write_text(document(book, title, locale, note, fonts, bool(tour), custom) + (tour or ""), encoding="utf-8")
+    name, size = max(book.longest.items(), key=lambda x: x[1], default=("", 0))
+    print(f"Wrote {out} | longest picture {size} characters, {name}" + (f" | LOOK: the goal is {PICTURE_GOAL}" if size > PICTURE_GOAL else ""))
+    for k, (n, total) in sorted(book.draw.hidden.items()):
+        if n:
+            print(f"NOTE | table {k!r} never shows {n} of its {total} rows: their measures are blank")
+    if size > TEXT_LIMIT:
+        raise SystemExit(f"{name} passes {TEXT_LIMIT} characters. Repeat shapes with <use> or split the picture")

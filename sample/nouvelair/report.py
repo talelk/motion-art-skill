@@ -22,7 +22,7 @@ base.MEASURES = MEASURES = {
     # A flight is late after 15 minutes. Each stop on the ground above the 45 minute minimum wins time back.
     "Legs": {
         "Selected delay": ("SELECTEDVALUE ( Delay[Minutes], 45 )", "0"), "Planned flights": ("COUNTROWS ( Legs )", "#,0"), "Line base": ("MINX ( Legs, Legs[Base] )", None),
-        "Late flights": (f"VAR __d = [Selected delay] RETURN IF ( ISBLANK ( [Planned flights] ), BLANK (), COALESCE ( COUNTROWS ( FILTER ( Legs, __d - Legs[Recovered] > 15 ) ), 0 ) )", "#,0"),
+        "Late flights": ("VAR __d = [Selected delay] RETURN IF ( ISBLANK ( [Planned flights] ), BLANK (), COALESCE ( COUNTROWS ( FILTER ( Legs, __d - Legs[Recovered] > 15 ) ), 0 ) )", "#,0"),
         "Passengers late": ("VAR __d = [Selected delay] RETURN IF ( ISBLANK ( [Planned flights] ), BLANK (), COALESCE ( SUMX ( FILTER ( Legs, __d - Legs[Recovered] > 15 ), Legs[Passengers] ), 0 ) )", "#,0"),
         "Back on time": ('VAR __d = [Selected delay] VAR __leg = MINX ( FILTER ( Legs, __d - Legs[Recovered] <= 15 ), Legs[Leg] ) RETURN IF ( __d <= 15, "All day", IF ( ISBLANK ( __leg ), "Not that day", "From flight " & __leg ) )', None)},
     "Seats": {

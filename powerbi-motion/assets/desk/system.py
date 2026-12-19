@@ -59,6 +59,22 @@ MOTION = ("@keyframes rise{from{transform:scaleY(0)}}@keyframes wide{from{transf
           "@media(prefers-reduced-motion:reduce){*{animation:none!important}.fly,.flow,.ping{display:none}}")
 
 
+def add_motion(css, endless=""):
+    """Add a report's own keyframes and classes, before the rule that stops motion for readers who ask for less. Adding the same text twice changes nothing.
+
+    endless: classes such as ".coins,.sweep" whose marks are hidden, not frozen, for those readers.
+    """
+    global MOTION
+    if css not in MOTION:
+        MOTION = MOTION.replace("@media(", css + "@media(", 1)
+        MOTION = MOTION.replace(".fly,.flow,.ping", f".fly,.flow,.ping,{endless}", 1) if endless else MOTION
+
+
+def set_locale(locale):
+    """Language of the numbers that I() writes."""
+    WRAP["i"] = re.sub(r'"[a-z]{2}-[A-Z]{2}"', f'"{locale}"', WRAP["i"])
+
+
 def after(seconds):
     """Delay for one animated mark. `seconds` is DAX."""
     return f"animation-delay:{N(seconds)}s"
@@ -91,8 +107,7 @@ def icon(name, x, y, size=16, color="teal-strong"):
 
 
 def box(x, y, w, h, color, radius="bar", extra=""):
-    r = RADIUS[radius] if radius in RADIUS else radius
-    r = h / 2 if radius == "pill" else r
+    r = h / 2 if radius == "pill" else RADIUS.get(radius, radius)
     return f"<rect x='{x}' y='{y}' width='{w}' height='{h}' rx='{r}' style='fill:{color if '{{' in str(color) else role(color)}'{extra}/>"
 
 

@@ -47,9 +47,9 @@ class Draw:
                 seen.setdefault(tuple(r[g] for g in groups), None)
         out = []
         for combo in seen:
-            here = flt | {g: {x} for g, x in zip(groups, combo)}
+            here = flt | {g: {x} for g, x in zip(groups, combo, strict=True)}
             cells = [(combo[groups.index(self.column(p))] if self.column(p) else self.run(f"[{p['field']['Measure']['Property']}]", here)) for p in projections]
-            if any(c is not None for p, c in zip(projections, cells) if not self.column(p)):
+            if any(c is not None for p, c in zip(projections, cells, strict=True) if not self.column(p)):
                 out.append((here, cells))
         return out
 
@@ -61,7 +61,7 @@ class Draw:
 
     def tableEx(self, v, w, h, flt, art):
         """HTML table. `art` stores a cell picture and returns its number."""
-        ps, o = v["query"]["queryState"]["Values"]["projections"], v["objects"]
+        ps = v["query"]["queryState"]["Values"]["projections"]
         rows, sort = self.rows(ps, flt), v["query"]["sortDefinition"]["sort"][0]
         keys = [self.column(p) for p in ps if self.column(p)]
         name, pick = value(v["visualContainerObjects"]["general"][0]["properties"]["altText"]), lambda r: tuple(r[k] for k in keys)
@@ -78,7 +78,7 @@ class Draw:
         out = f"<table style='font-size:{pt(prop(v, 'values', 'fontSize'))}'><colgroup>" + "".join(f"<col style='width:{100 * x / sum(widths):.2f}%'>" for x in widths) + f"</colgroup><thead><tr style='{band};font-size:{pt(prop(v, 'columnHeaders', 'fontSize'))}'>" + "".join(f"<th style='text-align:{side(p)}{rule}'>{H.escape(p['displayName'])}</th>" for p in ps) + "</tr></thead><tbody>"
         for here, cells in rows[:40]:
             out += f"<tr data-row='{H.escape(str(cells[0]), quote=True)}'>"
-            for p, x in zip(ps, cells):
+            for p, x in zip(ps, cells, strict=True):
                 ref = p["queryRef"]
                 look = f"padding:{pad + 1}px 8px;text-align:{side(p)};color:{self.color(prop(v, 'values', 'fontColor', ref), here)};background-color:{self.color(prop(v, 'values', 'backColor', ref), here)}{rule}"
                 if isinstance(x, str) and x.startswith("data:image"):

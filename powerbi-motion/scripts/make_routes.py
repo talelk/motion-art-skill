@@ -32,7 +32,9 @@ def build(places, routes):
 
 
 def main(places, routes, target):
-    load = lambda p: list(csv.DictReader(open(p, encoding="utf-8-sig", newline="")))
+    def load(path):
+        with open(path, encoding="utf-8-sig", newline="") as f:
+            return list(csv.DictReader(f))
     rows = list(build(load(places), load(routes)))
     with open(target, "x", newline="", encoding="utf-8") as f:
         csv.writer(f).writerows([["From", "To", "FromLat", "FromLon", "ToLat", "ToLon", "Value", "Great circle km"], *rows])

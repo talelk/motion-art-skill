@@ -6,6 +6,7 @@ Layer options: merge (one outline, shared borders removed), simplify (px), windo
 snap (decimals kept before simplifying).
 Read references/company.md about disputed borders before choosing what to merge.
 """
+import itertools
 import json
 import math
 import struct
@@ -50,7 +51,7 @@ def merge(rings):
     key = lambda p: (round(p[0], 5), round(p[1], 5))
     edges = {}
     for ring in rings:
-        for a, c in zip(ring, ring[1:]):
+        for a, c in itertools.pairwise(ring):
             a, c = key(a), key(c)
             if a != c:
                 if (c, a) in edges:
@@ -97,7 +98,7 @@ def path(points, e, unit, smallest=3):
     q = [(round(a * unit), round(c * unit)) for a, c in q]
     if len(q) < 4 or max(a for a, _ in q) - min(a for a, _ in q) < smallest * unit:
         return ""
-    return f"M{q[0][0]} {q[0][1]}l" + " ".join(f"{c - a} {d - b}" for (a, b), (c, d) in zip(q, q[1:]) if (a, b) != (c, d)) + "z"
+    return f"M{q[0][0]} {q[0][1]}l" + " ".join(f"{c - a} {d - b}" for (a, b), (c, d) in itertools.pairwise(q) if (a, b) != (c, d)) + "z"
 
 
 def layer(rings, o, latitude):

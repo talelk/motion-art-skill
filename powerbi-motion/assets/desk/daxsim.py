@@ -226,103 +226,170 @@ class Engine:
         return e[1:]
 
     def call(self, n, args, env, row, flt):
-        ev = lambda i, r=row, f=flt: self.ev(args[i], env, r, f)
         if n in self.fn:
-            params, body = self.fn[n]
-            if len(params) != len(args):
-                raise TypeError(f"{n} takes {len(params)} arguments, got {len(args)}")
-            scope = {}
-            for (p, hints), a in zip(params, args):
-                if "EXPR" in hints or REFS & set(hints):
-                    scope[p.upper()] = ("expr", a, env)
-                    continue
-                v = self.ev(a, env, row, flt)
-                if "STRING" in hints and v is not None and not isinstance(v, str):
-                    raise TypeError(f"{n} {p} expects text, got {v!r}")
-                if {"DOUBLE", "VARIANT"} & set(hints) and isinstance(v, str):
-                    raise TypeError(f"{n} {p} expects a number, got {v!r}")
-                scope[p.upper()] = ("val", v)
-            return self.ev(body, scope, {}, flt)
-        if n == "IF":
-            return ev(1) if ev(0) else ev(2) if len(args) > 2 else None
-        if n == "SWITCH":
-            x = ev(0)
-            for i in range(1, len(args) - 1, 2):
-                if ev(i) == x:
-                    return ev(i + 1)
-            return ev(len(args) - 1) if len(args) % 2 == 0 else None
-        if n == "COALESCE":
-            return next((v for i in range(len(args)) if (v := ev(i)) is not None), None)
-        if n == "SUM":
-            c = self.column(args[0], env)
-            vals = [r[c] for r in self.rows(c[0], flt) if r[c] is not None]  # SUM skips blanks
-            return sum(vals) if vals else None
-        if n == "VALUES":
-            c = self.column(args[0], env)
-            return [{c: v} for v in sorted({r[c] for r in self.rows(c[0], flt)})]
-        if n == "ALL":
-            if args[0][0] == "name" and args[0][1] in self.tables:
-                return self.tables[args[0][1]]
-            c = self.column(args[0], env)
-            return [{c: v} for v in sorted({r[c] for r in self.tables[c[0]]})]
-        if n == "SELECTEDVALUE":
-            c = self.column(args[0], env)
-            found = {r[c] for r in self.rows(c[0], flt)}
-            return found.pop() if len(found) == 1 else ev(1) if len(args) > 1 else None
-        if n == "GENERATESERIES":
-            return [{"Value": i} for i in range(ev(0), ev(1) + 1, ev(2))]
-        if n == "RELATED":
-            return row[args[0][1:]]
-        if n == "CALCULATE":
-            inner = self.transition(row, flt)
-            for a in args[1:]:
-                if a[:2] == ("call", "ALL"):  # lifts the filters on one table
-                    inner = {c: v for c, v in inner.items() if c[0] != a[2][0][1]}
-                    continue
-                if a[:2] != ("bin", "=") or a[2][0] != "col":
-                    raise NameError("Only Table[Column] = value filters are simulated")
-                inner = {**inner, self.column(a[2], env): {self.ev(a[3], env, row, flt)}}
-            return ev(0, {}, inner)
-        if n in ("ADDCOLUMNS", "FILTER", "MINX", "MAXX", "SUMX", "CONCATENATEX"):
-            rows = [(r, {**row, **r}) for r in ev(0)]
-            if n == "ADDCOLUMNS":
-                return [{**r, **{self.ev(args[i], env, row, flt): ev(i + 1, s) for i in range(1, len(args), 2)}} for r, s in rows]
-            if n == "FILTER":
-                return [r for r, s in rows if ev(1, s)]
-            if n == "CONCATENATEX":
-                if len(args) > 3:
-                    rows = sorted(rows, key=lambda p: ev(3, p[1]))
-                return ev(2).join(ev(1, s) for _, s in rows)
-            vals = [v for _, s in rows if (v := ev(1, s)) is not None]
-            return {"MINX": min, "MAXX": max, "SUMX": sum}[n](vals) if vals else None
-        if n == "RANKX":
-            mine = ev(1)
-            return 1 + sum(ev(1, {**row, **r}) < mine for r in ev(0))
-        if n == "TOPN":
-            found = ev(1)
-            for i in range(len(args) - 2, 1, -2):  # last key first, sorts are stable
-                found = sorted(found, key=lambda r: ev(i, {**row, **r}) or 0, reverse=args[i + 1][1].upper() == "DESC")
-            return found[:ev(0)]
-        v = [ev(i) for i in range(len(args))]
-        if n == "DIVIDE":
-            return (v[2] if len(v) > 2 else None) if not v[1] else None if v[0] is None else number(v[0]) / number(v[1])
-        if n == "PATHITEM":
-            parts = v[0].split("|")
-            return parts[v[1] - 1] if 0 < v[1] <= len(parts) else None
-        simple = {"BLANK": lambda: None, "TRUE": lambda: True, "FALSE": lambda: False, "ISBLANK": lambda a: a is None,
-                  "ROUND": lambda a, d: math.floor(number(a) * 10 ** d + 0.5) / 10 ** d if d else math.floor(number(a) + 0.5),
-                  "MOD": lambda a, b: number(a) - b * math.floor(number(a) / b), "INT": lambda a: math.floor(number(a)), "DAY": lambda d: d.day, "LEN": lambda s: len(str(s or "")), "SQRT": math.sqrt,
-                  "ABS": lambda a: None if a is None else abs(a), "COUNTROWS": lambda t: len(t) or None,
-                  "MAX": lambda a, b: max(number(a), number(b)), "MIN": lambda a, b: min(number(a), number(b)),
-                  "CONTAINSSTRING": lambda t, x: x.casefold() in t.casefold(), "FORMAT": fmt, "SIN": math.sin, "COS": math.cos, "SUBSTITUTE": lambda t, a, b: (t or "").replace(a, b)}
-        if n not in simple:
+            return self.user_function(n, args, env, row, flt)
+        c = Call(self, n, args, env, row, flt)
+        if n in LAZY:
+            return LAZY[n](c)
+        if n not in PLAIN:
             raise NameError(f"Function not simulated: {n}")
-        return simple[n](*v)
+        return PLAIN[n](*(c.ev(i) for i in range(len(args))))
+
+    def user_function(self, n, args, env, row, flt):
+        params, body = self.fn[n]
+        if len(params) != len(args):
+            raise TypeError(f"{n} takes {len(params)} arguments, got {len(args)}")
+        scope = {}
+        for (p, hints), a in zip(params, args, strict=True):
+            if "EXPR" in hints or REFS & set(hints):
+                scope[p.upper()] = ("expr", a, env)
+                continue
+            v = self.ev(a, env, row, flt)
+            if "STRING" in hints and v is not None and not isinstance(v, str):
+                raise TypeError(f"{n} {p} expects text, got {v!r}")
+            if {"DOUBLE", "VARIANT"} & set(hints) and isinstance(v, str):
+                raise TypeError(f"{n} {p} expects a number, got {v!r}")
+            scope[p.upper()] = ("val", v)
+        return self.ev(body, scope, {}, flt)
+
+
+class Call:
+    """One call of a DAX function that decides itself which arguments to evaluate, and in which context."""
+
+    def __init__(self, engine, name, args, env, row, flt):
+        self.engine, self.name, self.args, self.env, self.row, self.flt = engine, name, args, env, row, flt
+
+    def ev(self, i, row=None, flt=None):
+        return self.engine.ev(self.args[i], self.env, self.row if row is None else row, self.flt if flt is None else flt)
+
+    def column(self, i=0):
+        return self.engine.column(self.args[i], self.env)
+
+    def visible(self, c):
+        """Values of a column under the current filters."""
+        return [r[c] for r in self.engine.rows(c[0], self.flt)]
+
+    def scoped(self):
+        """(row, row with the outer columns) of the table in the first argument."""
+        return [(r, {**self.row, **r}) for r in self.ev(0)]
+
+
+# Functions whose arguments depend on a row, a filter or a branch ---------------
+def _if(c):
+    return c.ev(1) if c.ev(0) else c.ev(2) if len(c.args) > 2 else None
+
+
+def _switch(c):
+    x = c.ev(0)
+    for i in range(1, len(c.args) - 1, 2):
+        if c.ev(i) == x:
+            return c.ev(i + 1)
+    return c.ev(len(c.args) - 1) if len(c.args) % 2 == 0 else None
+
+
+def _coalesce(c):
+    return next((v for i in range(len(c.args)) if (v := c.ev(i)) is not None), None)
+
+
+def _sum(c):
+    values = [v for v in c.visible(c.column()) if v is not None]  # SUM skips blanks
+    return sum(values) if values else None
+
+
+def _values(c):
+    column = c.column()
+    return [{column: v} for v in sorted(set(c.visible(column)))]
+
+
+def _all(c):
+    tables, (kind, *rest) = c.engine.tables, c.args[0]
+    if kind == "name" and rest[0] in tables:
+        return tables[rest[0]]
+    column = c.column()
+    return [{column: v} for v in sorted({r[column] for r in tables[column[0]]})]
+
+
+def _selectedvalue(c):
+    found = set(c.visible(c.column()))
+    return found.pop() if len(found) == 1 else c.ev(1) if len(c.args) > 1 else None
+
+
+def _calculate(c):
+    inner = c.engine.transition(c.row, c.flt)
+    for a in c.args[1:]:
+        if a[:2] == ("call", "ALL"):  # lifts the filters on one table
+            inner = {k: v for k, v in inner.items() if k[0] != a[2][0][1]}
+        elif a[:2] == ("bin", "=") and a[2][0] == "col":
+            inner = {**inner, c.engine.column(a[2], c.env): {c.engine.ev(a[3], c.env, c.row, c.flt)}}
+        else:
+            raise NameError("Only Table[Column] = value filters are simulated")
+    return c.ev(0, {}, inner)
+
+
+def _addcolumns(c):
+    return [{**r, **{c.ev(i): c.ev(i + 1, s) for i in range(1, len(c.args), 2)}} for r, s in c.scoped()]
+
+
+def _filter(c):
+    return [r for r, s in c.scoped() if c.ev(1, s)]
+
+
+def _concatenatex(c):
+    rows = c.scoped()
+    if len(c.args) > 3:
+        rows = sorted(rows, key=lambda p: c.ev(3, p[1]))
+    return c.ev(2).join(c.ev(1, s) for _, s in rows)
+
+
+def _over(total):
+    def run(c):
+        values = [v for _, s in c.scoped() if (v := c.ev(1, s)) is not None]
+        return total(values) if values else None
+    return run
+
+
+def _rankx(c):
+    mine = c.ev(1)
+    return 1 + sum(c.ev(1, s) < mine for _, s in c.scoped())
+
+
+def _topn(c):
+    found = c.ev(1)
+    for i in range(len(c.args) - 2, 1, -2):  # last key first, sorts are stable
+        found = sorted(found, key=lambda r, i=i: c.ev(i, {**c.row, **r}) or 0, reverse=c.args[i + 1][1].upper() == "DESC")
+    return found[:c.ev(0)]
+
+
+LAZY = {"IF": _if, "SWITCH": _switch, "COALESCE": _coalesce, "SUM": _sum, "VALUES": _values, "ALL": _all, "SELECTEDVALUE": _selectedvalue, "CALCULATE": _calculate,
+        "ADDCOLUMNS": _addcolumns, "FILTER": _filter, "CONCATENATEX": _concatenatex, "MINX": _over(min), "MAXX": _over(max), "SUMX": _over(sum), "RANKX": _rankx, "TOPN": _topn,
+        "RELATED": lambda c: c.row[c.args[0][1:]], "GENERATESERIES": lambda c: [{"Value": i} for i in range(c.ev(0), c.ev(1) + 1, c.ev(2))]}
+
+
+# Functions of plain values ------------------------------------------------------
+def _divide(a, b, other=None):
+    return other if not b else None if a is None else number(a) / number(b)
+
+
+def _pathitem(path, at):
+    parts = path.split("|")
+    return parts[at - 1] if 0 < at <= len(parts) else None
+
+
+def _round(a, d):
+    return math.floor(number(a) * 10 ** d + 0.5) / 10 ** d if d else math.floor(number(a) + 0.5)
+
+
+PLAIN = {"DIVIDE": _divide, "PATHITEM": _pathitem, "ROUND": _round, "FORMAT": fmt, "SQRT": math.sqrt, "SIN": math.sin, "COS": math.cos,
+         "BLANK": lambda: None, "TRUE": lambda: True, "FALSE": lambda: False, "ISBLANK": lambda a: a is None,
+         "MOD": lambda a, b: number(a) - b * math.floor(number(a) / b), "INT": lambda a: math.floor(number(a)), "DAY": lambda d: d.day, "LEN": lambda s: len(str(s or "")),
+         "ABS": lambda a: None if a is None else abs(a), "COUNTROWS": lambda t: len(t) or None,
+         "MAX": lambda a, b: max(number(a), number(b)), "MIN": lambda a, b: min(number(a), number(b)),
+         "CONTAINSSTRING": lambda t, x: x.casefold() in t.casefold(), "SUBSTITUTE": lambda t, a, b: (t or "").replace(a, b)}
 
 
 def tables(model):
     """Expand each fact row with its related dimension rows, as the model relationships would. `model` has TABLES and RELATIONSHIPS."""
-    out = {t: [{(t, c): v for (c, _), v in zip(cols, r)} for r in rows] for t, (cols, rows) in model.TABLES.items()}
+    out = {t: [{(t, c): v for (c, _), v in zip(cols, r, strict=True)} for r in rows] for t, (cols, rows) in model.TABLES.items()}
     for many, one, key in model.RELATIONSHIPS:
         index = {r[(one, key)]: r for r in out[one]}
         assert len(index) == len(out[one]), f"{one}[{key}] must be unique"

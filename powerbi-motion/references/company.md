@@ -8,8 +8,10 @@ Follow these steps for a demo or concept on a real organisation. The deliverable
 2. **Start the report.** `python3 scripts/new_report.py folder ReportName --title "Company, concept" --locale fr-FR` writes a small report that already builds. `python3 folder/report.py preview [font folder]` draws it.
 3. **Fill `data.py`** with figures, sources and totals. The build stops when a table has no source or a total does not add up.
 4. **Choose a layout and a hero** for each page, from the lists below. Finish one page at its real size before the next one.
-5. **Check.** Run `check_pbip.py`, `check_layout.py` and `check_preview.cjs`, then look at the captures yourself. Read every sentence and figure against its document.
-6. **Record the video last**, after the review. See [Video](#video).
+5. **Check.** `python3 scripts/deliver.py folder --no-film` builds, tests, packages and looks at every state. Done at 0 STOP and 0 to review, once you have looked at every capture and read every sentence and figure against its document.
+6. **Deliver.** Write the steps of the [video](#video), then run the same command without `--no-film`. The three files are in `folder/delivery`.
+
+   On a machine without Segoe UI, such as Linux, add `--fonts folder` with `selawk.ttf`, `selawksb.ttf` and `selawkb.ttf`. Selawik is Microsoft's open font with the same widths, at github.com/microsoft/Selawik. Without it the check reports cut texts that Power BI would show whole.
 7. **Hand over** with the opening steps, one selection to try, the figures that disagree between sources, and what was not tested in Power BI Desktop.
 
 ## Figures and sources
@@ -43,6 +45,7 @@ Vary the hero within a report: a flow, a map, an object drawn to scale, a set of
 - Let the product draw the data. In the Warda concept a hundred spaghetti strands are the flow chart, one for each percent of the tonnage, and each pasta shape is drawn at the size of its sales.
 - Give one mark one fixed unit and say it on the page. In the SMART report a box is one million dinars and a keyboard has exactly one hundred keys. When objects of different shapes carry a value by their size, bring them to the same drawn area first, or the comparison is false.
 - Let the drawing say the sign too. In the Magasin Général report a loss prints extra red bars after the hundredth dinar, and a debt tilts a scale. Keep the default choice of a scenario on a value that changes something: a first option of zero shows an empty answer.
+- Add the report's own keyframes and classes with `system.add_motion(css)`. Name in `endless` the classes to hide for readers who ask for less motion.
 - `kit.py` holds the shared parts: `headline`, `section`, `open_table`, `tabs_look`, `color`, `formats`. Put a part there only when several reports use it unchanged.
 
 ## Story and analysis
@@ -61,11 +64,11 @@ Power BI loads a new picture at each choice. It cannot animate from the old pict
 
 ### Performance and integration
 
-- The preview prints a budget for each page: visuals, pictures, pictures redrawn by a choice, and characters. Aim for 12 visuals or fewer and 28,000 characters or fewer in one picture.
+- The preview prints a budget for each page: visuals, pictures, pictures redrawn by a choice, and characters. It writes LOOK beside a page or a picture above the goal.
 - Keep the backdrop and any endless motion in a picture that no choice changes. Write places as ready text in the table instead of computing them in DAX for each mark.
 - Avoid blur and shadow filters in a picture that a choice redraws.
 - Keep slicers, tables and charts native, so clicks, export, keyboard and screen readers work. Clicking a native column can dim the marks of a picture: read the choice with `VALUES`.
-- Set `NOTES` on the model: measure name to one sentence. The sentence appears in the Data pane, and pictures and colours go into folders.
+- Fill `NOTES` in `data.py`: measure name to one sentence. The sentence appears in the Data pane, and pictures and colours go into folders.
 - Frame rates measured in a browser without a graphics card vary a lot between runs. Use them to compare two versions, never as a promise for Power BI.
 
 ## Maps
@@ -81,21 +84,20 @@ Power BI loads a new picture at each choice. It cannot animate from the old pict
 The video is part of the delivery, without being asked.
 
 1. Write `tour.json`: the duration, the pointer colour, and steps as `[second, page, [choice], label of the control]`. Give each page its main change and time to read it.
-2. Run `python3 folder/report.py film [font folder]`, then `node scripts/make_video.cjs film.html out.mp4`.
-3. Use `--still 3,9,15 --out folder` to see a few moments before the full recording.
-4. Wait for the end: the file cannot be opened while it is being written. Check its length and size with `ffprobe`, decode it once with `ffmpeg -v error -i out.mp4 -f null -`, and look at frames taken from the file itself.
-5. Record again after any change to the report. Announce the video only then, and call it a browser preview.
+2. See a few moments first: `python3 folder/report.py film`, then `node scripts/make_video.cjs folder/film.html --still 3,9,15 --out folder/stills`.
+3. `deliver.py` records it, and decodes the file to its end. Look at frames taken from the file itself.
+4. Deliver again after any change to the report. Call the video a browser preview.
 
 ## Traps
 
 The build or a checker stops on the first group. Keep the second group in mind.
 
-- Caught: a measure named like a column, an accented table name without quotes, a bare `&` in SVG, a coded accent in the data, a picture above 32,767 characters, text over text, cut cells.
+- Caught: a measure named like a column, an accented table name without quotes, a bare `&` in SVG, a coded accent in the data, a picture longer than Power BI keeps, text over text, cut cells.
 - A table hides a row when all its measures are blank. The preview prints a NOTE. Return a text such as "not published" to keep the row.
 - Slicer choices sort by alphabet. Number the steps: "1. Coal", "2. Gas".
 - A slicer can be cleared. Read a measure at the selected year with `CALCULATE`, or it adds all the years while the title still names one.
 - Never sort one column that mixes units.
 - Place an animated `<use>` with a translated group around it, never with `x` and `y`: a scale then starts from the wrong origin and the object flies across the page. Only a film or a frame taken during the entrance shows it.
-- Repeat a shape with `<use>` and `<defs>`. A hundred keys drawn in full pass the 32,767 character ceiling.
+- Repeat a shape with `<use>` and `<defs>`. A hundred keys drawn in full are too long for one picture.
 - Give endless motion a picture of its own. Any picture that depends on a slicer is loaded again at each choice and restarts its animation.
 - The cabin visual takes its look from three settings of its `look` object. `view` is `cabin`, `flight` or `plain`. `palette` is JSON with colours for `teal`, `soft`, `amber`, `red`, `quiet`, `ink`, `plate`, `muted`, `edge` and `wire`. `livery` is JSON with `accent`, `white`, and `tail` and `side` artwork as SVG paths. Seats without letters G to K draw a single-aisle aircraft. The visual has no Format pane cards, so set these in its `visual.json`.
