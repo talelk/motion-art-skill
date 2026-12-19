@@ -11,12 +11,14 @@ python3 -B sample/smart/report.py
 python3 -B sample/mg/report.py
 python3 -B sample/bt/report.py
 python3 -B sample/taqa/report.py
+python3 -B sample/keyrus/report.py
+python3 -B sample/bnet/report.py
 python3 -B -m unittest discover -s tests
 node tests/deneb.cjs
-for e in OpsSample OpsSampleDark FlightDeck ConnectionsDesk NouvelairDesk WardaDesk SmartDesk MagasinGeneral BanqueTunisie TaqaMorocco; do
+for e in OpsSample OpsSampleDark FlightDeck ConnectionsDesk NouvelairDesk WardaDesk SmartDesk MagasinGeneral BanqueTunisie TaqaMorocco KeyrusDesk BnetFibre; do
   rm -f "build/$e.zip"
   (cd "sample/$e" && zip -qr "../../build/$e.zip" .)
-  python3 -B powerbi-motion/scripts/check_pbip.py "build/$e.zip"
+  python3 -B powerbi-motion/scripts/check.py "build/$e.zip"
 done
 rm -f build/powerbi-motion.zip
 zip -qr build/powerbi-motion.zip powerbi-motion -x '*__pycache__*'

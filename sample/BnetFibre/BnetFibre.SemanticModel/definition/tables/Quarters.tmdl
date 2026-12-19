@@ -1,0 +1,48 @@
+table Quarters
+
+	measure 'Quarter number' = SELECTEDVALUE ( Quarters[N], 9 )
+		formatString: 0
+
+	measure 'Traffic' = SUM ( Quarters[Petabytes] )
+		formatString: #,0
+
+	measure 'Traffic growth' = DIVIDE ( [Traffic], MAXX ( FILTER ( ALL ( Quarters ), Quarters[N] = 1 ), Quarters[Petabytes] ) ) - 1
+		formatString: 0%
+
+	measure 'Monthly GB per line' = DIVIDE ( [Traffic] * 1000000 / 3, [Lines] )
+		formatString: #,0
+
+	column Quarter
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Quarter
+
+	column N
+		dataType: int64
+		isHidden
+		summarizeBy: none
+		sourceColumn: N
+
+	column Petabytes
+		dataType: int64
+		isHidden
+		summarizeBy: none
+		sourceColumn: Petabytes
+
+	partition Quarters = m
+		mode: import
+		source =
+				let
+					Source = #table(type table [#"Quarter" = text, #"N" = Int64.Type, #"Petabytes" = Int64.Type], {
+					{"2024 Q2", 1, 290},
+					{"2024 Q3", 2, 301},
+					{"2024 Q4", 3, 307},
+					{"2025 Q1", 4, 313},
+					{"2025 Q2", 5, 342},
+					{"2025 Q3", 6, 346},
+					{"2025 Q4", 7, 358},
+					{"2026 Q1", 8, 387},
+					{"2026 Q2", 9, 405}
+					})
+				in
+					Source

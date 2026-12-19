@@ -1,0 +1,3 @@
+relationship subscriptions_quarters
+	fromColumn: Subscriptions.Quarter
+	toColumn: Quarters.Quarter

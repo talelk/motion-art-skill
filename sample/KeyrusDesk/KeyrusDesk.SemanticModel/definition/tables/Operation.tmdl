@@ -1,0 +1,72 @@
+table Operation
+
+	measure 'CA publié' = IF ( ISBLANK ( SUM ( Operation[CA annuel] ) ), "n. p.", SUBSTITUTE ( FORMAT ( ABS ( SUM ( Operation[CA annuel] ) ), "0.0", "en-US" ), ".", "," ) )
+
+	column Société
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Société
+
+	column Sens
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Sens
+
+	column Date
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Date
+
+	column Ordre
+		dataType: int64
+		isHidden
+		summarizeBy: none
+		sourceColumn: Ordre
+
+	column Mois
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Mois
+
+	column Contrepartie
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Contrepartie
+
+	column Pays
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Pays
+
+	column Métier
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Métier
+
+	column 'CA annuel'
+		dataType: double
+		isHidden
+		summarizeBy: none
+		sourceColumn: CA annuel
+
+	column Précision
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Précision
+
+	partition Operation = m
+		mode: import
+		source =
+				let
+					Source = #table(type table [#"Société" = text, #"Sens" = text, #"Date" = text, #"Ordre" = Int64.Type, #"Mois" = text, #"Contrepartie" = text, #"Pays" = text, #"Métier" = text, #"CA annuel" = number, #"Précision" = text], {
+					{"Life Sciences CRO", "Cessions", "juin 2025", 202506, "2025-06", "Astek", "International", "Études cliniques", 22.2, "consolidé 2024"},
+					{"Agence Digitale", "Cessions", "nov. 2025", 202511, "2025-11", "Datasolution", "France", "UX et e-commerce", 3.5, "environ"},
+					{"Vuealta", "Acquisitions", "janv. 2026", 202601, "2026-01", "", "Singapour, R.-Uni", "Planification Anaplan", 4.0, "annuel"},
+					{"NetPartners", "Acquisitions", "mai 2026", 202605, "2026-05", "", "Brésil", "Planification IBM", null, ""},
+					{"inlumi", "Acquisitions", "juil. 2026", 202607, "2026-07", "", "Pays-Bas", "Consolidation OneStream", 28.0, "environ"},
+					{"Vision.bi", "Cessions", "août 2026", 202608, "2026-08", "Deloitte Israel", "Israël", "Data et analytics", null, ""},
+					{"Xiomega Consulting", "Cessions", "sept. 2026", 202609, "2026-09", "oXya", "France", "Conseil SAP", null, ""},
+					{"Profit&", "Acquisitions", "nov. 2026", 202611, "2026-11", "", "Royaume-Uni", "Planification Anaplan", null, ""}
+					})
+				in
+					Source

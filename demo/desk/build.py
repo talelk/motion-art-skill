@@ -11,7 +11,9 @@ sys.path[:0] = ["sample", "tests"]; sys.dont_write_bytecode = True
 # folder in sample/, report, title of the page, embedded custom visuals, language, note under the page
 NOTE = "Browser preview of the generated report with synthetic data. Native tables, charts and buttons are stand-ins. Not opened in Power BI Desktop."
 EDITIONS = {"nouvelair": ("NouvelairDesk", "Nouvelair operations, concept", ("cabin",), "en-US", NOTE),
+            "bnet": ("BnetFibre", "ألياف البحرين، تقرير غير رسمي", (), "ar-BH", "معاينة في المتصفح. الجداول والرسوم والأزرار الأصلية مقلّدة. لم يُفتح بعد في Power BI Desktop."),
             "bt": ("BanqueTunisie", "Banque de Tunisie, maquette", (), "fr-FR", "Aperçu dans un navigateur. Tableaux, graphiques et boutons natifs imités. Pas encore ouvert dans Power BI Desktop."),
+            "keyrus": ("KeyrusDesk", "Keyrus, rapport non officiel", ("keyrus",), "fr-FR", "Aperçu dans un navigateur. Tableaux, graphiques et boutons natifs imités. Pas encore ouvert dans Power BI Desktop."),
             "mg": ("MagasinGeneral", "Magasin Général, rapport non officiel", (), "fr-FR", "Aperçu dans un navigateur. Tableaux, graphiques et boutons natifs imités. Pas encore ouvert dans Power BI Desktop."),
             "smart": ("SmartDesk", "SMART Tunisie, rapport non officiel", (), "fr-FR", "Aperçu dans un navigateur. Tableaux, graphiques et boutons natifs imités. Pas encore ouvert dans Power BI Desktop."),
             "taqa": ("TaqaMorocco", "TAQA Morocco, maquette", (), "fr-FR", "Aperçu dans un navigateur. Tableaux, graphiques et boutons natifs imités. Pas encore ouvert dans Power BI Desktop."),

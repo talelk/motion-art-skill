@@ -1,0 +1,38 @@
+table Exercice
+
+	measure 'Marge courante' = DIVIDE ( SUM ( Exercice[ROC annuel] ), SUM ( Exercice[CA annuel] ) )
+		formatString: 0.0 %
+
+	column Année
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Année
+
+	column 'CA annuel'
+		dataType: double
+		isHidden
+		summarizeBy: none
+		sourceColumn: CA annuel
+
+	column 'ROC annuel'
+		dataType: double
+		isHidden
+		summarizeBy: none
+		sourceColumn: ROC annuel
+
+	partition Exercice = m
+		mode: import
+		source =
+				let
+					Source = #table(type table [#"Année" = text, #"CA annuel" = number, #"ROC annuel" = number], {
+					{"2018", 273.2, 14.8},
+					{"2019", 286.7, 5.6},
+					{"2020", 260.9, 9.1},
+					{"2021", 289.1, 10.2},
+					{"2022", 351.9, 16.1},
+					{"2023", 370.3, 17.7},
+					{"2024", 354.6, 15.0},
+					{"2025", 331.7, 10.8}
+					})
+				in
+					Source

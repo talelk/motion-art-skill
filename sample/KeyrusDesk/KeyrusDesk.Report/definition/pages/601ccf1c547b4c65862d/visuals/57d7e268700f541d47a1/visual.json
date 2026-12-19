@@ -1,0 +1,166 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.9.0/schema.json",
+  "name": "57d7e268700f541d47a1",
+  "position": {
+    "x": 440,
+    "y": 88,
+    "z": 2000,
+    "width": 1000,
+    "height": 548,
+    "tabOrder": 2000
+  },
+  "visual": {
+    "visualType": "motionIntelligence6D41F8A2C95E4B07B3E86A1D70C2F594",
+    "query": {
+      "queryState": {
+        "Scene": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Desk"
+                    }
+                  },
+                  "Property": "Scène transformation"
+                }
+              },
+              "queryRef": "Desk.Scène transformation",
+              "nativeQueryRef": "Scène transformation"
+            }
+          ]
+        },
+        "Before": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Desk"
+                    }
+                  },
+                  "Property": "Scène intelligence"
+                }
+              },
+              "queryRef": "Desk.Scène intelligence",
+              "nativeQueryRef": "Scène intelligence"
+            }
+          ]
+        }
+      }
+    },
+    "objects": {
+      "look": [
+        {
+          "properties": {
+            "view": {
+              "expr": {
+                "Literal": {
+                  "Value": "'flow'"
+                }
+              }
+            },
+            "from": {
+              "expr": {
+                "Literal": {
+                  "Value": "'brain'"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "background": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "border": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "padding": [
+        {
+          "properties": {
+            "top": {
+              "expr": {
+                "Literal": {
+                  "Value": "0D"
+                }
+              }
+            },
+            "bottom": {
+              "expr": {
+                "Literal": {
+                  "Value": "0D"
+                }
+              }
+            },
+            "left": {
+              "expr": {
+                "Literal": {
+                  "Value": "0D"
+                }
+              }
+            },
+            "right": {
+              "expr": {
+                "Literal": {
+                  "Value": "0D"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "general": [
+        {
+          "properties": {
+            "altText": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Filaments de données, un par million d''euros : ce qui reste, ce qui sort, ce qui entre'"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "drillFilterOtherVisuals": true
+  }
+}

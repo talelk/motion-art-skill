@@ -12,6 +12,7 @@ const VISUALS = [
   { key: 'aircraft', name: 'motionAircraft3D', label: 'Motion Aircraft 3D', guid: 'motionAircraft3D2F8B6D10C37E4A5991E4A7063CD85B1E', description: 'Schematic aircraft viewer driven by one flight key measure.' },
   { key: 'flightdeck', name: 'motionFlightDeck', label: 'Motion Flight Deck', guid: 'motionFlightDeck5A0C7E31D84F4B6E9D2A61C3F7B8E024', description: 'Cinematic 3D view of a flight-hold decision: who boards, who misses and what it costs.' },
   { key: 'cabin', name: 'motionCabin', label: 'Motion Cabin', guid: 'motionCabin3B9F60D2A7C84E15B0D8463E71FA2C95', shares: ['stage/stage.ts', 'flightdeck/src/kit.ts', 'flightdeck/src/aircraft.ts'], description: 'Open 3D aircraft cabin. Every seat is colored by its share of days sold and cross-filters the page.' },
+  { key: 'keyrus', source: 'sample/keyrus/visual', name: 'motionIntelligence', label: 'Motion Intelligence', guid: 'motionIntelligence6D41F8A2C95E4B07B3E86A1D70C2F594', description: 'One cloud of light that takes the shape of a brain, a stream, a globe or a signal, driven by one text measure.' },
 ];
 
 const studioVisuals = Object.entries(manifest).map(([key, m]) => ({ key, name: m.guid.slice(0, -32), label: m.label, guid: m.guid, description: m.about + ' Uses ' + m.library + ' (' + m.license + ').', studio: m }));
@@ -46,7 +47,7 @@ async function build(v) {
     fs.writeFileSync(path.join(dir, 'src/visual.ts'), `import "../style/visual.less";\nexport { Visual } from "./bundle";\n`);
     fs.copyFileSync(path.join(studio, 'studio.less'), path.join(dir, 'style/visual.less'));
     fs.writeFileSync(path.join(dir, 'capabilities.json'), JSON.stringify(capabilities(v.studio), null, 2));
-  } else fs.cpSync(path.join(root, 'powerbi-motion/assets', v.key), dir, { recursive: true });
+  } else fs.cpSync(path.join(root, v.source ?? 'powerbi-motion/assets/' + v.key), dir, { recursive: true });
   if (v.shares) { // parts shared between visuals are copied next to each source
     for (const f of v.shares) fs.copyFileSync(path.join(root, 'powerbi-motion/assets', f), path.join(dir, 'src', path.basename(f)));
     fs.copyFileSync(path.join(root, 'powerbi-motion/assets/stage/stage.less'), path.join(dir, 'style/stage.less'));
@@ -64,7 +65,7 @@ async function build(v) {
     externalJS: null, style: 'style/visual.less', capabilities: 'capabilities.json', dependencies: null, stringResources: [],
   });
   return new Promise((resolve, reject) => {
-    const p = spawn(process.execPath, [path.join(__dirname, 'node_modules/powerbi-visuals-tools/bin/pbiviz.js'), 'package', '--no-stats', '--resources', ['three', 'flightdeck', 'cabin'].includes(v.key) ? '--certification-fix' : '--certification-audit', ...(v.studio ? ['--no-minify'] : [])] /* esbuild already minified these, and a second pass corrupted deck.gl */, { cwd: dir });
+    const p = spawn(process.execPath, [path.join(__dirname, 'node_modules/powerbi-visuals-tools/bin/pbiviz.js'), 'package', '--no-stats', '--resources', ['three', 'flightdeck', 'cabin', 'keyrus'].includes(v.key) ? '--certification-fix' : '--certification-audit', ...(v.studio ? ['--no-minify'] : [])] /* esbuild already minified these, and a second pass corrupted deck.gl */, { cwd: dir });
     let log = '';
     p.stdout.on('data', d => (log += d)); p.stderr.on('data', d => (log += d));
     p.on('close', code => {

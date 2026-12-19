@@ -1,0 +1,45 @@
+table Use
+
+	measure 'Fixed use' = SUM ( Use[Fixed GB] )
+		formatString: #,0
+
+	measure 'Fixed bar' = [Fixed use]
+		formatString: #,0
+
+	measure 'Mobile use' = SUM ( Use[Mobile GB] )
+		formatString: #,0
+
+	measure 'Use multiple' = DIVIDE ( [Fixed use], [Mobile use] )
+		formatString: 0.0
+
+	column 'Use year'
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: Use year
+
+	column 'Fixed GB'
+		dataType: int64
+		isHidden
+		summarizeBy: none
+		sourceColumn: Fixed GB
+
+	column 'Mobile GB'
+		dataType: int64
+		isHidden
+		summarizeBy: none
+		sourceColumn: Mobile GB
+
+	partition Use = m
+		mode: import
+		source =
+				let
+					Source = #table(type table [#"Use year" = Int64.Type, #"Fixed GB" = Int64.Type, #"Mobile GB" = Int64.Type], {
+					{2019, 203, 15},
+					{2020, 279, 22},
+					{2021, 381, 25},
+					{2022, 389, 27},
+					{2023, 458, 28},
+					{2024, 490, 30}
+					})
+				in
+					Source

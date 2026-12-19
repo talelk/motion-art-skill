@@ -1,0 +1,18 @@
+<style>body::before,body::after{content:'';position:fixed;top:0;bottom:0;width:97px}body::before{left:0;background:linear-gradient(#072f2e 0%,#072b29 15%,#072928 30%,#052321 45%,#051f1e 60%,#051f1e 63%,#041F1E 63.39%,#0E4A45 63.39%,#0E4A45 63.81%,#3C8A80 63.81%,#3C8A80 63.97%,#0E4A45 63.97%,#0E4A45 64.39%,#041F1E 64.39%,#041F1E 66%,#fff 66%)}body::after{right:0;background:linear-gradient(#0b3f3b 0%,#093a37 15%,#083532 30%,#08312d 45%,#072b29 60%,#072928 63%,#041F1E 63.39%,#0E4A45 63.39%,#0E4A45 63.81%,#3C8A80 63.81%,#3C8A80 63.97%,#0E4A45 63.97%,#0E4A45 64.39%,#041F1E 64.39%,#041F1E 66%,#fff 66%)}</style>
+<style>#cur{position:absolute;left:0;top:0;width:26px;height:26px;z-index:9;pointer-events:none;filter:drop-shadow(0 2px 3px rgba(0,0,0,.35))}.canvas,.tags *,.deck *{transition:none!important}</style>
+<script>
+// t, page, choice, and the label of the control the pointer clicks at that moment
+const T=[[0,'المشتركون',['2024 Q2']],[6,'المشتركون',['2025 Q2'],'2025 Q2'],[11,'المشتركون',['2026 Q2'],'2026 Q2'],[19,'الاستخدام',['2024 Q2'],'الاستخدام'],[25,'الاستخدام',['2025 Q2'],'2025 Q2'],[30,'الاستخدام',['2026 Q2'],'2026 Q2'],
+ [38,'السرعات',[2018],'السرعات'],[44,'السرعات',[2021],'2021'],[48,'السرعات',[2023],'2023'],[52,'السرعات',[2024],'2024'],[60,'التركيب',['98.2%'],'التركيب'],[67,'التركيب',['95%'],'95%'],[73,'التركيب',['98.2%'],'98.2%'],[79,'المشتركون',['2026 Q2'],'المشتركون']];
+const app=document.getElementById('app'),cur=document.createElement('div');cur.id='cur';cur.innerHTML="<svg viewBox='0 0 26 26'><path d='M4 2 L4 21 L9.5 16 L13 24 L16.5 22.5 L13 14.8 L20.5 14.5 Z' fill='#082B28' stroke='#fff' stroke-width='1.8' stroke-linejoin='round'/></svg>";app.append(cur);
+const S3=t=>t*t*(3-2*t),C=t=>Math.min(1,Math.max(0,t)),HOME=[1000,700];let last=-1,drawn=-1;
+const place=i=>{if(!T[i]?.[3])return HOME;const p=P.find(p=>p.name===T[i-1][1]),r=[...p.el.querySelectorAll('button')].find(b=>b.textContent===T[i][3]).getBoundingClientRect(),a=app.getBoundingClientRect(),k=a.width/app.offsetWidth;return[(r.left+r.width/2-a.left)/k+4,(r.top+r.height/2-a.top)/k+4]};
+const show=i=>{const[t,page,choice]=T[i],same=here.name===page;window.clock=t;pick(page,...choice);if(!same||i===0)go(page)};
+window.tour={duration:85,async seek(t){
+ const i=T.findLastIndex(q=>t>=q[0]),s=T[i];
+ if(i!==last){let from=last+1;if(last<0||i!==last+1){from=i;while(from&&T[from-1][1]===s[1])from--}for(let k=from;k<=i;k++)show(k);last=i}
+ const A=i?place(i):HOME,n=T[i+1],B=n?place(i+1):A,u=n?S3(C((t-(n[0]-1))/.85)):0;
+ cur.style.transform=`translate(${A[0]+(B[0]-A[0])*u}px,${A[1]+(B[1]-A[1])*u}px)`;await step(t);
+ // After a change the pictures are drawn once more before the capture.
+ if(drawn!==i){for(let k=0;k<2;k++){await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));await step(t)}drawn=i}}};
+</script>

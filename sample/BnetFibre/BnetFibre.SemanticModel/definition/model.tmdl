@@ -1,0 +1,16 @@
+model Model
+	culture: en-US
+	defaultPowerBIDataSourceVersion: powerBI_V3
+	sourceQueryCulture: en-US
+
+annotation __PBI_TimeIntelligenceEnabled = 0
+
+ref table Quarters
+ref table Subscriptions
+ref table Houses
+ref table Strands
+ref table Speeds
+ref table Cores
+ref table Use
+ref table Rates
+ref table Desk

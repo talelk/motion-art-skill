@@ -22,7 +22,7 @@ import generator  # noqa: E402
 import rules  # noqa: E402
 
 MINE = [SKILL, ROOT / "sample/build.py", ROOT / "tests/test_skill.py", ROOT / "tests/test_modules.py", ROOT / "tests/test_toolkit.py",
-        *(ROOT / "sample" / r for r in ("bt", "mg", "nouvelair", "smart", "taqa", "warda")), *sorted((ROOT / "tests").glob("*_cases.py"))]
+        *(ROOT / "sample" / r for r in ("bnet", "bt", "keyrus", "mg", "nouvelair", "smart", "taqa", "warda")), *sorted((ROOT / "tests").glob("*_cases.py"))]
 
 
 def quiet(f, *args):

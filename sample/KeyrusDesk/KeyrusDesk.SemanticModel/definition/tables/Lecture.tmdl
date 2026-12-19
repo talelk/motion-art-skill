@@ -1,0 +1,17 @@
+table Lecture
+
+	column Lecture
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Lecture
+
+	partition Lecture = m
+		mode: import
+		source =
+				let
+					Source = #table(type table [#"Lecture" = text], {
+					{"Hors plus-value"},
+					{"Publié"}
+					})
+				in
+					Source

@@ -1,0 +1,91 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/page/2.0.0/schema.json",
+  "name": "92b58ddc748192cb60be",
+  "displayName": "الاستخدام",
+  "displayOption": "FitToPage",
+  "height": 900,
+  "width": 1440,
+  "visualInteractions": [
+    {
+      "source": "9789199e058d558eca26",
+      "target": "03667650988eeebf06d8",
+      "type": "NoFilter"
+    },
+    {
+      "source": "03667650988eeebf06d8",
+      "target": "242e76d2bf6356bf7e98",
+      "type": "NoFilter"
+    },
+    {
+      "source": "03667650988eeebf06d8",
+      "target": "047e31360aa8e3b5014f",
+      "type": "NoFilter"
+    },
+    {
+      "source": "03667650988eeebf06d8",
+      "target": "8362e6eac99ff92f7d6e",
+      "type": "NoFilter"
+    },
+    {
+      "source": "03667650988eeebf06d8",
+      "target": "9789199e058d558eca26",
+      "type": "NoFilter"
+    },
+    {
+      "source": "03667650988eeebf06d8",
+      "target": "44738284388ead243c73",
+      "type": "NoFilter"
+    },
+    {
+      "source": "44738284388ead243c73",
+      "target": "242e76d2bf6356bf7e98",
+      "type": "NoFilter"
+    },
+    {
+      "source": "44738284388ead243c73",
+      "target": "047e31360aa8e3b5014f",
+      "type": "NoFilter"
+    },
+    {
+      "source": "44738284388ead243c73",
+      "target": "8362e6eac99ff92f7d6e",
+      "type": "NoFilter"
+    },
+    {
+      "source": "44738284388ead243c73",
+      "target": "9789199e058d558eca26",
+      "type": "NoFilter"
+    },
+    {
+      "source": "44738284388ead243c73",
+      "target": "03667650988eeebf06d8",
+      "type": "NoFilter"
+    }
+  ],
+  "objects": {
+    "background": [
+      {
+        "properties": {
+          "color": {
+            "solid": {
+              "color": {
+                "expr": {
+                  "Literal": {
+                    "Value": "'#FFFFFF'"
+                  }
+                }
+              }
+            }
+          },
+          "transparency": {
+            "expr": {
+              "Literal": {
+                "Value": "0D"
+              }
+            }
+          }
+        }
+      }
+    ]
+  }
+}

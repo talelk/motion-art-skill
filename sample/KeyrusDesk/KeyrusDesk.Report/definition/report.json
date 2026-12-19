@@ -1,0 +1,38 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/report/3.0.0/schema.json",
+  "themeCollection": {
+    "customTheme": {
+      "name": "KeyrusDeskLight.json",
+      "type": "RegisteredResources",
+      "reportVersionAtImport": {
+        "visual": "2.9.0",
+        "report": "3.0.0",
+        "page": "2.0.0"
+      }
+    }
+  },
+  "resourcePackages": [
+    {
+      "name": "RegisteredResources",
+      "type": "RegisteredResources",
+      "items": [
+        {
+          "name": "KeyrusDeskLight.json",
+          "path": "KeyrusDeskLight.json",
+          "type": "CustomTheme"
+        }
+      ]
+    },
+    {
+      "name": "motionIntelligence6D41F8A2C95E4B07B3E86A1D70C2F594",
+      "type": "CustomVisual",
+      "items": [
+        {
+          "name": "motionIntelligence6D41F8A2C95E4B07B3E86A1D70C2F594.pbiviz.json",
+          "path": "motionIntelligence6D41F8A2C95E4B07B3E86A1D70C2F594.pbiviz.json",
+          "type": "CustomVisualMetadata"
+        }
+      ]
+    }
+  ]
+}

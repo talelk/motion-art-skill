@@ -1,0 +1,113 @@
+table Subscriptions
+
+	measure 'Homes' = SUM ( Subscriptions[Home lines] )
+		formatString: #,0
+
+	measure 'Business' = SUM ( Subscriptions[Business lines] )
+		formatString: #,0
+
+	measure 'Lines' = [Homes] + [Business]
+		formatString: #,0
+
+	measure 'Homes Batelco' = SUMX ( FILTER ( Subscriptions, Subscriptions[Operator] = "بتلكو" ), Subscriptions[Home lines] )
+		formatString: #,0
+
+	measure 'Homes Zain' = SUMX ( FILTER ( Subscriptions, Subscriptions[Operator] = "زين" ), Subscriptions[Home lines] )
+		formatString: #,0
+
+	measure 'Homes stc' = SUMX ( FILTER ( Subscriptions, Subscriptions[Operator] = "إس تي سي" ), Subscriptions[Home lines] )
+		formatString: #,0
+
+	measure 'Homes others' = SUMX ( FILTER ( Subscriptions, Subscriptions[Operator] = "مشغلون آخرون" ), Subscriptions[Home lines] )
+		formatString: #,0
+
+	measure 'Homes per 100' = DIVIDE ( 100 * [Homes], 244976 )
+		formatString: 0.0
+
+	measure 'Share' = VAR __n = [Quarter number] RETURN DIVIDE ( [Lines], SUMX ( FILTER ( ALL ( Subscriptions ), Subscriptions[Period] = __n ), Subscriptions[Home lines] + Subscriptions[Business lines] ) )
+		formatString: 0.0%
+
+	measure 'Share bar' = [Share]
+		formatString: 0%
+
+	measure 'Year change' = VAR __n = [Quarter number] VAR __o = SELECTEDVALUE ( Subscriptions[Operator], "" ) VAR __was = SUMX ( FILTER ( ALL ( Subscriptions ), Subscriptions[Period] = __n - 4 && Subscriptions[Operator] = __o ), Subscriptions[Home lines] + Subscriptions[Business lines] ) RETURN IF ( __n > 4, [Lines] - __was )
+		formatString: #,0;-#,0;0
+
+	measure 'Net additions' = VAR __n = [Quarter number] RETURN IF ( __n > 1, [Lines] - SUMX ( FILTER ( ALL ( Subscriptions ), Subscriptions[Period] = __n - 1 ), Subscriptions[Home lines] + Subscriptions[Business lines] ) )
+		formatString: #,0
+
+	measure 'Lines growth' = DIVIDE ( [Lines], SUMX ( FILTER ( ALL ( Subscriptions ), Subscriptions[Period] = 1 ), Subscriptions[Home lines] + Subscriptions[Business lines] ) ) - 1
+		formatString: 0%
+
+	column Quarter
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Quarter
+
+	column Operator
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Operator
+
+	column Period
+		dataType: int64
+		isHidden
+		summarizeBy: none
+		sourceColumn: Period
+
+	column 'Home lines'
+		dataType: int64
+		isHidden
+		summarizeBy: none
+		sourceColumn: Home lines
+
+	column 'Business lines'
+		dataType: int64
+		isHidden
+		summarizeBy: none
+		sourceColumn: Business lines
+
+	partition Subscriptions = m
+		mode: import
+		source =
+				let
+					Source = #table(type table [#"Quarter" = text, #"Operator" = text, #"Period" = Int64.Type, #"Home lines" = Int64.Type, #"Business lines" = Int64.Type], {
+					{"2024 Q2", "بتلكو", 1, 125740, 1085},
+					{"2024 Q3", "بتلكو", 2, 125853, 1045},
+					{"2024 Q4", "بتلكو", 3, 125681, 986},
+					{"2025 Q1", "بتلكو", 4, 125647, 971},
+					{"2025 Q2", "بتلكو", 5, 125534, 960},
+					{"2025 Q3", "بتلكو", 6, 124740, 894},
+					{"2025 Q4", "بتلكو", 7, 123940, 847},
+					{"2026 Q1", "بتلكو", 8, 123677, 823},
+					{"2026 Q2", "بتلكو", 9, 123023, 799},
+					{"2024 Q2", "زين", 1, 17362, 2148},
+					{"2024 Q3", "زين", 2, 18243, 2437},
+					{"2024 Q4", "زين", 3, 19345, 2540},
+					{"2025 Q1", "زين", 4, 19972, 2807},
+					{"2025 Q2", "زين", 5, 20717, 3372},
+					{"2025 Q3", "زين", 6, 21469, 3795},
+					{"2025 Q4", "زين", 7, 22067, 4379},
+					{"2026 Q1", "زين", 8, 22553, 4585},
+					{"2026 Q2", "زين", 9, 22902, 4862},
+					{"2024 Q2", "إس تي سي", 1, 13649, 3007},
+					{"2024 Q3", "إس تي سي", 2, 13237, 4052},
+					{"2024 Q4", "إس تي سي", 3, 12886, 3550},
+					{"2025 Q1", "إس تي سي", 4, 12661, 3697},
+					{"2025 Q2", "إس تي سي", 5, 13147, 3907},
+					{"2025 Q3", "إس تي سي", 6, 14397, 4212},
+					{"2025 Q4", "إس تي سي", 7, 15163, 4466},
+					{"2026 Q1", "إس تي سي", 8, 15293, 4623},
+					{"2026 Q2", "إس تي سي", 9, 15876, 4719},
+					{"2024 Q2", "مشغلون آخرون", 1, 10120, 4265},
+					{"2024 Q3", "مشغلون آخرون", 2, 10368, 4313},
+					{"2024 Q4", "مشغلون آخرون", 3, 10450, 4176},
+					{"2025 Q1", "مشغلون آخرون", 4, 10450, 4176},
+					{"2025 Q2", "مشغلون آخرون", 5, 10450, 4176},
+					{"2025 Q3", "مشغلون آخرون", 6, 10450, 4176},
+					{"2025 Q4", "مشغلون آخرون", 7, 10450, 4176},
+					{"2026 Q1", "مشغلون آخرون", 8, 10450, 4176},
+					{"2026 Q2", "مشغلون آخرون", 9, 10450, 4176}
+					})
+				in
+					Source

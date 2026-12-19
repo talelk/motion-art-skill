@@ -1,0 +1,29 @@
+{
+  "version": "1.0.0.0",
+  "author": {
+    "name": "Power BI Motion",
+    "email": "support@example.com"
+  },
+  "visual": {
+    "name": "motionIntelligence",
+    "displayName": "Motion Intelligence",
+    "guid": "motionIntelligence6D41F8A2C95E4B07B3E86A1D70C2F594",
+    "visualClassName": "Visual",
+    "version": "1.0.0.0",
+    "description": "One cloud of light that takes the shape of a brain, a stream, a globe or a signal, driven by one text measure.",
+    "supportUrl": "https://example.com/support",
+    "gitHubUrl": ""
+  },
+  "resources": [
+    {
+      "resourceId": "rId0",
+      "sourceType": 5,
+      "file": "resources/motionIntelligence6D41F8A2C95E4B07B3E86A1D70C2F594.pbiviz.json"
+    }
+  ],
+  "metadata": {
+    "pbivizjson": {
+      "resourceId": "rId0"
+    }
+  }
+}

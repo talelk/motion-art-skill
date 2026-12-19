@@ -1,0 +1,101 @@
+{
+  "dataRoles": [
+    {
+      "name": "Scene",
+      "displayName": "Scene text",
+      "kind": "Measure"
+    },
+    {
+      "name": "Before",
+      "displayName": "Scene text of the page before",
+      "kind": "Measure"
+    }
+  ],
+  "dataViewMappings": [
+    {
+      "conditions": [
+        {
+          "Scene": {
+            "max": 1
+          },
+          "Before": {
+            "max": 1
+          }
+        }
+      ],
+      "table": {
+        "rows": {
+          "select": [
+            {
+              "for": {
+                "in": "Scene"
+              }
+            },
+            {
+              "for": {
+                "in": "Before"
+              }
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "objects": {
+    "look": {
+      "displayName": "Look",
+      "properties": {
+        "view": {
+          "displayName": "Form",
+          "type": {
+            "enumeration": [
+              {
+                "value": "brain",
+                "displayName": "Brain"
+              },
+              {
+                "value": "flow",
+                "displayName": "Stream"
+              },
+              {
+                "value": "globe",
+                "displayName": "Globe"
+              },
+              {
+                "value": "signal",
+                "displayName": "Signal"
+              }
+            ]
+          }
+        },
+        "from": {
+          "displayName": "Form of the page before",
+          "type": {
+            "enumeration": [
+              {
+                "value": "brain",
+                "displayName": "Brain"
+              },
+              {
+                "value": "flow",
+                "displayName": "Stream"
+              },
+              {
+                "value": "globe",
+                "displayName": "Globe"
+              },
+              {
+                "value": "signal",
+                "displayName": "Signal"
+              }
+            ]
+          }
+        }
+      }
+    }
+  },
+  "privileges": [],
+  "supportsKeyboardFocus": true,
+  "supportsLandingPage": true,
+  "supportsEmptyDataView": true
+}

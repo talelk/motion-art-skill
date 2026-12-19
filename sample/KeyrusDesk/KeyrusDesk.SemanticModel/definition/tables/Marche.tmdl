@@ -1,0 +1,70 @@
+table Marche
+
+	column Semestre
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Semestre
+
+	column N
+		dataType: int64
+		isHidden
+		summarizeBy: none
+		sourceColumn: N
+
+	column L1
+		dataType: string
+		summarizeBy: none
+		sourceColumn: L1
+
+	column L2
+		dataType: string
+		summarizeBy: none
+		sourceColumn: L2
+
+	column Valeur
+		dataType: double
+		isHidden
+		summarizeBy: none
+		sourceColumn: Valeur
+
+	column A
+		dataType: double
+		isHidden
+		summarizeBy: none
+		sourceColumn: A
+
+	column B
+		dataType: double
+		isHidden
+		summarizeBy: none
+		sourceColumn: B
+
+	column C
+		dataType: double
+		isHidden
+		summarizeBy: none
+		sourceColumn: C
+
+	column D
+		dataType: double
+		isHidden
+		summarizeBy: none
+		sourceColumn: D
+
+	partition Marche = m
+		mode: import
+		source =
+				let
+					Source = #table(type table [#"Semestre" = text, #"N" = Int64.Type, #"L1" = text, #"L2" = text, #"Valeur" = number, #"A" = number, #"B" = number, #"C" = number, #"D" = number], {
+					{"2025 S1", 1, "Opérationnel", "courant", 2.6, 0, 2.6, 0, 2.6},
+					{"2025 S1", 2, "Plus-value", "Life Sciences", 16.2, 2.6, 18.8, 2.6, 2.6},
+					{"2025 S1", 3, "Autres éléments", "opérationnels", -4.1, 18.8, 14.7, 2.6, -1.5},
+					{"2025 S1", 4, "Financier,", "impôts et divers", -3.7, 14.7, 11.0, -1.5, -5.2},
+					{"2025 S1", 5, "Résultat", "net", 11.0, 0, 11.0, 0, -5.2},
+					{"2026 S1", 1, "Opérationnel", "courant", 4.7, 0, 4.7, 0, 4.7},
+					{"2026 S1", 3, "Autres éléments", "opérationnels", -2.1, 4.7, 2.6, 4.7, 2.6},
+					{"2026 S1", 4, "Financier,", "impôts et divers", -2.2, 2.6, 0.4, 2.6, 0.4},
+					{"2026 S1", 5, "Résultat", "net", 0.4, 0, 0.4, 0, 0.4}
+					})
+				in
+					Source
