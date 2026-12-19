@@ -1,0 +1,20 @@
+table Retraits
+
+	column '737 remplacés'
+		dataType: int64
+		isHidden
+		summarizeBy: none
+		sourceColumn: 737 remplacés
+
+	partition Retraits = m
+		mode: import
+		source =
+				let
+					Source = #table(type table [#"737 remplacés" = Int64.Type], {
+					{0},
+					{9},
+					{18},
+					{27}
+					})
+				in
+					Source

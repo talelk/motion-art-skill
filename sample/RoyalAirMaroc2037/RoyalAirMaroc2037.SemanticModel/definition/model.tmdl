@@ -1,0 +1,19 @@
+model Model
+	culture: fr-FR
+	defaultPowerBIDataSourceVersion: powerBI_V3
+	sourceQueryCulture: fr-FR
+
+annotation __PBI_TimeIntelligenceEnabled = 0
+
+ref table Jalons
+ref table Desk
+ref table Theme
+ref table Rythme
+ref table Retraits
+ref table Annees
+ref table Continents
+ref table Villes
+ref table Départs
+ref table Causes
+ref table Comptes
+ref table Recette

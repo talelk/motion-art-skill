@@ -1,0 +1,16 @@
+{"duration": 72, "cursor": "#2B1318", "steps": [
+  [0, "Le plan", [null], ""],
+  [8, "Le plan", [2023], "2023"],
+  [12, "Le plan", [2027], "2027"],
+  [16, "Le plan", [2030], "2030"],
+  [20.5, "Le plan", [2037], "2037"],
+  [25, "La cadence", [15, 27], "La cadence"],
+  [32, "La cadence", [10, 27], "10"],
+  [37, "La cadence", [15, 0], "15"],
+  [42, "Le réseau", [null], "Le réseau"],
+  [48, "Le réseau", ["Afrique"], "Afrique"],
+  [52, "Le réseau", ["Asie"], "Asie"],
+  [56, "Les recettes", ["2026, prévu"], "Les recettes"],
+  [62, "Les recettes", ["2023"], "2023"],
+  [66.5, "Le plan", [null], "Nuit", {"dark": true}]
+]}

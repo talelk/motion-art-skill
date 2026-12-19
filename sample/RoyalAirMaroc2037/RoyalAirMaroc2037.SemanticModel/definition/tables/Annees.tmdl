@@ -1,0 +1,43 @@
+table Annees
+
+	/// 88 avions fin 2027, plus les livraisons au rythme choisi, moins les 737-800 remplacés, étalés sur dix ans. Calculé.
+	measure 'Avions calculés' = VAR __p = SELECTEDVALUE ( Rythme[Par année], 15 ) VAR __r = SELECTEDVALUE ( Retraits[737 remplacés], 27 ) VAR __i = SELECTEDVALUE ( Annees[Rang] ) RETURN IF ( ISBLANK ( __i ), BLANK (), ( 88 + __p * __i - ROUND ( __r * __i / 10, 0 ) ) )
+		formatString: #,0
+
+	/// Livraisons cumulées depuis 2028 au rythme choisi. Calculé.
+	measure 'Livrés' = VAR __p = SELECTEDVALUE ( Rythme[Par année], 15 ) VAR __i = SELECTEDVALUE ( Annees[Rang] ) RETURN IF ( ISBLANK ( __i ), BLANK (), __p * __i )
+		formatString: #,0
+
+	measure 'Reste à gagner' = VAR __f = [Avions calculés] RETURN IF ( ISBLANK ( __f ), BLANK (), __f - 200 )
+		formatString: +#,0;-#,0;0
+
+	column 'Année civile'
+		dataType: int64
+		isHidden
+		summarizeBy: none
+		sourceColumn: Année civile
+
+	column Rang
+		dataType: int64
+		isHidden
+		summarizeBy: none
+		sourceColumn: Rang
+
+	partition Annees = m
+		mode: import
+		source =
+				let
+					Source = #table(type table [#"Année civile" = Int64.Type, #"Rang" = Int64.Type], {
+					{2028, 1},
+					{2029, 2},
+					{2030, 3},
+					{2031, 4},
+					{2032, 5},
+					{2033, 6},
+					{2034, 7},
+					{2035, 8},
+					{2036, 9},
+					{2037, 10}
+					})
+				in
+					Source

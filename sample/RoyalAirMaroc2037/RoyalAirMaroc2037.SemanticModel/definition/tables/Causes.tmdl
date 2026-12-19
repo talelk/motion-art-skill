@@ -1,0 +1,59 @@
+table Causes
+
+	measure 'Au départ' = VAR __b = SELECTEDVALUE ( 'Départs'[Départ], "2026, prévu" ) VAR __c = SELECTEDVALUE ( Causes[Cause] ) RETURN MAXX ( FILTER ( ALL ( Causes ), Causes[Départ] = __b && Causes[Cause] = __c ), Causes[Avant] )
+
+	measure 'En 2037' = VAR __b = SELECTEDVALUE ( 'Départs'[Départ], "2026, prévu" ) VAR __c = SELECTEDVALUE ( Causes[Cause] ) RETURN MAXX ( FILTER ( ALL ( Causes ), Causes[Départ] = __b && Causes[Cause] = __c ), Causes[Après] )
+
+	/// Part de la cause dans la hausse des recettes jusqu'à 94 Md DH. Partage logarithmique : les trois parts donnent la hausse exacte. Calculé.
+	measure 'Hausse Md DH' = VAR __b = SELECTEDVALUE ( 'Départs'[Départ], "2026, prévu" ) VAR __c = SELECTEDVALUE ( Causes[Cause] ) RETURN MAXX ( FILTER ( ALL ( Causes ), Causes[Départ] = __b && Causes[Cause] = __c ), Causes[Effet] )
+		formatString: +0.0
+
+	column Départ
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Départ
+
+	column Cause
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Cause
+
+	column Rang
+		dataType: int64
+		isHidden
+		summarizeBy: none
+		sourceColumn: Rang
+
+	column Effet
+		dataType: double
+		isHidden
+		summarizeBy: none
+		sourceColumn: Effet
+
+	column Avant
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Avant
+
+	column Après
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Après
+
+	partition Causes = m
+		mode: import
+		source =
+				let
+					Source = #table(type table [#"Départ" = text, #"Cause" = text, #"Rang" = Int64.Type, #"Effet" = number, #"Avant" = text, #"Après" = text], {
+					{"2023", "Plus d'avions", 1, 65.9224, "50", "200"},
+					{"2023", "Voyageurs par avion", 2, 4.412, "144 000", "158 000"},
+					{"2023", "Recette par voyageur", 3, 3.9585, "2 737", "2 975"},
+					{"2024", "Plus d'avions", 1, 64.3454, "52", "200"},
+					{"2024", "Voyageurs par avion", 2, 4.9966, "142 000", "158 000"},
+					{"2024", "Recette par voyageur", 3, 4.7141, "2 695", "2 975"},
+					{"2026, prévu", "Plus d'avions", 1, 51.7989, "74", "200"},
+					{"2026, prévu", "Voyageurs par avion", 2, 11.9248, "126 000", "158 000"},
+					{"2026, prévu", "Recette par voyageur", 3, 5.2763, "2 688", "2 975"}
+					})
+				in
+					Source

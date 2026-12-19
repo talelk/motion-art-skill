@@ -1,0 +1,47 @@
+table Comptes
+
+	measure '2024 (MDH)' = SUM ( Comptes[MDH 2024] )
+		formatString: #,0
+
+	measure '2025 (MDH)' = SUM ( Comptes[MDH 2025] )
+		formatString: #,0
+
+	measure 'Variation' = DIVIDE ( [2025 (MDH)], [2024 (MDH)] ) - 1
+		formatString: +0 %;-0 %
+
+	column Poste
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Poste
+
+	column 'MDH 2024'
+		dataType: int64
+		isHidden
+		summarizeBy: none
+		sourceColumn: MDH 2024
+
+	column 'MDH 2025'
+		dataType: int64
+		isHidden
+		summarizeBy: none
+		sourceColumn: MDH 2025
+
+	column Ordre
+		dataType: int64
+		isHidden
+		summarizeBy: none
+		sourceColumn: Ordre
+
+	partition Comptes = m
+		mode: import
+		source =
+				let
+					Source = #table(type table [#"Poste" = text, #"MDH 2024" = Int64.Type, #"MDH 2025" = Int64.Type, #"Ordre" = Int64.Type], {
+					{"Chiffre d'affaires", 19944, 21529, 1},
+					{"Résultat d'exploitation", 605, 1625, 2},
+					{"Résultat net", 473, 1336, 3},
+					{"Investissements", 291, 3578, 4},
+					{"Dette", 6028, 6926, 5}
+					})
+				in
+					Source

@@ -109,6 +109,8 @@ def check_model(b):
     """Names used twice, DAX mistakes, tables without a source and totals that do not add up. Stops the build with every problem found."""
     seen, out = set(), []
     for table, ms in b.MEASURES.items():
+        if table not in b.TABLES:  # its measures would be left out of the model, and the preview would still draw them
+            out.append(f"{table}: holds measures and is not in TABLES, so Power BI would not receive them")
         own = {m.casefold() for m in ms}
         clash = own & {c.casefold() for c, _ in b.TABLES.get(table, ([], []))[0]} | own & seen
         out += [f"{table}: names used twice {sorted(clash)}"] if clash else []

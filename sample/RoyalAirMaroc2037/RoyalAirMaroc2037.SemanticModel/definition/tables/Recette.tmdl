@@ -1,0 +1,74 @@
+table Recette
+
+	measure 'Recette obtenu' = SWITCH ( SELECTEDVALUE ( 'Recette'[N] ), 1, FORMAT ( [Avions de l'étape], "0", "en-US" ), 2, FORMAT ( CALCULATE ( [Avions visés], Jalons[Année] = 2037 ), "0", "en-US" ), 3, FORMAT ( CALCULATE ( [Avions calculés], Annees[Rang] = 10 ), "0", "en-US" ), 4, FORMAT ( [Nouvelles lignes], "0", "en-US" ), 5, FORMAT ( CALCULATE ( [2025 (MDH)], Comptes[Ordre] = 1 ), "0", "en-US" ), 6, FORMAT ( CALCULATE ( SUM ( Causes[Effet] ), Causes[Départ] = "2026, prévu", Causes[Rang] = 1 ), "0.00", "en-US" ), 7, FORMAT ( LEN ( [Card fond] ), "0", "en-US" ), 8, FORMAT ( LEN ( [Card rosace fond] ), "0", "en-US" ), 9, FORMAT ( LEN ( [Card rosace] ), "0", "en-US" ), 10, FORMAT ( LEN ( CALCULATE ( [Card rosace], 'Jalons'[Année] = 2037, 'Theme'[Theme] = "Nuit" ) ), "0", "en-US" ), 11, FORMAT ( LEN ( [Card plan titre] ), "0", "en-US" ), 12, FORMAT ( LEN ( CALCULATE ( [Card plan titre], 'Jalons'[Année] = 2037, 'Theme'[Theme] = "Nuit" ) ), "0", "en-US" ), 13, FORMAT ( LEN ( [Card promesses] ), "0", "en-US" ), 14, FORMAT ( LEN ( [Card légende] ), "0", "en-US" ), 15, FORMAT ( LEN ( [Card plateau années] ), "0", "en-US" ), 16, FORMAT ( LEN ( [Card source plan] ), "0", "en-US" ), 17, FORMAT ( LEN ( [Card note plan] ), "0", "en-US" ), 18, FORMAT ( LEN ( [Card montée ciel] ), "0", "en-US" ), 19, FORMAT ( LEN ( [Card montée] ), "0", "en-US" ), 20, FORMAT ( LEN ( [Card montée titre] ), "0", "en-US" ), 21, FORMAT ( LEN ( [Card leviers] ), "0", "en-US" ), 22, FORMAT ( LEN ( [Card source cadence] ), "0", "en-US" ), 23, FORMAT ( LEN ( [Card réseau carte] ), "0", "en-US" ), 24, FORMAT ( LEN ( [Card réseau routes] ), "0", "en-US" ), 25, FORMAT ( LEN ( [Card réseau titre] ), "0", "en-US" ), 26, FORMAT ( LEN ( CALCULATE ( [Card réseau titre], 'Continents'[Continent] = "Europe", 'Theme'[Theme] = "Nuit" ) ), "0", "en-US" ), 27, FORMAT ( LEN ( [Card plateau continents] ), "0", "en-US" ), 28, FORMAT ( LEN ( [Card source réseau] ), "0", "en-US" ), 29, FORMAT ( LEN ( [Card jet] ), "0", "en-US" ), 30, FORMAT ( LEN ( [Card cabine] ), "0", "en-US" ), 31, FORMAT ( LEN ( [Card recettes titre] ), "0", "en-US" ), 32, FORMAT ( LEN ( [Card plateau départ] ), "0", "en-US" ), 33, FORMAT ( LEN ( [Card causes tête] ), "0", "en-US" ), 34, FORMAT ( LEN ( [Card comptes tête] ), "0", "en-US" ), 35, FORMAT ( LEN ( [Card source recettes] ), "0", "en-US" ), "" )
+
+	measure 'Recette verdict' = SWITCH ( SELECTEDVALUE ( 'Recette'[N] ), 1, IF ( ABS ( [Avions de l'étape] - 70 ) <= 0.0005, "OK", "KO" ), 2, IF ( ABS ( CALCULATE ( [Avions visés], Jalons[Année] = 2037 ) - 200 ) <= 0.0005, "OK", "KO" ), 3, IF ( ABS ( CALCULATE ( [Avions calculés], Annees[Rang] = 10 ) - 211 ) <= 0.0005, "OK", "KO" ), 4, IF ( ABS ( [Nouvelles lignes] - 106 ) <= 0.0005, "OK", "KO" ), 5, IF ( ABS ( CALCULATE ( [2025 (MDH)], Comptes[Ordre] = 1 ) - 21529 ) <= 0.0215, "OK", "KO" ), 6, IF ( ABS ( CALCULATE ( SUM ( Causes[Effet] ), Causes[Départ] = "2026, prévu", Causes[Rang] = 1 ) - 51.8000 ) <= 0.0100, "OK", "KO" ), 7, IF ( ABS ( LEN ( [Card fond] ) - 18925 ) <= 48, "OK", "KO" ), 8, IF ( ABS ( LEN ( [Card rosace fond] ) - 18390 ) <= 46, "OK", "KO" ), 9, IF ( ABS ( LEN ( [Card rosace] ) - 17788 ) <= 45, "OK", "KO" ), 10, IF ( ABS ( LEN ( CALCULATE ( [Card rosace], 'Jalons'[Année] = 2037, 'Theme'[Theme] = "Nuit" ) ) - 17784 ) <= 45, "OK", "KO" ), 11, IF ( ABS ( LEN ( [Card plan titre] ) - 4934 ) <= 13, "OK", "KO" ), 12, IF ( ABS ( LEN ( CALCULATE ( [Card plan titre], 'Jalons'[Année] = 2037, 'Theme'[Theme] = "Nuit" ) ) - 4959 ) <= 13, "OK", "KO" ), 13, IF ( ABS ( LEN ( [Card promesses] ) - 13223 ) <= 34, "OK", "KO" ), 14, IF ( ABS ( LEN ( [Card légende] ) - 5627 ) <= 15, "OK", "KO" ), 15, IF ( ABS ( LEN ( [Card plateau années] ) - 3650 ) <= 10, "OK", "KO" ), 16, IF ( ABS ( LEN ( [Card source plan] ) - 3700 ) <= 10, "OK", "KO" ), 17, IF ( ABS ( LEN ( [Card note plan] ) - 3912 ) <= 10, "OK", "KO" ), 18, IF ( ABS ( LEN ( [Card montée ciel] ) - 11314 ) <= 29, "OK", "KO" ), 19, IF ( ABS ( LEN ( [Card montée] ) - 11381 ) <= 29, "OK", "KO" ), 20, IF ( ABS ( LEN ( [Card montée titre] ) - 4298 ) <= 11, "OK", "KO" ), 21, IF ( ABS ( LEN ( [Card leviers] ) - 3817 ) <= 10, "OK", "KO" ), 22, IF ( ABS ( LEN ( [Card source cadence] ) - 3939 ) <= 10, "OK", "KO" ), 23, IF ( ABS ( LEN ( [Card réseau carte] ) - 29526 ) <= 74, "OK", "KO" ), 24, IF ( ABS ( LEN ( [Card réseau routes] ) - 15473 ) <= 39, "OK", "KO" ), 25, IF ( ABS ( LEN ( [Card réseau titre] ) - 11453 ) <= 29, "OK", "KO" ), 26, IF ( ABS ( LEN ( CALCULATE ( [Card réseau titre], 'Continents'[Continent] = "Europe", 'Theme'[Theme] = "Nuit" ) ) - 11460 ) <= 29, "OK", "KO" ), 27, IF ( ABS ( LEN ( [Card plateau continents] ) - 3522 ) <= 9, "OK", "KO" ), 28, IF ( ABS ( LEN ( [Card source réseau] ) - 3761 ) <= 10, "OK", "KO" ), 29, IF ( ABS ( LEN ( [Card jet] ) - 5310 ) <= 14, "OK", "KO" ), 30, IF ( ABS ( LEN ( [Card cabine] ) - 9192 ) <= 23, "OK", "KO" ), 31, IF ( ABS ( LEN ( [Card recettes titre] ) - 3767 ) <= 10, "OK", "KO" ), 32, IF ( ABS ( LEN ( [Card plateau départ] ) - 3618 ) <= 10, "OK", "KO" ), 33, IF ( ABS ( LEN ( [Card causes tête] ) - 3672 ) <= 10, "OK", "KO" ), 34, IF ( ABS ( LEN ( [Card comptes tête] ) - 3679 ) <= 10, "OK", "KO" ), 35, IF ( ABS ( LEN ( [Card source recettes] ) - 4054 ) <= 11, "OK", "KO" ), BLANK () )
+
+	measure 'Recette couleur' = IF ( [Recette verdict] = "OK", "#0F7B4F", "#B3261E" )
+
+	measure 'Recette noir' = "#16202C"
+
+	measure 'Recette blanc' = "#FFFFFF"
+
+	measure 'Card recette' = VAR __ok = COUNTROWS ( FILTER ( ALL ( 'Recette' ), [Recette verdict] = "OK" ) ) + 0 VAR __svg = "<svg xmlns='http://www.w3.org/2000/svg' width='1360' height='108' viewBox='0 0 1360 108'>" & "<style>text{font-family:'Segoe UI',Selawik,Arial,sans-serif}@keyframes go{to{transform:translateX(220px)}}.go{animation:go 2.4s ease-in-out infinite alternate}</style><rect width='1360' height='108' rx='10' style='fill:#F3F6F9'/><circle cx='54' cy='54' r='26' style='fill:" & IF ( __ok = 35, "#0F7B4F", "#B3261E" ) & "'/><path d='" & IF ( __ok = 35, "M42 55l8 8l16 -17", "M44 44l20 20M64 44l-20 20" ) & "' fill='none' stroke='#FFFFFF' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'/><text x='98' y='50' style='font-size:24px;font-weight:600;fill:#16202C'>" & KR.Svg.Text ( __ok & " / 35 contrôles réussis" ) & "</text><text x='98' y='76' style='font-size:14px;fill:#5A6675'>" & KR.Svg.Text ( IF ( __ok = 35, "Le moteur de Power BI donne les valeurs attendues.", "Regarder les lignes KO du tableau." ) ) & "</text><text x='760' y='42' style='font-size:14px;fill:#16202C'>Lettres à vérifier : é è ç à œ, R&amp;D, l'été, 12 %</text><text x='760' y='76' style='font-size:14px;fill:#16202C'>Ce point doit se déplacer sans arrêt.</text><path d='M1080 71h220' stroke='#C9D3DC' stroke-width='3'/><circle class='go' cx='1080' cy='71' r='8' style='fill:#0F7B4F'/></svg>" RETURN "data:image/svg+xml;utf8," & SUBSTITUTE ( SUBSTITUTE ( __svg, "%", "%25" ), "#", "%23" )
+		dataCategory: ImageUrl
+		displayFolder: Pictures
+
+	column N
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: N
+
+	column Controle
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Controle
+
+	column Attendu
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Attendu
+
+	partition Recette = m
+		mode: import
+		source =
+				let
+					Source = #table(type table [#"N" = Int64.Type, #"Controle" = text, #"Attendu" = text], {
+					{1, "Avions en service", "70"},
+					{2, "Avions visés en 2037", "200"},
+					{3, "Avions en 2037, 15 par an et 27 retraits", "211"},
+					{4, "Nouvelles lignes annoncées", "106"},
+					{5, "Chiffre d'affaires 2025, MDH", "21529"},
+					{6, "Hausse due aux avions depuis 2026, Md DH", "51.80"},
+					{7, "Image fond, sans choix", "18925"},
+					{8, "Image rosace fond, sans choix", "18390"},
+					{9, "Image rosace, sans choix", "17788"},
+					{10, "Image rosace, avec choix", "17784"},
+					{11, "Image plan titre, sans choix", "4934"},
+					{12, "Image plan titre, avec choix", "4959"},
+					{13, "Image promesses, sans choix", "13223"},
+					{14, "Image légende, sans choix", "5627"},
+					{15, "Image plateau années, sans choix", "3650"},
+					{16, "Image source plan, sans choix", "3700"},
+					{17, "Image note plan, sans choix", "3912"},
+					{18, "Image montée ciel, sans choix", "11314"},
+					{19, "Image montée, sans choix", "11381"},
+					{20, "Image montée titre, sans choix", "4298"},
+					{21, "Image leviers, sans choix", "3817"},
+					{22, "Image source cadence, sans choix", "3939"},
+					{23, "Image réseau carte, sans choix", "29526"},
+					{24, "Image réseau routes, sans choix", "15473"},
+					{25, "Image réseau titre, sans choix", "11453"},
+					{26, "Image réseau titre, avec choix", "11460"},
+					{27, "Image plateau continents, sans choix", "3522"},
+					{28, "Image source réseau, sans choix", "3761"},
+					{29, "Image jet, sans choix", "5310"},
+					{30, "Image cabine, sans choix", "9192"},
+					{31, "Image recettes titre, sans choix", "3767"},
+					{32, "Image plateau départ, sans choix", "3618"},
+					{33, "Image causes tête, sans choix", "3672"},
+					{34, "Image comptes tête, sans choix", "3679"},
+					{35, "Image source recettes, sans choix", "4054"}
+					})
+				in
+					Source

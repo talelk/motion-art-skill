@@ -1,0 +1,65 @@
+table Villes
+
+	/// Grand cercle depuis Casablanca, en km, arrondi à la dizaine. Calculé.
+	measure 'Distance' = SUM ( Villes[Distance km] )
+		formatString: #,0
+
+	column Ville
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Ville
+
+	column Continent
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Continent
+
+	column État
+		dataType: string
+		summarizeBy: none
+		sourceColumn: État
+
+	column 'Distance km'
+		dataType: int64
+		isHidden
+		summarizeBy: none
+		sourceColumn: Distance km
+
+	column Ordre
+		dataType: int64
+		isHidden
+		summarizeBy: none
+		sourceColumn: Ordre
+
+	partition Villes = m
+		mode: import
+		source =
+				let
+					Source = #table(type table [#"Ville" = text, #"Continent" = text, #"État" = text, #"Distance km" = Int64.Type, #"Ordre" = Int64.Type], {
+					{"Manchester", "Europe", "Desservie", 2280.0, 1},
+					{"Munich", "Europe", "Desservie", 2290.0, 1},
+					{"Zurich", "Europe", "Desservie", 2060.0, 1},
+					{"Naples", "Europe", "Desservie", 2100.0, 1},
+					{"Saint-Pétersbourg", "Europe", "Desservie", 4030.0, 1},
+					{"N'Djamena", "Afrique", "Desservie", 3300.0, 1},
+					{"Abuja", "Afrique", "Desservie", 3110.0, 1},
+					{"Tripoli", "Afrique", "Avril 2026", 1930.0, 2},
+					{"Nairobi", "Afrique", "Visée 2027", 6030.0, 3},
+					{"Johannesburg", "Afrique", "Visée 2027", 7620.0, 3},
+					{"Sal", "Afrique", "Visée 2027", 2400.0, 3},
+					{"Oran", "Afrique", "Visée 2037", 690.0, 4},
+					{"Khartoum", "Afrique", "Visée 2037", 4490.0, 4},
+					{"Kigali", "Afrique", "Visée 2037", 5560.0, 4},
+					{"Dar es Salaam", "Afrique", "Visée 2037", 6650.0, 4},
+					{"Addis-Abeba", "Afrique", "Visée 2037", 5450.0, 4},
+					{"Los Angeles", "Amériques", "Desservie", 9600.0, 1},
+					{"São Paulo", "Amériques", "Desservie", 7560.0, 1},
+					{"Pékin", "Asie", "Desservie", 10040.0, 1},
+					{"New Delhi", "Asie", "Visée 2037", 7870.0, 4},
+					{"Kuala Lumpur", "Asie", "Visée 2037", 11590.0, 4},
+					{"Shanghai", "Asie", "Visée 2037", 11060.0, 4},
+					{"Tokyo", "Asie", "Visée 2037", 11620.0, 4},
+					{"Séoul", "Asie", "Visée 2037", 10830.0, 4}
+					})
+				in
+					Source

@@ -1,0 +1,3 @@
+relationship villes_continents
+	fromColumn: Villes.Continent
+	toColumn: Continents.Continent

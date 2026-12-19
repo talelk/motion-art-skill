@@ -1,0 +1,34 @@
+table Continents
+
+	measure 'Nouvelles lignes' = SUM ( Continents[Lignes] )
+		formatString: #,0
+
+	column Continent
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Continent
+
+	column Lignes
+		dataType: int64
+		isHidden
+		summarizeBy: none
+		sourceColumn: Lignes
+
+	column Rang
+		dataType: int64
+		isHidden
+		summarizeBy: none
+		sourceColumn: Rang
+
+	partition Continents = m
+		mode: import
+		source =
+				let
+					Source = #table(type table [#"Continent" = text, #"Lignes" = Int64.Type, #"Rang" = Int64.Type], {
+					{"Europe", 73, 1},
+					{"Afrique", 12, 2},
+					{"Amériques", 13, 3},
+					{"Asie", 8, 4}
+					})
+				in
+					Source

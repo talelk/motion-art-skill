@@ -1,0 +1,36 @@
+table Départs
+
+	column Départ
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Départ
+
+	column Parc
+		dataType: int64
+		isHidden
+		summarizeBy: none
+		sourceColumn: Parc
+
+	column 'Voyageurs M'
+		dataType: double
+		isHidden
+		summarizeBy: none
+		sourceColumn: Voyageurs M
+
+	column 'Recettes Md'
+		dataType: double
+		isHidden
+		summarizeBy: none
+		sourceColumn: Recettes Md
+
+	partition Départs = m
+		mode: import
+		source =
+				let
+					Source = #table(type table [#"Départ" = text, #"Parc" = Int64.Type, #"Voyageurs M" = number, #"Recettes Md" = number], {
+					{"2023", 50, 7.2, 19.707},
+					{"2024", 52, 7.4, 19.944},
+					{"2026, prévu", 74, 9.3, 25.0}
+					})
+				in
+					Source

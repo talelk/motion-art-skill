@@ -1,0 +1,45 @@
+table Jalons
+
+	/// Avions de l'année choisie, ou les 70 en service au 26 septembre 2026 sans choix.
+	measure 'Avions de l''étape' = VAR __y = SELECTEDVALUE ( Jalons[Année] ) RETURN IF ( ISBLANK ( __y ), 70, CALCULATE ( SUM ( Jalons[Avions] ), ALL ( Jalons ), Jalons[Année] = __y ) )
+		formatString: #,0
+
+	measure 'Étape précédente' = VAR __y = SELECTEDVALUE ( Jalons[Année] ) RETURN MAXX ( FILTER ( ALL ( Jalons ), Jalons[Année] < __y ), Jalons[Année] )
+		formatString: 0
+
+	/// Avions ajoutés depuis l'étape précédente, divisés par le nombre d'années. Calculé.
+	measure 'Avions par an' = VAR __y = SELECTEDVALUE ( Jalons[Année] ) VAR __b = [Étape précédente] VAR __n = CALCULATE ( SUM ( Jalons[Avions] ), ALL ( Jalons ), Jalons[Année] = __y ) VAR __m = CALCULATE ( SUM ( Jalons[Avions] ), ALL ( Jalons ), Jalons[Année] = __b ) RETURN IF ( ISBLANK ( __y ) || ISBLANK ( __b ), BLANK (), DIVIDE ( __n - __m, __y - __b ) )
+		formatString: 0.0
+
+	measure 'Avions visés' = SUM ( Jalons[Avions] )
+		formatString: #,0
+
+	column Année
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: Année
+
+	column Avions
+		dataType: int64
+		isHidden
+		summarizeBy: none
+		sourceColumn: Avions
+
+	column Étape
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Étape
+
+	partition Jalons = m
+		mode: import
+		source =
+				let
+					Source = #table(type table [#"Année" = Int64.Type, #"Avions" = Int64.Type, #"Étape" = text], {
+					{2023, 50, "À la signature"},
+					{2026, 74, "Prévu fin 2026"},
+					{2027, 88, "Prévu en 2027"},
+					{2030, 130, "Coupe du monde"},
+					{2037, 200, "Fin du plan"}
+					})
+				in
+					Source
