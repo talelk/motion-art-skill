@@ -37,14 +37,17 @@ def tool(name, *args):
     return subprocess.run([str(c) for c in command], capture_output=True, text=True, env=os.environ | {"PYTHONDONTWRITEBYTECODE": "1"})
 
 
+DOCS = [SKILL / "SKILL.md", SKILL / "README.md", *(SKILL / "references").glob("*.md")]
+
+
 class Documents(unittest.TestCase):
     def test_links_lead_somewhere(self):
-        for doc in [SKILL / "SKILL.md", *(SKILL / "references").glob("*.md")]:
+        for doc in DOCS:
             for link in re.findall(r"\]\((?!https?:|#)([^)#]+)", doc.read_text()):
                 self.assertTrue((doc.parent / link).exists(), f"{doc.name} -> {link}")
 
     def test_named_files_exist(self):
-        for doc in [SKILL / "SKILL.md", *(SKILL / "references").glob("*.md")]:
+        for doc in DOCS:
             for name in re.findall(r"(?<![\w/])((?:scripts|assets)/[\w./-]+\w)", doc.read_text()):
                 self.assertTrue((SKILL / name).exists(), f"{doc.name} names {name}")
 
