@@ -30,7 +30,13 @@ The skill can also make one animated card, a brand theme, a floor plan, a what-i
 
 ## Install
 
-Copy the whole `powerbi-motion` folder to `~/.claude/skills/powerbi-motion` for Claude Code. Another agent that reads `SKILL.md` files needs it in its own skills folder.
+Copy the `powerbi-motion` folder to `~/.claude/skills/powerbi-motion` for Claude Code, without the compiled Python files:
+
+```sh
+rsync -a --delete --exclude __pycache__ --exclude evals/results powerbi-motion/ ~/.claude/skills/powerbi-motion/
+```
+
+Another agent that reads `SKILL.md` files needs it in its own skills folder. `python3 powerbi-motion/scripts/doctor.py` says which programs below are missing and what each one stops.
 
 | Program | Needed for |
 | --- | --- |
@@ -187,6 +193,8 @@ python3 powerbi-motion/scripts/check.py Name.zip --hints
 - **A new KR function:** `assets/dax/functions.tmdl`, then its line in `references/functions.md`.
 - **A new page part:** `assets/desk/kit.py`, only when three reports need it unchanged. The skill has three layers: the engine (strict, shared), the grammar of motion (shared, without a look) and the scene, drawn for each report. [Details](references/concept.md#what-the-skill-gives-what-you-draw).
 - **A new guide:** `references/`, with a link from `SKILL.md`. Without the link the agent never finds it, and a test fails.
+
+- **Behaviour of the agent:** `evals/` holds cases that check when Claude loads the skill and which guide it follows. Run `claude plugin eval powerbi-motion --runs 1 --model haiku`, then with `sonnet` and `opus`, and compare with the baseline without the skill. Add a case for each new row of the table in `SKILL.md`, and one prompt that must not load the skill.
 
 The tests and sample reports are in the repository around the skill, not in this folder. From its root, run `python3 -m unittest discover -s tests`, then rebuild the samples and compare them with the saved ones. After a change, copy the folder again to your skills folder.
 

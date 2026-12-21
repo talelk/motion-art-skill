@@ -2,6 +2,13 @@
 
 Use the public product as a reference. Verify live capabilities, account limits and licensing at the time of the task. The following workflow is an independent implementation strategy. Avoid inferring undocumented internal technologies, reproducing paid assets, or sending a client's model to an external service without authorization.
 
+## Contents
+
+- Read the right artifact
+- Plan before generating
+- Aviation worked example
+- What 21 examples do
+
 ## Read the right artifact
 
 | Surface | Evidence and interpretation | Reusable action |

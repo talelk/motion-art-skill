@@ -24,5 +24,5 @@ for e in OpsSample OpsSampleDark FlightDeck ConnectionsDesk NouvelairDesk WardaD
   python3 -B powerbi-motion/scripts/check.py "build/$e.zip"
 done
 rm -f build/powerbi-motion.zip
-zip -qr build/powerbi-motion.zip powerbi-motion -x '*__pycache__*'
+zip -qr build/powerbi-motion.zip powerbi-motion -x '*__pycache__*' '*/evals/results/*'
 ls -l build

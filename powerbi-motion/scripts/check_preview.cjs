@@ -34,6 +34,8 @@ function measure() {
       const r = t.getBoundingClientRect(), b = part.getBoundingClientRect(), m = t.getScreenCTM(); if (!r.width || Math.abs(m.b) > .01) continue; // turned text has no useful box
       const size = parseFloat(getComputedStyle(t).fontSize) * m.a, slack = Math.max(0, (r.height - size * .72) / 2); // keep the height of the letters, not of the line
       const box = { words, over: !!part.dataset.layer, l: r.left, r: r.right, t: r.top + slack, b: r.bottom - slack };
+      const pane = t.closest('[data-window]'); // a strip that rolls behind a window, as in a meter: only the window shows
+      if (pane) { const [x, y, w, h] = pane.dataset.window.split(' ').map(Number), c = pane.getScreenCTM(); Object.assign(box, { words: `${words.slice(0, 1)}… (strip)`, l: c.e + x * c.a, r: c.e + (x + w) * c.a, t: c.f + y * c.d, b: c.f + (y + h) * c.d }); }
       texts.push(box);
       if (r.left < b.left - 1 || r.right > b.right + 1 || box.t < b.top - 1 || box.b > b.bottom + 1) problems.push(`CLIPPED "${words}"`);
       if (r.right > at.right + 1 || r.left < at.left - 1) problems.push(`OFF PAGE "${words}"`);

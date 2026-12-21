@@ -2,7 +2,31 @@
 
 Follow these steps for a demo or concept on a real organisation. The deliverable is always three files: the project ZIP, the browser preview and the video.
 
+## Contents
+
+- Steps
+- Figures and sources
+- Layouts already used
+- Hero drawings
+- Story and analysis
+- Maps
+- Video
+- Acceptance page
+- Traps
+
 ## Steps
+
+Copy this list into your reply and tick each line when its "done" holds:
+
+```text
+- [ ] 1 Read the company, then Concept: five lists, three ideas, one visual language
+- [ ] 2 new_report.py, the starter builds and previews
+- [ ] 3 data.py: every table has a source, every total adds up
+- [ ] 4 Scene of the idea drawn, page by page at real size
+- [ ] 5 deliver.py --no-film: 0 STOP, 0 to review, every capture and figure read
+- [ ] 6 Video steps written, deliver.py with the film
+- [ ] 7 Hand over: opening steps, one selection to try, disagreeing figures, what was not tested
+```
 
 1. **Read the company first.** Its site for colours, corners and logo. Its annual report, results release and presentation for figures. List the questions its managers ask, one for each page. Then follow [Concept](concept.md): the five lists of the trade, three ideas, one visual language for the report.
 2. **Start the report.** `python3 scripts/new_report.py folder ReportName --title "Company, concept" --locale fr-FR` writes a small report that already builds. Its hero is a wireframe to replace; rewrite its `tests/` and `tour.json` too, which use the sample sales. A native table or chart needs the colour measures `Ui ink`, `Ui surface` and `Ui muted`: keep them from the starter's `COLORS`. `python3 folder/report.py preview [font folder]` draws it.
