@@ -1,0 +1,11 @@
+relationship occupation_services
+	fromColumn: Occupation.Id
+	toColumn: Services.Id
+
+relationship occupation_months
+	fromColumn: Occupation.Month
+	toColumn: Months.Month
+
+relationship urgences_months
+	fromColumn: Urgences.Month
+	toColumn: Months.Month

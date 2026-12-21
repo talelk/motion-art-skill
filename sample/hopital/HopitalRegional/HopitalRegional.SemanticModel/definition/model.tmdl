@@ -1,0 +1,16 @@
+model Model
+	culture: fr-FR
+	defaultPowerBIDataSourceVersion: powerBI_V3
+	sourceQueryCulture: fr-FR
+
+annotation __PBI_TimeIntelligenceEnabled = 0
+
+ref table Months
+ref table Services
+ref table Occupation
+ref table Urgences
+ref table Hours
+ref table Slots
+ref table Levers
+ref table Desk
+ref table Recette

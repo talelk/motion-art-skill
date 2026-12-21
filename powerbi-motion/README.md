@@ -78,7 +78,7 @@ python3 powerbi-motion/scripts/new_report.py my-report MyReport --title "My comp
 python3 my-report/report.py preview
 ```
 
-Open `my-report/preview.html`. The example already works, with one page and sample figures. Its texts are in English whatever the locale, which sets numbers and dates: translate them in `pages.py`.
+Open `my-report/preview.html`. The example already works, with one page and sample figures. Its main picture is a plain wireframe marked "Scene to draw": replace `hero()` in `pages.py` with the drawing of your idea. The design check reports it until you do. Rewrite `tests/` and `tour.json` too: they still test and show the sample sales. Its texts are in English whatever the locale, which sets numbers and dates: translate them in `pages.py`.
 
 | File | What you change there |
 | --- | --- |
@@ -167,8 +167,10 @@ python3 powerbi-motion/scripts/check.py Name.zip --hints
 
 | What you see | Cause and answer |
 | --- | --- |
+| `still the wireframe of the starter` | Draw the scene of your idea in `hero()`, in `pages.py` |
 | `the parts give …, the published total is …` | A copied figure is wrong, or a line is missing. Read the document again before touching the total |
 | `no entry in TABLE_SOURCES` | Name the source of the table, or write `sample`, `computed` or `layout` |
+| `two visuals use the key` | Two visuals of one page got the same key in `pages.py`: Power BI would show only one |
 | `holds measures and is not in TABLES` | The measures would be lost in Power BI. Add the table, even with one row |
 | `longest picture … LOOK` | Power BI keeps at most 32,767 characters of a measure. Simplify outlines, or split the picture in two |
 | `FAIL \| static pages` | No large picture moves. Give the page a living image, or write the reason in `report.py`: `NATIVE_ONLY = "print only, A4"` |
@@ -183,7 +185,7 @@ python3 powerbi-motion/scripts/check.py Name.zip --hints
 
 - **A new mistake to catch:** `assets/desk/rules.py`, once. The generator and the checks both read it.
 - **A new KR function:** `assets/dax/functions.tmdl`, then its line in `references/functions.md`.
-- **A new page part:** `assets/desk/kit.py`, only when several reports need it unchanged. The main picture belongs to its report.
+- **A new page part:** `assets/desk/kit.py`, only when three reports need it unchanged. The skill has three layers: the engine (strict, shared), the grammar of motion (shared, without a look) and the scene, drawn for each report. [Details](references/concept.md#what-the-skill-gives-what-you-draw).
 - **A new guide:** `references/`, with a link from `SKILL.md`. Without the link the agent never finds it, and a test fails.
 
 The tests and sample reports are in the repository around the skill, not in this folder. From its root, run `python3 -m unittest discover -s tests`, then rebuild the samples and compare them with the saved ones. After a change, copy the folder again to your skills folder.

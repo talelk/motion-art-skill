@@ -117,6 +117,8 @@ def page_findings(report, dax):
         shapes[title] = blocks(info, visuals)
         if names and not lives(info, visuals, dax, custom, animated):
             yield Finding("LOOK", title, STATIC)
+    for m in sorted(m for m, text in dax.items() if "data-starter" in text):
+        yield Finding("LOOK", m, "still the wireframe of the starter: draw the scene of your idea, see concept.md")
     for m, where in used.items():
         if 2 < len(where) < len(shapes):  # on every page, it is the frame of the report
             yield Finding("HINT", m, f"same picture on {len(where)} pages, say it once")

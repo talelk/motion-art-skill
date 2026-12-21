@@ -16,19 +16,23 @@ COLORS = {"Ui surface": color([], "surface"), "Ui ink": color([], "ink"), "Ui mu
 
 
 def stage():
-    """Backdrop. No filter changes it, so its motion never restarts."""
-    rings = "".join(f"<circle r='{r}' pathLength='100' stroke-dasharray='{d}' stroke-width='{w}'/>" for r, d, w in ((420, "30 3.333", 20), (360, "1 1", 1.5), (300, "12 8", 10)))
-    return svg(W, 600, f"<defs><linearGradient id='sky' x1='0' y1='0' x2='1' y2='.5'><stop offset='0' style='stop-color:{role('deep')}'/><stop offset='1' style='stop-color:{role('blue')}'/></linearGradient><clipPath id='in'><path d='M0 0H{W}V{EDGE}H0Z'/></clipPath></defs>"
-               f"<rect width='{W}' height='{EDGE}' fill='url(#sky)'/><g clip-path='url(#in)'><g transform='translate(1010 320)' style='fill:none;stroke:{role('sky')}' opacity='.25'><g class='turn' style='animation-duration:180s'>{rings}</g></g></g>")
+    """Ground layer, which no choice redraws. Replace it with the place of your idea: a site, a sky, a sheet of paper."""
+    grid = "".join(f"<path d='M{x} 0V{EDGE}'/>" for x in range(0, W + 1, 80)) + "".join(f"<path d='M0 {y}H{W}'/>" for y in range(0, EDGE + 1, 80))
+    return svg(W, 600, f"<rect width='{W}' height='{EDGE}' style='fill:{role('pale')}'/><g style='stroke:{role('line')};stroke-width:1'>{grid}</g>")
 
 
 def hero():
-    """One column for each year from zero, the chosen one in colour."""
+    """A wireframe that keeps its place until you draw the scene of your idea, read in references/concept.md.
+
+    It is plain on purpose: copying it would make every report the same. data-starter marks it, and check_design.py reports it while it is here.
+    It still shows what the scene must do: one mark for each year, the chosen one lit, the figure written in the drawing."""
     x, h = "560 + 200 * ( Years[Year] - 2022 )", "DIVIDE ( 330 * [Sales], 120 )"
-    bars = each("ALL ( Years )", f"<g class='rise' style='{after('0.1 * ( Years[Year] - 2022 )')}'>{box(N(x), N(f'500 - {h}'), 120, N(h), tone('Years[Year] = __y', 'yellow', 'sky'), 'tile')}</g>"
-                + words(N(f"{x} + 60"), N(f"488 - {h}"), T(dec("[Sales]")), "title", "white", anchor="middle") + words(N(f"{x} + 60"), 528, T('"" & Years[Year]'), "lead", "on-blue", anchor="middle"), "Years[Year]")
-    title = headline(M, 190, [(f'"Sales reached " & {dec("[Sales]")}', "white"), ('"million in " & __y', "yellow")], f'IF ( ISBLANK ( [Sales before] ), "First year of the series", {signed("100 * [Growth]")} & "% in one year" )', note_color="on-blue")
-    return svg(W, 600, words(M, 36, COMPANY, "lead", "white", True) + words(M, 54, STATUS, "small", "on-blue") + title + bars, "VAR __y = [Chosen year]")
+    marks = each("ALL ( Years )", f"<g class='rise' style='{after('0.1 * ( Years[Year] - 2022 )')}'><rect x='{N(x)}' y='{N(f'500 - {h}')}' width='120' height='{N(h)}' style='fill:none;stroke-width:2;stroke-dasharray:6 4;stroke:{tone('Years[Year] = __y', 'ink', 'subtle')}'/></g>"
+                 + words(N(f"{x} + 60"), N(f"488 - {h}"), T(dec("[Sales]")), "title", "ink", anchor="middle") + words(N(f"{x} + 60"), 528, T('"" & Years[Year]'), "lead", "muted", anchor="middle"), "Years[Year]")
+    title = headline(M, 190, [(f'"Sales reached " & {dec("[Sales]")}', "ink"), ('"million in " & __y', "muted")], f'IF ( ISBLANK ( [Sales before] ), "First year of the series", {signed("100 * [Growth]")} & "% in one year" )')
+    sign = words(W - M, 548, "Scene to draw: replace hero() in pages.py", "small", "muted", anchor="end")
+    tray = box(M - 7, 316, 334, 40, "ink", "control")  # every slicer of the kit sits on a dark tray
+    return svg(W, 600, f"<g data-starter='scene'>{sign}</g>" + tray + words(M, 36, COMPANY, "lead", "ink", True) + words(M, 54, STATUS, "small", "muted") + title + marks, "VAR __y = [Chosen year]")
 
 
 CARDS = {"Card scene": stage(), "Card sales": hero(), "Card titles": svg(W, 290, section(M, 22, 640, "Regions", "Million") + section(M + 720, 22, 640, "Sales by year", "Million"))}
@@ -41,7 +45,7 @@ def pages(b, grid, guids):
     picture(b, p, "Card sales", (0, 0, W, 600), "Sales for each year in million, the chosen year in colour", 0)
     n = Native(b, p)
     n.tabs((1240, 20, 160, 36), len(NAMES))
-    tabs_look(n, p, "white", "blue", 14)
+    tabs_look(n, p, "ink", "surface", 14)
     year = slicer(b, p, "year", (M - 3, 320, 320, 32), "Years", "Year", YEARS[-1], count=4, radius=system.RADIUS["control"])
     picture(b, p, "Card titles", (0, 600, W, 290), "Titles of the table and the chart", 0)
     n.table("regions", (M - 8, 644, 656, 200), [(col("Sales", "Region"), "Region", 200, left), (m("Sales"), "Sales", 120), (m("Sales bar"), " ", 200, {"bar": "sky", **left}), (m("Growth"), "In one year", 120, {"color": "Color region"})], (m("Sales"), "Descending"), "Sales and growth of each region")

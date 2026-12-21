@@ -1,6 +1,7 @@
 """Parts every company report needs. Call dress() first: pages and native read the colours when they are imported.
 
-Keep here only what several reports share unchanged. The stage, the logo and the hero drawing belong to each report.
+Grammar layer, see references/concept.md: behaviour shared by reports, without a look of its own.
+A part comes here only when three reports use it unchanged. The ground, the logo and the hero belong to each report.
 """
 import json
 from pathlib import Path

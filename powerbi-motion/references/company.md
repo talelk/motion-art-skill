@@ -5,9 +5,9 @@ Follow these steps for a demo or concept on a real organisation. The deliverable
 ## Steps
 
 1. **Read the company first.** Its site for colours, corners and logo. Its annual report, results release and presentation for figures. List the questions its managers ask, one for each page. Then follow [Concept](concept.md): the five lists of the trade, three ideas, one visual language for the report.
-2. **Start the report.** `python3 scripts/new_report.py folder ReportName --title "Company, concept" --locale fr-FR` writes a small report that already builds. `python3 folder/report.py preview [font folder]` draws it.
+2. **Start the report.** `python3 scripts/new_report.py folder ReportName --title "Company, concept" --locale fr-FR` writes a small report that already builds. Its hero is a wireframe to replace; rewrite its `tests/` and `tour.json` too, which use the sample sales. A native table or chart needs the colour measures `Ui ink`, `Ui surface` and `Ui muted`: keep them from the starter's `COLORS`. `python3 folder/report.py preview [font folder]` draws it.
 3. **Fill `data.py`** with figures, sources and totals. The build stops when a table has no source or a total does not add up.
-4. **Choose a layout** for each page from the list below, and build the living image of its concept as the hero. Finish one page at its real size before the next one.
+4. **Draw the scene of the idea** in place of the starter's wireframe: ground, hero, small cards. Take its objects from free sets first, see [Objects](concept.md#objects-free-sets-first-then-your-own-drawing). Compose each page from the idea, then compare it with the layouts below so as not to repeat one. Finish one page at its real size before the next one.
 5. **Check.** `python3 scripts/deliver.py folder --no-film` builds, tests, packages and looks at every state. Done at 0 STOP and 0 to review, once you have looked at every capture and read every sentence and figure against its document.
 6. **Deliver.** Write the steps of the [video](#video), then run the same command without `--no-film`. The three files are in `folder/delivery`.
 
@@ -26,9 +26,9 @@ Follow these steps for a demo or concept on a real organisation. The deliverable
 - Write the status on every page: "Concept with sample data", or "Unofficial concept, published figures". Ask who owns the logo before anyone publishes the report.
 - Check off-balance commitments before stating a customer delay: discounted bills can double it.
 
-## Layouts
+## Layouts already used
 
-Choose a different layout for each client. Two reports with the same stage, the same title on the left and three blocks below look like one template.
+These compositions come from earlier reports. They are a list to compare against, not a menu. Two reports with the same stage, the same title on the left and three blocks below look like one template.
 
 | Layout | Composition | Fits |
 | --- | --- | --- |
@@ -47,7 +47,7 @@ Vary the subject and the scale of the hero within a report, and keep one visual 
 - Give one mark one fixed unit and say it on the page. In the SMART report a box is one million dinars and a keyboard has exactly one hundred keys. When objects of different shapes carry a value by their size, bring them to the same drawn area first, or the comparison is false.
 - Let the drawing say the sign too. In the Magasin Général report a loss prints extra red bars after the hundredth dinar, and a debt tilts a scale. Keep the default choice of a scenario on a value that changes something: a first option of zero shows an empty answer.
 - Add the report's own keyframes and classes with `system.add_motion(css)`. Name in `endless` the classes to hide for readers who ask for less motion.
-- `kit.py` holds the shared parts: `headline`, `section`, `open_table`, `tabs_look`, `color`, `formats`. Put a part there only when several reports use it unchanged.
+- `kit.py` holds the shared parts: `headline`, `section`, `open_table`, `tabs_look`, `color`, `formats`. Put a part there only when three reports use it unchanged. See [what the skill gives, what you draw](concept.md#what-the-skill-gives-what-you-draw).
 
 ## Story and analysis
 

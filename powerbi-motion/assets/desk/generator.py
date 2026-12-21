@@ -77,6 +77,8 @@ class Page:
         z = 1000 * (len(self.visuals) + 1)
         x, y, w, h = box
         name = hashlib.sha1(f"{self.name} {key}".encode()).hexdigest()[:20]
+        if any(v["name"] == name for v in self.visuals):  # Power BI would keep one of the two, and the other would vanish without a word
+            raise SystemExit(f"{self.name}: two visuals use the key {key!r}, give each its own")
         self.visuals.append({"$schema": SCHEMA + "item/report/definition/visualContainer/2.9.0/schema.json", "name": name,
                              "position": {"x": x, "y": y, "z": z, "width": w, "height": h, "tabOrder": z},
                              "visual": {**visual, "drillFilterOtherVisuals": True}})

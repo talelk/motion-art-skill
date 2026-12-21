@@ -1,0 +1,148 @@
+table Levers
+
+	measure 'Chosen lever' = SELECTEDVALUE ( Levers[N], 0 )
+		formatString: 0
+
+	measure 'Lever added' = VAR __n = [Chosen lever] RETURN CALCULATE ( SUM ( Levers[Added] ), Levers[N] = __n )
+		formatString: #,0
+
+	measure 'Lever FTE' = VAR __n = [Chosen lever] RETURN CALCULATE ( SUM ( Levers[FTE] ), Levers[N] = __n )
+		formatString: 0.0
+
+	/// Coût annuel du levier choisi, en millions d'euros. Hypothèse inventée.
+	measure 'Lever cost' = VAR __n = [Chosen lever] RETURN CALCULATE ( SUM ( Levers[Cost] ), Levers[N] = __n )
+		formatString: 0.00
+
+	measure 'Lever board' = VAR __n = [Chosen lever] RETURN CALCULATE ( SUM ( Levers[Board8After] ), Levers[N] = __n )
+		formatString: #,0
+
+	measure 'Lever hours' = VAR __n = [Chosen lever] RETURN CALCULATE ( SUM ( Levers[HoursAfter] ), Levers[N] = __n )
+		formatString: #,0
+
+	measure 'Lever salle' = VAR __n = [Chosen lever] RETURN CALCULATE ( SUM ( Levers[SalleAfter] ), Levers[N] = __n )
+		formatString: #,0
+
+	measure 'Lever target' = VAR __n = [Chosen lever] RETURN CALCULATE ( SUM ( Levers[Target] ), Levers[N] = __n )
+		formatString: 0
+
+	measure 'Lever from' = VAR __n = [Chosen lever] RETURN CALCULATE ( SUM ( Levers[LevelFrom] ), Levers[N] = __n )
+		formatString: 0
+
+	measure 'Lever to' = VAR __n = [Chosen lever] RETURN CALCULATE ( SUM ( Levers[LevelTo] ), Levers[N] = __n )
+		formatString: 0
+
+	measure 'Lever name' = VAR __n = [Chosen lever] RETURN CALCULATE ( SELECTEDVALUE ( Levers[Levier] ), Levers[N] = __n )
+
+	measure 'Lever detail' = VAR __n = [Chosen lever] RETURN CALCULATE ( SELECTEDVALUE ( Levers[Detail] ), Levers[N] = __n )
+
+	measure 'Base board' = CALCULATE ( SUM ( Levers[Board8After] ), ALL ( Levers ), Levers[N] = 0 )
+		formatString: #,0
+
+	measure 'Base hours' = CALCULATE ( SUM ( Levers[HoursAfter] ), ALL ( Levers ), Levers[N] = 0 )
+		formatString: #,0
+
+	measure 'Base salle' = CALCULATE ( SUM ( Levers[SalleAfter] ), ALL ( Levers ), Levers[N] = 0 )
+		formatString: #,0
+
+	/// Brancards de moins à 8 h avec le levier choisi. Calcul : modèle de file d'attente.
+	measure 'Lever gain' = [Base board] - [Lever board]
+		formatString: #,0
+
+	measure 'Row cost' = SUM ( Levers[Cost] )
+		formatString: 0.00
+
+	measure 'Row FTE' = SUM ( Levers[FTE] )
+		formatString: 0.0
+
+	measure 'Row board' = SUM ( Levers[Board8After] )
+		formatString: #,0
+
+	measure 'Row hours' = SUM ( Levers[HoursAfter] )
+		formatString: #,0
+
+	measure 'Row salle' = SUM ( Levers[SalleAfter] )
+		formatString: #,0
+
+	column N
+		dataType: int64
+		isHidden
+		summarizeBy: none
+		sourceColumn: N
+
+	column Levier
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Levier
+
+	column Target
+		dataType: int64
+		isHidden
+		summarizeBy: none
+		sourceColumn: Target
+
+	column Added
+		dataType: int64
+		isHidden
+		summarizeBy: none
+		sourceColumn: Added
+
+	column FTE
+		dataType: double
+		isHidden
+		summarizeBy: none
+		sourceColumn: FTE
+
+	column Cost
+		dataType: double
+		isHidden
+		summarizeBy: none
+		sourceColumn: Cost
+
+	column Board8After
+		dataType: int64
+		isHidden
+		summarizeBy: none
+		sourceColumn: Board8After
+
+	column HoursAfter
+		dataType: int64
+		isHidden
+		summarizeBy: none
+		sourceColumn: HoursAfter
+
+	column SalleAfter
+		dataType: int64
+		isHidden
+		summarizeBy: none
+		sourceColumn: SalleAfter
+
+	column LevelFrom
+		dataType: int64
+		isHidden
+		summarizeBy: none
+		sourceColumn: LevelFrom
+
+	column LevelTo
+		dataType: int64
+		isHidden
+		summarizeBy: none
+		sourceColumn: LevelTo
+
+	column Detail
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Detail
+
+	partition Levers = m
+		mode: import
+		source =
+				let
+					Source = #table(type table [#"N" = Int64.Type, #"Levier" = text, #"Target" = Int64.Type, #"Added" = Int64.Type, #"FTE" = number, #"Cost" = number, #"Board8After" = Int64.Type, #"HoursAfter" = Int64.Type, #"SalleAfter" = Int64.Type, #"LevelFrom" = Int64.Type, #"LevelTo" = Int64.Type, #"Detail" = text], {
+					{0, "0. Sans levier", 0, 0, 0.0, 0.0, 18, 280, 104, -1, -1, "Situation d'un jour de janvier, sans rien changer"},
+					{1, "1. 16 lits de médecine", 7, 16, 21.0, 2.1, 9, 100, 104, 4, 4, "16 lits ouverts en médecine interne, niveau 4"},
+					{2, "2. Sorties avant 11 h", 0, 0, 3.0, 0.18, 13, 177, 104, 1, 6, "Sorties avant 11 h dans les 12 services"},
+					{3, "3. UHCD : 8 lits de plus", 2, 8, 11.5, 1.05, 12, 151, 104, 1, 1, "8 lits de plus à l'UHCD, niveau 1"},
+					{4, "4. Un médecin, 11-21 h", 0, 0, 2.2, 0.42, 18, 302, 16, 0, 0, "Un médecin de plus aux urgences, de 11 h à 21 h"}
+					})
+				in
+					Source

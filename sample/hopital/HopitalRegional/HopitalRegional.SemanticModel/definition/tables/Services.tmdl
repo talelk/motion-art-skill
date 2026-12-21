@@ -1,0 +1,50 @@
+table Services
+
+	column Id
+		dataType: int64
+		isHidden
+		summarizeBy: none
+		sourceColumn: Id
+
+	column Service
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Service
+
+	column Level
+		dataType: int64
+		isHidden
+		summarizeBy: none
+		sourceColumn: Level
+
+	column Wing
+		dataType: int64
+		isHidden
+		summarizeBy: none
+		sourceColumn: Wing
+
+	column Beds
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: Beds
+
+	partition Services = m
+		mode: import
+		source =
+				let
+					Source = #table(type table [#"Id" = Int64.Type, #"Service" = text, #"Level" = Int64.Type, #"Wing" = Int64.Type, #"Beds" = Int64.Type], {
+					{1, "Réanimation", 1, 0, 22},
+					{2, "UHCD", 1, 1, 12},
+					{3, "Maternité", 2, 0, 34},
+					{4, "Pédiatrie", 2, 1, 24},
+					{5, "Gériatrie", 3, 0, 50},
+					{6, "Soins de suite", 3, 1, 34},
+					{7, "Médecine interne", 4, 0, 48},
+					{8, "Pneumologie", 4, 1, 36},
+					{9, "Cardiologie", 5, 0, 36},
+					{10, "Neurologie", 5, 1, 32},
+					{11, "Orthopédie", 6, 0, 38},
+					{12, "Chirurgie viscérale", 6, 1, 34}
+					})
+				in
+					Source

@@ -1,0 +1,10 @@
+{"duration": 34, "cursor": "#1D2B33", "steps": [
+ [0, "Les étages", ["01 janv."]],
+ [5, "Les étages", ["07 juil."], "07 juil."],
+ [9, "Les étages", ["11 nov."], "11 nov."],
+ [13, "Les urgences", ["08 h"]],
+ [17, "Les urgences", ["15 h"], "15 h"],
+ [21, "Les urgences", ["20 h"], "20 h"],
+ [24, "Les leviers", ["1. 16 lits de médecine"]],
+ [28, "Les leviers", ["2. Sorties avant 11 h"], "2. Sorties avant 11 h"],
+ [31, "Les leviers", ["4. Un médecin, 11-21 h"], "4. Un médecin, 11-21 h"]]}

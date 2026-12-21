@@ -1,0 +1,43 @@
+table Months
+
+	measure 'Chosen month' = SELECTEDVALUE ( Months[Month], 1 )
+		formatString: 0
+
+	measure 'Month name' = VAR __m = [Chosen month] RETURN CALCULATE ( SELECTEDVALUE ( Months[Nom] ), Months[Month] = __m )
+
+	column Month
+		dataType: int64
+		isHidden
+		summarizeBy: none
+		sourceColumn: Month
+
+	column Mois
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Mois
+
+	column Nom
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Nom
+
+	partition Months = m
+		mode: import
+		source =
+				let
+					Source = #table(type table [#"Month" = Int64.Type, #"Mois" = text, #"Nom" = text], {
+					{1, "01 janv.", "janvier"},
+					{2, "02 févr.", "février"},
+					{3, "03 mars", "mars"},
+					{4, "04 avr.", "avril"},
+					{5, "05 mai", "mai"},
+					{6, "06 juin", "juin"},
+					{7, "07 juil.", "juillet"},
+					{8, "08 août", "août"},
+					{9, "09 sept.", "septembre"},
+					{10, "10 oct.", "octobre"},
+					{11, "11 nov.", "novembre"},
+					{12, "12 déc.", "décembre"}
+					})
+				in
+					Source

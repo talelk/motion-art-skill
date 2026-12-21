@@ -30,5 +30,9 @@
 ["Concepts","ChartCraft Library","Compare finished editable reports with the concept gallery before selecting a template.","https://chartcraft.io/library"],
 ["Concepts","Fabric Data Stories","Explore working Power BI examples and interaction flows.","https://community.fabric.microsoft.com/t5/Data-Stories-Gallery/bd-p/DataStoriesGallery"],
 ["Concepts","From Data to Viz","Choose a chart based on the shape of the data and decision.","https://www.data-to-viz.com/"],
-["Concepts","Storytelling with Data","Compare when a specific chart or a simpler alternative communicates more clearly.","https://www.storytellingwithdata.com/chart-guide"]
+["Concepts","Storytelling with Data","Compare when a specific chart or a simpler alternative communicates more clearly.","https://www.storytellingwithdata.com/chart-guide"],
+["Images","Health Icons","Take medical pictograms: beds, stretchers, staff, vehicles, places. Public domain (CC0), recolour them through currentColor.","https://github.com/resolvetosavelives/healthicons"],
+["Images","Microsoft Fluent Emoji","Take coloured objects and people as flat SVG or 3D PNG: vehicles, buildings, trades. MIT, keep the notice.","https://github.com/microsoft/fluentui-emoji"],
+["Images","Kenney","Take game assets in the public domain (CC0): furniture, vehicles, city blocks, with isometric renders.","https://kenney.nl/assets"],
+["Images","Iconify","Search 200 icon sets at once by object. Read the licence of the set each icon comes from.","https://icon-sets.iconify.design/"]
 ]

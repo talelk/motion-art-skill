@@ -20,7 +20,7 @@ Done when each page has one decision, and one object, flow, place or rhythm that
 
 ## 2. Find the one idea
 
-Propose three ideas for the report, one line each, in this form: *the object is the chart, because…*
+Propose three ideas for the report, one line each, in this form: *the object is the chart, because…* Make them three kinds: a place or a map, an object, a flow or a schema. Sketch each in a few SVG shapes, a minute of work, before building any page: a weak idea shows in the sketch.
 
 - Solar co-op: the roofs are the axis, the columns that stand on them are the energy.
 - Fit-out of an office: the line between the furnished half and the wireframe half is the progress.
@@ -29,7 +29,7 @@ Propose three ideas for the report, one line each, in this form: *the object is 
 
 Keep the idea that passes all four tests. Show the three to the user when the choice is open; when they asked you to go ahead, choose, and say which two you left out and why.
 
-1. **Swap.** Another company's logo makes it wrong.
+1. **Swap.** The logo of a company from another trade makes it wrong.
 2. **Carry.** The object holds the main figure. Remove the object and the figure is lost with it.
 3. **Extend.** The same idea draws the small cards and the second page.
 4. **State.** You can say what the object does when the reader chooses something.
@@ -53,6 +53,29 @@ Choose one idiom and keep it on every page. Hero, small cards, icons and labels 
 One language does not mean one form. Change the subject, the scale and the composition from page to page: the site, then one unit of it, then its money. Keep the hand.
 
 Give the report its own typeface pairing, shapes and ground. Two reports made in a row must not look like the same template in other colours.
+
+## What the skill gives, what you draw
+
+| Layer | Holds | Rule |
+| --- | --- | --- |
+| Engine | `generator.py`, `rules.py`, `native.py`, `frame.py`, the preview and the checks | Shared and strict. A new mistake to catch goes in `rules.py` |
+| Grammar | `system.py` and `story.py`: roles, `each`, `tone`, entrances, travel, bridge. `kit.py`: the answer as title, formats, open tables | Shared behaviour, no look. It says how a mark enters, answers and travels, never what it is |
+| Scene | The ground, the hero, the small cards, the composition | Drawn for each report from its idea. Never copied from another report |
+
+The starter's hero is a wireframe marked `data-starter`, and `check_design.py` reports it until you replace it. A part moves from a scene to `kit.py` only when three reports use it unchanged. Read earlier reports for why their idea works, then draw your own.
+
+## Objects: free sets first, then your own drawing
+
+Hand-drawn objects look amateur next to a set made by illustrators. A bed drawn in thin strokes reads as a barcode at real size. Before drawing an object of the trade, look for it:
+
+1. List the objects the scene needs: the repeated small marks (a bed, a seat, a parcel, a person) and the few large ones (a vehicle, a machine, a building).
+2. Search the `Images` rows of the [catalog](../assets/design/catalog.json), then the web, for a free set that has them. Open the licence file of the set itself. CC0, MIT, ISC and OFL need no more than the notice. CC BY needs the credit on the page. A "free" gallery that needs a link or an account is not free for a report that is shared.
+3. Keep the original files and the licence in the report's `art/` folder, with a short README: file, set, licence, source.
+4. Use at most two families: one plain set for the small marks, recoloured by a role through `currentColor`, and one coloured set for the large objects.
+5. Read each file with `system.picture(file, ink)`: it keeps the paths, rounds the coordinates and gives `currentColor` a role. Define it once in `<defs>`, then repeat it with `<use>`, or a `<pattern>` for hundreds.
+6. Credit the sets on the page, in the smallest type, and in `SOURCES`. A licence that asks for its notice in every copy, such as MIT, goes in the `NOTES` of the measures that hold the paths.
+
+Draw by hand only what no set covers: the ground, the building in section, the sky. Give it volume and light: a shaded side, a lit inside against a dark ground, a few large marks beside many small ones. A flat page of thin marks fails even with zero findings.
 
 ## 4. Compose the page
 
@@ -115,13 +138,14 @@ One line for each page, kept beside the code:
 
 The checkers find overlaps and cut text. They cannot see a poor drawing. Do this on captures at real size, in light and dark, with no choice, one choice, and the choice that leaves the least:
 
-1. Put the new page beside the best earlier version, and beside a published example of the same idiom. When the earlier one is better, go back to it and improve it.
+1. Put the new page beside the best earlier version, and beside a published example of the same idiom. Compare the finish, not only the idea: volume and light, the size of the marks, how full the page is, objects drawn by illustrators or by you. When the earlier one is better, go back to it and improve it.
 2. Cover the logo. The trade must still be clear.
-3. Cover the hero. The small cards must still belong to this report.
-4. Look for one second, then away. Write what you remember. It must be the main figure or the main object.
-5. Read each wire from its pill to its dot, and each unit.
-6. Change each choice and read every sentence again. A year, a name or a total written in the code stays behind when the choice moves, and no checker sees it.
-7. Look at the weakest area of the page and redraw it. Repeat until the weakest area is one you would show.
+3. Ask a reviewer who has not seen the code: a fresh subagent, or the user. Give only the captures, beside those of the best earlier reports: `python3 scripts/contact_sheet.py sheet.png captures other/captures`. Ask three questions: what does each page say, what is weakest, which earlier report or common template does it resemble. A resemblance is a defect to redraw. Ask also whether two pages show the same kind of hero in the same place: no check can tell a closer view, which this guide asks for, from a repeat.
+4. Cover the hero. The small cards must still belong to this report.
+5. Look for one second, then away. Write what you remember. It must be the main figure or the main object.
+6. Read each wire from its pill to its dot, and each unit.
+7. Change each choice and read every sentence again. A year, a name or a total written in the code stays behind when the choice moves, and no checker sees it.
+8. Look at the weakest area of the page and redraw it. Repeat until the weakest area is one you would show.
 
 Done when you can name what is better than the earlier version, and nothing is worse.
 

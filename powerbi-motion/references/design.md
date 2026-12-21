@@ -37,7 +37,7 @@ Run from the installed skill directory with Node.js 20+ and use absolute, new ou
 
 ## Source components and 3D assets
 
-Use the [32-source catalog](../assets/design/catalog.json) by category. Open current primary pages and verify rights when recommending a specific asset. Record URL, author, downloaded version, permissions for changes and client redistribution, required notices, local filename, modifications and intended fallback. A gallery is inspiration unless its license covers reuse.
+Use the [catalog of free sources](../assets/design/catalog.json) by category. Open current primary pages and verify rights when recommending a specific asset. Record URL, author, downloaded version, permissions for changes and client redistribution, required notices, local filename, modifications and intended fallback. A gallery is inspiration unless its license covers reuse.
 
 - **Models**. Distinguish sample data, semantic models, editable reports and geometry. Start with a PBIP or a sanctioned export for data binding. Preserve measure meaning and grain. For source data with no model, map calendar, fact, entity, comparison and target before styling.
 - **SVG**. Study a chart's encoding. Use SVG measures for small read-only graphics and native or Deneb charts for data-point selection. Vega-Lite and D3 are design references or separate runtimes. A PNG export carries no marks that can filter the report. Remove script, event attributes and external references from imported SVG. Keep sensitive diagrams out of online editors.

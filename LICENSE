@@ -31,4 +31,5 @@ Not covered by this licence:
   `powerbi-motion/assets/desk/licences/Lucide-ISC.txt`), the Flight Deck font
   (SIL Open Font License, `powerbi-motion/assets/flightdeck/OFL.txt`), and map
   data from Natural Earth (public domain) and geoBoundaries / OpenStreetMap
-  contributors (Open Database License 1.0).
+  contributors (Open Database License 1.0), Health Icons (CC0 1.0) and
+  Microsoft Fluent Emoji (MIT) in `sample/hopital/art/`.

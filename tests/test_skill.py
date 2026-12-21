@@ -98,6 +98,21 @@ class Rules(unittest.TestCase):
         text = generator.measures_tmdl({"A": ("VAR a = 1\nRETURN\n  a", "0")})
         self.assertIn("= VAR a = 1\n\t\t\tRETURN\n\t\t\t  a\n\t\tformatString: 0", text)
 
+    def test_two_visuals_with_one_key_stop_the_build(self):
+        page = generator.Page("P", {"margin": 20, "gap": 10, "width": 1440}, "", "")
+        page.add("hour", (0, 0, 10, 10), {})
+        with self.assertRaisesRegex(SystemExit, "two visuals use the key 'hour'"):
+            page.add("hour", (0, 20, 10, 10), {})
+
+    def test_a_picture_from_a_free_set_keeps_its_paths_and_takes_a_role(self):
+        import system
+        with tempfile.TemporaryDirectory() as folder:
+            file = Path(folder) / "bed.svg"
+            file.write_text('<svg width="48" height="48" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">\n'
+                            '<path fill-rule="evenodd" clip-rule="evenodd" d="M16.0961 11.1052L-2.25 3Z" fill="currentColor"/>\n</svg>\n')
+            self.assertEqual(system.picture(file, "var(--red)"), "<path d='M16.1 11.1L-2.2 3Z' fill='var(--red)'/>")
+            self.assertIn("currentColor", system.picture(file))
+
     def test_measures_of_a_table_that_is_not_in_the_model_stop_the_build(self):
         with self.assertRaisesRegex(SystemExit, "Desk: holds measures"):
             generator.check_model(generator.Model({}, {"Desk": {"Card": ('"x"', None)}}))

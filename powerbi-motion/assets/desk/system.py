@@ -1,4 +1,4 @@
-"""Design system for SVG panels in Power BI: tokens, text templates and components.
+"""Grammar of SVG panels in Power BI: tokens, text templates, motion and components. It says how marks behave, each report decides what they are.
 
 Every colour, text size and corner comes from tokens.json. Panels name roles such as var(--teal), and one measure, [Desk style],
 supplies the values, the motion and the light or dark theme. Text is Segoe UI, the same as the native visuals. N, I, T and S write a coordinate, a whole number, escaped text and raw SVG.
@@ -106,6 +106,15 @@ def svg(w, h, body, variables="", bleed=0, test=None):
 
 def words(x, y, s, kind="body", color="ink", bold=False, anchor=None):
     return f"<text x='{x}' y='{y}' class='{kind}{' b' if bold else ''}'" + ("" if color == "ink" else f" style='fill:{color if '{{' in color else role(color)}'") + (f" text-anchor='{anchor}'" if anchor else "") + f">{s}</text>"
+
+
+def picture(file, ink=None):
+    """Inner markup of an SVG file from a free set (see concept.md, Objects): the outer <svg> dropped, quotes made single,
+    coordinates rounded to a tenth. ink replaces currentColor, so a plain set takes a role. Define it once in <defs>, repeat it with <use>."""
+    body = re.sub(r"^.*?<svg[^>]*>|</svg>\s*$", "", Path(file).read_text(), flags=re.S).strip()
+    body = re.sub(r"\s(fill-rule|clip-rule)=\"[^\"]*\"", "", body).replace('"', "'")
+    body = re.sub(r"-?\d+\.\d+", lambda m: f"{float(m.group()):.1f}".rstrip("0").rstrip("."), body)
+    return body.replace("currentColor", ink) if ink else body
 
 
 def icon(name, x, y, size=16, color="teal-strong"):

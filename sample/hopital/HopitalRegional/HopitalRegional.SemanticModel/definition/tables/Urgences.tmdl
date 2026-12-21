@@ -1,0 +1,56 @@
+table Urgences
+
+	/// Patients sur un brancard qui attendent un lit à 8 h. Calcul : modèle de file d'attente sur données inventées.
+	measure 'Board 8h' = VAR __m = [Chosen month] RETURN CALCULATE ( SUM ( Urgences[Board8] ), Months[Month] = __m )
+		formatString: #,0
+
+	measure 'Arrivals day' = VAR __m = [Chosen month] RETURN CALCULATE ( SUM ( Urgences[Arrivals] ), Months[Month] = __m )
+		formatString: #,0
+
+	measure 'Board hours' = VAR __m = [Chosen month] RETURN CALCULATE ( SUM ( Urgences[BoardHours] ), Months[Month] = __m )
+		formatString: #,0
+
+	column Month
+		dataType: int64
+		isHidden
+		summarizeBy: none
+		sourceColumn: Month
+
+	column Arrivals
+		dataType: int64
+		isHidden
+		summarizeBy: none
+		sourceColumn: Arrivals
+
+	column Board8
+		dataType: int64
+		isHidden
+		summarizeBy: none
+		sourceColumn: Board8
+
+	column BoardHours
+		dataType: int64
+		isHidden
+		summarizeBy: none
+		sourceColumn: BoardHours
+
+	partition Urgences = m
+		mode: import
+		source =
+				let
+					Source = #table(type table [#"Month" = Int64.Type, #"Arrivals" = Int64.Type, #"Board8" = Int64.Type, #"BoardHours" = Int64.Type], {
+					{1, 162, 18, 280},
+					{2, 157, 14, 207},
+					{3, 147, 7, 76},
+					{4, 140, 2, 12},
+					{5, 136, 0, 0},
+					{6, 135, 0, 0},
+					{7, 133, 0, 0},
+					{8, 130, 0, 0},
+					{9, 136, 0, 0},
+					{10, 143, 4, 40},
+					{11, 152, 11, 138},
+					{12, 160, 17, 256}
+					})
+				in
+					Source
