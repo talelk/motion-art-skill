@@ -83,6 +83,21 @@ def measure_of(v):
         return None
 
 
+def navigates(v):
+    """Page tabs, or a button that opens a page."""
+    kind = v["visual"]["visualType"]
+    link = v["visual"].get("visualContainerObjects", {}).get("visualLink", [{}])[0].get("properties", {})
+    return kind == "pageNavigator" or (kind == "actionButton" and "navigationSection" in link)
+
+
+def lost_pages(report):
+    """Pages with no way out, in a report whose other pages have tabs. With no tabs on any page, Power BI shows its own."""
+    lost = {info["displayName"]: not any(navigates(v) for v in visuals) for info, visuals in read_pages(report)}
+    if not all(lost.values()):
+        for title in (t for t, gone in lost.items() if gone):
+            yield Finding("LOOK", title, "no page tabs or page button, while other pages have them: the reader cannot leave this page")
+
+
 def blocks(info, visuals):
     """Edges of the blocks of a page on a coarse grid. A picture that fills the page is a background, and a control is too small to shape it."""
     w, h, edges = info["width"], info["height"], set()
@@ -132,7 +147,7 @@ def inspect(project, against=()):
     reports, dax = sorted(p for p in project.rglob("*.Report") if (p / "definition/pages/pages.json").exists()), pictures(project)
     found = list(colour_findings(dax))
     for r in reports:
-        found += page_findings(r, dax)
+        found += [*page_findings(r, dax), *lost_pages(r)]
         first = blocks(*next(read_pages(r)))
         for other in against:
             for o in sorted(Path(other).rglob("*.Report")):

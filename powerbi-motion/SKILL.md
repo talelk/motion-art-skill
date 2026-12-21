@@ -22,7 +22,7 @@ Needs Python 3.12. Node.js, Chrome and `playwright-core` serve the browser check
 
 Read the guide of the matching row before writing anything. A request can match two rows. In a new or empty folder, read the guide before looking for files: it says which files the task needs.
 
-For any full report or designed page, read [Concept](references/concept.md) first: analyse the trade, find the one idea where its object is the chart, keep one visual language on every page. A page whose main image never moves is refused by `deliver.py`.
+For any full report or designed page, open the [gallery](references/gallery.md) and read [Concept](references/concept.md) first: analyse the trade, sketch three ideas where its object is the chart, keep one visual language on every page. `deliver.py` refuses a page whose main image never moves, a report without three sketches in `concepts/`, and one that no fresh reviewer has put beside the gallery.
 
 | Request | Read | Start from |
 | --- | --- | --- |
@@ -50,13 +50,13 @@ For any full report or designed page, read [Concept](references/concept.md) firs
 6. **Show the cost of a scenario beside its benefit**, and keep the scenario away from pages it does not concern.
 7. **Finish one page at its real size before the next.**
 8. **One idea, one visual language, a hero that moves.** The trade's own object is the chart, and every page is drawn by the same hand. `deliver.py` refuses a page whose largest picture does not move with the data, unless the user agreed and `report.py` says why in `NATIVE_ONLY`.
-9. **Judge class, not only defects.** Put each page beside the best earlier version and cover the logo: the trade must still show. Done when you can name what is better and nothing is worse.
+9. **Judge class, not only defects.** The checks find defects and cannot see a poor drawing: a report of gauges and boxes passes them all. Put each page beside the [gallery](references/gallery.md) and ask a reviewer who has not seen the code. Done when the reviewer says ship, and you can name what is better than the earlier version and nothing is worse.
 
 ## Check
 
 - Package: `python3 scripts/check.py <ZIP or project folder>`. It runs every offline check. Done at 0 STOP, with each LOOK judged by eye. Then judge the captures with [class, not only defects](references/concept.md#8-judge-class-not-only-defects).
 - Report with a browser preview: `node scripts/check_preview.cjs preview.html out/`. Done at 0 to review, after you have looked at the captures.
-- Company report: `python3 scripts/deliver.py <folder>` does both, and writes the ZIP, the preview and the video.
+- Company report: `python3 scripts/deliver.py <folder>` does both, writes `review-sheet.png` for the independent review, then the ZIP, the preview and the video.
 - Card only: test the SVG at its smallest, usual and largest value, and the measure with no data.
 
 ## Hand over

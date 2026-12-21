@@ -19,20 +19,20 @@ Follow these steps for a demo or concept on a real organisation. The deliverable
 Copy this list into your reply and tick each line when its "done" holds:
 
 ```text
-- [ ] 1 Read the company, then Concept: five lists, three ideas, one visual language
+- [ ] 1 Read the company, the gallery, then Concept: five lists, three ideas sketched in concepts/, one visual language
 - [ ] 2 new_report.py, the starter builds and previews
 - [ ] 3 data.py: every table has a source, every total adds up
 - [ ] 4 Scene of the idea drawn, page by page at real size
-- [ ] 5 deliver.py --no-film: 0 STOP, 0 to review, every capture and figure read
+- [ ] 5 deliver.py --no-film: 0 STOP, 0 to review, every capture and figure read, review.md ends with Verdict: ship
 - [ ] 6 Video steps written, deliver.py with the film
 - [ ] 7 Hand over: opening steps, one selection to try, disagreeing figures, what was not tested
 ```
 
-1. **Read the company first.** Its site for colours, corners and logo. Its annual report, results release and presentation for figures. List the questions its managers ask, one for each page. Then follow [Concept](concept.md): the five lists of the trade, three ideas, one visual language for the report.
+1. **Read the company first.** Its site for colours, corners and logo. Its annual report, results release and presentation for figures. List the questions its managers ask, one for each page. Then open the [gallery](gallery.md) and follow [Concept](concept.md): the five lists of the trade, three ideas sketched in `concepts/`, one visual language for the report.
 2. **Start the report.** `python3 scripts/new_report.py folder ReportName --title "Company, concept" --locale fr-FR` writes a small report that already builds. Its hero is a wireframe to replace; rewrite its `tests/` and `tour.json` too, which use the sample sales. A native table or chart needs the colour measures `Ui ink`, `Ui surface` and `Ui muted`: keep them from the starter's `COLORS`. `python3 folder/report.py preview [font folder]` draws it.
 3. **Fill `data.py`** with figures, sources and totals. The build stops when a table has no source or a total does not add up.
 4. **Draw the scene of the idea** in place of the starter's wireframe: ground, hero, small cards. Take its objects from free sets first, see [Objects](concept.md#objects-free-sets-first-then-your-own-drawing). Compose each page from the idea, then compare it with the layouts below so as not to repeat one. Finish one page at its real size before the next one.
-5. **Check.** `python3 scripts/deliver.py folder --no-film` builds, tests, packages and looks at every state. Done at 0 STOP and 0 to review, once you have looked at every capture and read every sentence and figure against its document.
+5. **Check.** `python3 scripts/deliver.py folder --no-film` builds, tests, packages and looks at every state, then writes `review-sheet.png`: your pages above the gallery. Give the sheet to a fresh reviewer and write its answer in `review.md`, see [Concept](concept.md#8-judge-class-not-only-defects). Done at 0 STOP, 0 to review and `Verdict: ship`, once you have looked at every capture and read every sentence and figure against its document.
 6. **Deliver.** Write the steps of the [video](#video), then run the same command without `--no-film`. The three files are in `folder/delivery`.
 
    On a machine without Segoe UI, such as Linux, add `--fonts folder` with `selawk.ttf`, `selawksb.ttf` and `selawkb.ttf`. Selawik is Microsoft's open font with the same widths, at github.com/microsoft/Selawik. Without it the check reports cut texts that Power BI would show whole.

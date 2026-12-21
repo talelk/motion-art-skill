@@ -28,13 +28,14 @@ A skill that lets a coding agent build editable Power BI reports with animated S
   - `sample/connections2/` `ConnectionsDeskV2`: a printed airport chart, where distance is time.
   - `sample/ops2/` `OpsSampleV2`: a split-flap departure board.
   - `sample/flightdeck2/` `FlightDeckV2`: the cockpit at night, seen from the captain's seat.
-- `sample/hopital/` a trial of the skill on a new trade: a fictional regional hospital, invented figures, in French. It writes `sample/hopital/HopitalRegional`. Its pictograms come from free sets, kept with their licences in `art/`. It is the weakest finish of the samples: compare new reports with `sample/cockpit` and `sample/ram` instead.
+- `sample/hopital/` a trial of the skill on a new trade: a fictional regional hospital, invented figures, in French. It writes `sample/hopital/HopitalRegional`. Its pictograms come from free sets, kept with their licences in `art/`. It is the weakest finish of the samples: compare new reports with the gallery instead.
 
   `python3 sample/bt2/report.py` writes a report, `python3 demo/desk/build.py build/v2/BanqueTunisieV2.html bt2` its preview. `edition.json` in the folder names the report, its title and its language, so `demo/desk/build.py` needs no change for a new one. `demo/desk/bt2.json` holds the steps of its film.
 - `demo/film/` directs the film: `python3 demo/film/build.py build/flightdeck-film.html film`, then record it with `make_video.cjs`.
 - `demo/` interactive browser preview. `python3 demo/build.py` rebuilds it. Record it with `PLAYWRIGHT_FROM=visuals node powerbi-motion/scripts/make_video.cjs demo/index.html new.mp4`.
 - `./package.sh` writes every deliverable to `build/`.
 - `python3 powerbi-motion/scripts/check.py build/Name.zip` runs every offline check on one archive. `deliver.py` in the same folder builds, checks and records a report started with `new_report.py`.
+- `powerbi-motion/assets/gallery/` holds captures of the six best reports, ranked by the owner: `bt2`, `warda2`, `nouvelair2`, `connections2`, `bnet2`, `mg2`. `deliver.py` refuses a report without three idea sketches in `concepts/`, then writes `review-sheet.png`, its pages above the gallery, and stops until `review.md`, written by a reviewer who has not seen the code, ends with `Verdict: ship`. `--draft` skips both. The scripts only check that the review took place: the reviewer holds the level. To refresh the gallery, build each preview with `demo/desk/build.py`, capture it with `check_preview.cjs --states 1`, and save the state 0 captures as JPEG at 1000 px.
 - `evol.md` the original roadmap.
 
 ## Check in Power BI Desktop (June 2026 or later)

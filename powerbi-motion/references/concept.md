@@ -1,6 +1,6 @@
 # Concept: one idea, drawn from the trade
 
-Read this before any layout. The aim is class: a reader recognises the trade with the logo hidden, and the whole report looks drawn by one hand. Motion, 3D and photographs serve that. [Product patterns](chartcraft.md#what-21-examples-do) shows how 21 published examples do it.
+Read this before any layout. The aim is class: a reader recognises the trade with the logo hidden, and the whole report looks drawn by one hand. Motion, 3D and photographs serve that. The [gallery](gallery.md) shows the level to reach, in captures of the six best reports of this skill. [Product patterns](chartcraft.md#what-21-examples-do) shows how 21 published examples do it.
 
 ## Contents
 
@@ -36,7 +36,7 @@ Done when each page has one decision, and one object, flow, place or rhythm that
 
 ## 2. Find the one idea
 
-Propose three ideas for the report, one line each, in this form: *the object is the chart, because…* Make them three kinds: a place or a map, an object, a flow or a schema. Sketch each in a few SVG shapes, a minute of work, before building any page: a weak idea shows in the sketch.
+Propose three ideas for the report, one line each, in this form: *the object is the chart, because…* Make them three kinds: a place or a map, an object, a flow or a schema. Sketch each in a few SVG shapes, a minute of work, before building any page: a weak idea shows in the sketch. Save the three in `concepts/` beside `report.py`, as SVG or PNG: `deliver.py` refuses a report without them, because an idea that was never put beside two others is usually the first one that came.
 
 - Solar co-op: the roofs are the axis, the columns that stand on them are the energy.
 - Fit-out of an office: the line between the furnished half and the wireframe half is the progress.
@@ -80,11 +80,7 @@ Give the report its own typeface pairing, shapes and ground. Two reports made in
 
 The starter's hero is a wireframe marked `data-starter`, and `check_design.py` reports it until you replace it. A part moves from a scene to `kit.py` only when three reports use it unchanged. Read earlier reports for why their idea works, then draw your own.
 
-Earlier reports to compare against, best finish first. They sit in the repository beside the skill, not in the installed copy:
-
-1. `sample/cockpit` (TAQA Morocco as an application): isometric blocks with light and shade, one unit per floor.
-2. `sample/ram` (Royal Air Maroc 2037): one aircraft per zellige piece, the same idea on every page.
-3. The version 2 reports, `sample/*2`: one visual language each.
+Earlier reports to compare against are in the [gallery](gallery.md), ranked best first by the owner of the skill: the bank, the pasta maker, the airline, the connections desk, the fibre installer, the retailer. Their captures ship with the skill in `assets/gallery/`. Their code sits in the repository beside the skill, `sample/<name>`, not in the installed copy.
 
 `sample/hopital` is a trial on a new trade, kept to show free pictograms with their licences. Its finish is the weakest: never take it as a model of look.
 
@@ -186,7 +182,7 @@ The checkers find overlaps and cut text. They cannot see a poor drawing. Do this
 
 1. Put the new page beside the best earlier version, and beside a published example of the same idiom. Compare the finish, not only the idea: volume and light, the size of the marks, how full the page is, objects drawn by illustrators or by you. When the earlier one is better, go back to it and improve it.
 2. Cover the logo. The trade must still be clear.
-3. Ask a reviewer who has not seen the code: a fresh subagent, or the user. Give only the captures, beside those of the best earlier reports: `python3 scripts/contact_sheet.py sheet.png captures other/captures`. Ask three questions: what does each page say, what is weakest, which earlier report or common template does it resemble. A resemblance is a defect to redraw. Ask also whether two pages show the same kind of hero in the same place: no check can tell a closer view, which this guide asks for, from a repeat.
+3. Ask a reviewer who has not seen the code: a fresh subagent, or the user. Give only the sheet of your captures above the gallery: `deliver.py` writes it as `review-sheet.png`, or run `python3 scripts/contact_sheet.py sheet.png captures --gallery`. Ask for each page: what does it say, what is weakest, which gallery page or common template does it resemble, and is it below the gallery. A resemblance is a defect to redraw. Ask also whether two pages show the same kind of hero in the same place: no check can tell a closer view, which this guide asks for, from a repeat. Write the answers in `review.md` beside `report.py`, ending with `Verdict: ship` or `Verdict: redraw`. You wrote the pages, so you are the worst judge of them: let the reviewer decide the verdict, and redraw until it says ship.
 4. Cover the hero. The small cards must still belong to this report.
 5. Look for one second, then away. Write what you remember. It must be the main figure or the main object.
 6. Read each wire from its pill to its dot, and each unit.
@@ -197,4 +193,8 @@ Done when you can name what is better than the earlier version, and nothing is w
 
 ## The guard
 
-`check_design.py` writes LOOK "static page" when no image of a fifth of the page or more moves with the data, and `deliver.py` then refuses the report. The guard counts motion, not beauty. When the reader really cannot have motion, ask the user, then write the reason in `report.py`: `NATIVE_ONLY = "print only, A4"`.
+- `check_design.py` writes LOOK "static page" when no image of a fifth of the page or more moves with the data, and `deliver.py` then refuses the report. When the reader really cannot have motion, ask the user, then write the reason in `report.py`: `NATIVE_ONLY = "print only, A4"`.
+- `check_preview.cjs` writes STILL HERO when no picture of a fifth of the page or more changes with any choice: a hero that never answers is decoration. A still ground under a hero that changes is right.
+- `deliver.py` refuses a report without three sketches in `concepts/`, and stops before the film until `review.md` is newer than every source file and ends with `Verdict: ship`.
+
+The scripts count motion and check that a review took place. They cannot see beauty: the reviewer, and the gallery beside your pages, are what hold the level. `--draft` skips the sketches and the review, for a draft that no client sees.

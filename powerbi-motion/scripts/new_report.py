@@ -26,4 +26,4 @@ if __name__ == "__main__":
         for old, new in swaps.items():
             text = text.replace(old, new)
         (a.folder / file).write_text(text, encoding="utf-8")
-    print(f"Wrote {a.folder}. Next: python3 {a.folder / 'report.py'} preview. When it is ready: python3 {Path(__file__).resolve().parent / 'deliver.py'} {a.folder}")
+    print(f"Wrote {a.folder}. Next: three sketches of your ideas in {a.folder / 'concepts'}, see references/concept.md, then python3 {a.folder / 'report.py'} preview. When it is ready: python3 {Path(__file__).resolve().parent / 'deliver.py'} {a.folder}")

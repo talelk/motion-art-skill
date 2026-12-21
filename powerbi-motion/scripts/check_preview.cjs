@@ -1,4 +1,4 @@
-// Look at every page of a browser preview: page errors, text over text, text outside its picture or the page, and one capture per state.
+// Look at every page of a browser preview: page errors, text over text, text outside its picture or the page, a hero that no choice changes, and one capture per state.
 // Usage: node check_preview.cjs preview.html out-folder [--states 12] [--flat]
 // Adds one state per page in the dark theme, and one per drawer.
 // --flat leaves custom visuals out: 3D scenes are slow without a graphics card, and only the SVG and native text is measured anyway.
@@ -55,8 +55,17 @@ function measure() {
   // The first state, the last one, and others spread between them.
   const jobs = await first.evaluate(limit => P.flatMap(p => { const keys = Object.keys(p.states), n = Math.min(limit, keys.length), start = JSON.stringify(p.pick); return [...new Set([start, ...Array.from({ length: n }, (_, i) => keys[Math.round(i * (keys.length - 1) / Math.max(1, n - 1))])])].map((c, i) => [p.name, c, i]).concat(p.el.querySelector('.theme') ? [[p.name, start, 'dark', true]] : [],
     Object.keys(MARKS).filter(m => Object.entries(MARKS[m]).some(([v, on]) => on && p.el.querySelector(`[data-v="${v}"]`))).map((m, i) => [p.name, start, `drawer${i || ''}`, false, m])); }), limit);
+  // On a page that has choices, a picture of a fifth of the page or more must change with one of them: a hero that never answers is decoration.
+  const still = await first.evaluate(() => P.filter(p => Object.keys(p.states).length > 1).flatMap(p => {
+    const area = 1440 * 900, size = e => parseFloat(e.style.width) * parseFloat(e.style.height); // hidden pages have no layout box
+    if ([...p.el.querySelectorAll('[data-custom],[data-scene]')].some(e => size(e) >= .2 * area)) return []; // a custom visual lives on its own
+    const parts = [...p.el.querySelectorAll('[data-part]:not(.native):not([data-layer])')].filter(e => size(e) >= .2 * area && size(e) < .95 * area);
+    if (!parts.length) return [];
+    const answers = parts.some(e => new Set(Object.values(p.states).map(s => s[+e.dataset.part])).size > 1); // a still ground under a hero that moves is right
+    return answers ? [] : [`${p.name} | STILL HERO: no large picture changes in any state. Make the hero answer the choice, see concept.md`];
+  }));
   await first.close();
-  let bad = 0, texts = 0, next = 0; const lines = [];
+  let bad = still.length, texts = 0, next = 0; const lines = [...still];
   await Promise.all(Array.from({ length: Math.min(6, jobs.length) }, async () => {
     const page = await open({ viewport: { width: 1440, height: 900 } }), errors = []; page.on('pageerror', e => errors.push(e.message));
     await page.goto(address(file)); await page.evaluate(() => document.fonts.ready); await page.evaluate(prepare);

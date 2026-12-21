@@ -321,6 +321,41 @@ class Checkers(unittest.TestCase):
 
 
 @unittest.skipUnless(shutil.which("node") and (ROOT / "visuals/node_modules/playwright-core").exists(), "needs Node.js and playwright-core")
+class Gallery(unittest.TestCase):
+    def test_every_report_of_the_gallery_is_described(self):
+        folders = sorted(p.name for p in (SKILL / "assets/gallery").iterdir() if p.is_dir())
+        self.assertGreaterEqual(len(folders), 6)
+        guide = (SKILL / "references/gallery.md").read_text(encoding="utf-8")
+        for name in folders:
+            self.assertIn(f"`{name}`", guide)
+            shots = list((SKILL / "assets/gallery" / name).glob("*.jpg"))
+            self.assertTrue(shots, name)
+            self.assertTrue(all(p.name.isascii() and p.stat().st_size < 200_000 for p in shots), name)
+
+    def test_sheet_with_the_gallery(self):
+        import contact_sheet
+        from PIL import Image
+        with tempfile.TemporaryDirectory() as tmp:
+            caps = Path(tmp) / "new/captures"
+            caps.mkdir(parents=True)
+            for n in ("0-A-0", "10-C-0", "2-B-0", "2-B-dark"):
+                Image.new("RGB", (144, 90), "white").save(caps / f"{n}.png")
+            self.assertEqual([p.stem for p in sorted(caps.glob("*.png"), key=contact_sheet.order)][:3], ["0-A-0", "2-B-0", "2-B-dark"])
+            w, h = contact_sheet.sheet(Path(tmp) / "s.png", [caps], width=100, gallery=True)
+            self.assertGreater(h, 6 * 60)  # one row of ours, one per report of the gallery
+
+    def test_a_page_with_no_way_out(self):
+        tabs = {"visual": {"visualType": "pageNavigator"}}
+        link = {"visual": {"visualType": "actionButton", "visualContainerObjects": {"visualLink": [{"properties": {"navigationSection": {}}}]}}}
+        self.assertTrue(check_design.navigates(tabs) and check_design.navigates(link))
+        self.assertFalse(check_design.navigates({"visual": {"visualType": "image"}}))
+        pages = [({"displayName": "A"}, [tabs]), ({"displayName": "B"}, [])]
+        with unittest.mock.patch.object(check_design, "read_pages", lambda r: iter(pages)):
+            self.assertEqual([f.place for f in check_design.lost_pages(None)], ["B"])
+        with unittest.mock.patch.object(check_design, "read_pages", lambda r: iter([(p, []) for p, _ in pages])):
+            self.assertEqual(list(check_design.lost_pages(None)), [])
+
+
 class Delivery(unittest.TestCase):
     def test_new_report_to_files(self):
         env = os.environ | {"PLAYWRIGHT_FROM": str(ROOT / "visuals"), "PYTHONDONTWRITEBYTECODE": "1"}
@@ -328,6 +363,22 @@ class Delivery(unittest.TestCase):
             folder = Path(tmp) / "report"
             self.assertEqual(tool("new_report.py", folder, "Demo", "--title", "L'essai, concept", "--locale", "fr-FR").returncode, 0)
             run = lambda: subprocess.run([sys.executable, str(SCRIPTS / "deliver.py"), str(folder), "--no-film"], capture_output=True, text=True, env=env)
+            # three ideas sketched before the build, then a review of the pages beside the gallery
+            self.assertIn("0 sketches", run().stderr)
+            (folder / "concepts").mkdir()
+            for i in range(3):
+                (folder / f"concepts/idea{i}.svg").write_text("<svg xmlns='http://www.w3.org/2000/svg'/>")
+            unreviewed = run()
+            self.assertIn("FAIL | no review.md", unreviewed.stderr)
+            self.assertTrue((folder / "review-sheet.png").is_file())
+            self.assertFalse(any((folder / "delivery").glob("*")))
+            (folder / "review.md").write_text("Every page is below the gallery.\n\nVerdict: redraw\n")
+            self.assertIn("Verdict: redraw", run().stderr)
+            # a review of a sheet older than the pages does not count
+            (folder / "report.py").touch()
+            (folder / "review.md").write_text("Pages reach the gallery.\n\nVerdict: ship\n")
+            self.assertIn("is older than report.py", run().stderr)
+            (folder / "review.md").write_text("Pages reach the gallery.\n\nVerdict: ship\n")
             done = run()
             self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
             files = {p.name: p.read_bytes() for p in (folder / "delivery").iterdir()}
@@ -342,6 +393,7 @@ class Delivery(unittest.TestCase):
             # a mistake stops the delivery and leaves the delivered files alone
             data = folder / "data.py"
             data.write_text(data.read_text().replace("117.0, .05", "999.0, .05"))
+            os.utime(folder / "review.md")  # the review is still the latest, so the build is what fails
             broken = run()
             self.assertNotEqual(broken.returncode, 0)
             self.assertIn("FAIL | build", broken.stderr)
