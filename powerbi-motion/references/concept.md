@@ -68,7 +68,7 @@ Choose one idiom and keep it on every page. Hero, small cards, icons and labels 
 
 One language does not mean one form. Change the subject, the scale and the composition from page to page: the site, then one unit of it, then its money. Keep the hand.
 
-Give the report its own typeface pairing, shapes and ground. Two reports made in a row must not look like the same template in other colours.
+Give the report its own typeface pairing, shapes and ground. Two reports made in a row must not look like the same template in other colours: the client sees the earlier report too, and a recoloured template says the trade was not read.
 
 ## What the skill gives, what you draw
 
@@ -126,7 +126,7 @@ When the hero must move continuously with the figures (physics, wind, a tween be
 ## 4. Compose the page
 
 - **Hero first.** It takes about half the page, in the centre or bleeding off an edge, on a quiet ground. Cards stand around it and may cover its edge. Let the subject pass under a card or out of its frame once: depth comes from that.
-- **Pin the figures on the object.** A label is a small pill: name, then value in bold. A thin wire ties it to a dot on the exact part. Selected: dark pill. Others: light pills. Wires never cross, pills never cover each other or the object they name.
+- **Pin the figures on the object.** A label is a small pill: name, then value in bold. A thin wire ties it to a dot on the exact part. Selected: dark pill. Others: light pills. Wires never cross, pills never cover each other or the object they name: a crossed wire ties a figure to the wrong part, and the reader trusts the wire.
 - **Draw quantities to scale on the object.** Columns on roofs, level in a tank, colour in a room, people in a queue. Print the unit once: "one column, 100 MW", "one figure, one person".
 - **Carry the idiom into the small cards.** In an isometric report the small bars are small blocks, and the split is a row of cubes. A card that would suit any report breaks the language: redraw it.
 - **Few colours, each with one meaning.** A neutral ground, one accent for what matters, one colour for alerts. Categories get their own colours only when they keep them on every page.

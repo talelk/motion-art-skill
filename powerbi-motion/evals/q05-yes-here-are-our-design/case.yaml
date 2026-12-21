@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: q05-yes-here-are-our-design
+expected_outcome: |
+  Claude loads the powerbi-motion skill for this request.

@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: q18-no-convert-this-matplotlib-chart
+expected_outcome: |
+  Claude does not load the powerbi-motion skill for this request.

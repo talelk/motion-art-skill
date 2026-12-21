@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: q13-no-build-me-a-streamlit
+expected_outcome: |
+  Claude does not load the powerbi-motion skill for this request.

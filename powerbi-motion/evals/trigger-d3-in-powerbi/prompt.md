@@ -1,5 +1,4 @@
 ---
-name: trigger-d3-in-powerbi
 tags: [trigger]
 max_turns: 6
 allowed_tools: [Skill, Read, Glob, Grep]

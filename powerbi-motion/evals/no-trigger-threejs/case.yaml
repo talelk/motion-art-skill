@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: no-trigger-threejs
+expected_outcome: |
+  Claude does not load powerbi-motion: a Three.js scene for a web page.

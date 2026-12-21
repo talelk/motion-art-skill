@@ -134,7 +134,7 @@ The build or a checker stops on the first group. Keep the second group in mind.
 - Slicer text has one colour for both themes, so put a dark tray behind each slicer.
 - Slicer choices sort by alphabet. Number the steps: "1. Coal", "2. Gas".
 - A slicer can be cleared. Read a measure at the selected year with `CALCULATE`, or it adds all the years while the title still names one.
-- Never sort one column that mixes units.
+- Never sort one column that mixes units: 12 % then 3,4 M€ then 80 seats is an order that means nothing, and the reader takes the top row as the largest.
 - Place an animated `<use>` with a translated group around it, never with `x` and `y`: a scale then starts from the wrong origin and the object flies across the page. Only a film or a frame taken during the entrance shows it.
 - Repeat a shape with `<use>` and `<defs>`. A hundred keys drawn in full are too long for one picture.
 - Give endless motion a picture of its own. Any picture that depends on a slicer is loaded again at each choice and restarts its animation.

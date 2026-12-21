@@ -1,7 +1,6 @@
 ---
 name: powerbi-motion
-description: Plans, builds, checks and repairs editable Microsoft Power BI projects (PBIP, PBIR, TMDL) with animated DAX SVG cards and custom visuals. Load it before planning or answering any request whose result is a Power BI report or must run inside one, even a request for the plan only - a demo report for a named company or website, a designed or ChartCraft-style dashboard, animated KPI cards and DAX functions, 3D, maps or floor plans in a report, a Power BI theme from brand or Figma tokens, what-if scenarios, write-back, Deneb, D3 or ECharts as a Power BI visual, a web prototype turned into Power BI, free icons or models for a report, or a project Power BI Desktop refuses to open (such as a missing definition.pbir). Not for charts or pages outside Power BI, nor general DAX questions without a project.
-argument-hint: "[company, card or project to build, check or repair]"
+description: Plans, builds, checks and repairs editable Microsoft Power BI projects (PBIP, PBIR, TMDL) with animated DAX SVG cards and custom visuals. Load it before planning or answering any request whose result is a Power BI report or must run inside one, even a request for the plan only - a demo report for a named company or website, a designed or ChartCraft-style dashboard, animated KPI cards and DAX functions, 3D, maps or floor plans in a report, a Power BI theme from brand or Figma tokens, what-if scenarios, write-back, Deneb, D3 or ECharts as a Power BI visual, a web prototype turned into Power BI, free icons or models for a report, a PBIP folder or ZIP to check before it goes to a client, or a project Power BI Desktop refuses to open (such as a missing definition.pbir). Not for charts or pages outside Power BI, nor general DAX questions without a project.
 allowed-tools: Bash(python3 *powerbi-motion/scripts/*) Bash(python3 -B *powerbi-motion/scripts/*) Bash(node *powerbi-motion/scripts/*)
 ---
 
@@ -21,7 +20,7 @@ Needs Python 3.12. Node.js, Chrome and `playwright-core` serve the browser check
 
 ## Choose the path
 
-Read the guide of the matching row before writing anything. A request can match two rows.
+Read the guide of the matching row before writing anything. A request can match two rows. In a new or empty folder, read the guide before looking for files: it says which files the task needs.
 
 For any full report or designed page, read [Concept](references/concept.md) first: analyse the trade, find the one idea where its object is the chart, keep one visual language on every page. A page whose main image never moves is refused by `deliver.py`.
 

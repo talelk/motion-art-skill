@@ -16,7 +16,7 @@ Use this for a request such as "make it look like ChartCraft". The worked exampl
 
 ## Design system
 
-- Change the look in `tokens.json`. Panels name roles (`teal`, `muted`, `night-line`), never hex values. A new colour is a new role in both themes.
+- Change the look in `tokens.json`. Panels name roles (`teal`, `muted`, `night-line`), never hex values, so the dark theme and a new brand change every panel at once instead of leaving one hex behind. A new colour is a new role in both themes.
 - Seven text styles, six corner radii, spacing in steps of 4, a 16 px grid. One icon set and one typeface.
 - Quiet states use their own roles (`teal-soft`, `n-red-dim`). Opacity makes colours muddy on dark panels.
 - Light and dark come from the `Desk style` measure, which reads a disconnected `Theme` table. Native cells, marks and axis labels follow through small colour measures.

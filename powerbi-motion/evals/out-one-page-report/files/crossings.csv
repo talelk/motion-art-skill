@@ -1,0 +1,13 @@
+month,route,ship,sailings,seats,passengers,cars,on_time_sailings,revenue_eur
+2026-01,Tunis-Marseille,Atlas Star,12,1800,1210,240,11,410000
+2026-01,Tunis-Genoa,Atlas Wave,8,1400,860,190,7,300000
+2026-01,Sfax-Palermo,Atlas Breeze,10,900,520,80,10,120000
+2026-02,Tunis-Marseille,Atlas Star,12,1800,1290,255,12,432000
+2026-02,Tunis-Genoa,Atlas Wave,8,1400,910,205,6,318000
+2026-02,Sfax-Palermo,Atlas Breeze,10,900,560,85,9,129000
+2026-03,Tunis-Marseille,Atlas Star,13,1950,1520,300,12,505000
+2026-03,Tunis-Genoa,Atlas Wave,9,1575,1100,240,8,380000
+2026-03,Sfax-Palermo,Atlas Breeze,11,990,640,95,11,147000
+2026-04,Tunis-Marseille,Atlas Star,14,2100,1840,360,13,612000
+2026-04,Tunis-Genoa,Atlas Wave,10,1750,1390,290,9,470000
+2026-04,Sfax-Palermo,Atlas Breeze,12,1080,780,110,12,178000

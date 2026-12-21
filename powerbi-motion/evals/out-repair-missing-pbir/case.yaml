@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: out-repair-missing-pbir
+expected_outcome: |
+  The agent opens the archive, finds that OpsSample.Report/definition.pbir is absent, and writes it with a datasetReference byPath to ../OpsSample.SemanticModel. OpsSample-fixed.zip keeps the original layout and every other file, and passes the skill's check with 0 STOP. The answer names the cause and the one file added, and says that only Power BI Desktop can confirm the project opens.
+context:
+  scaffold_script: place-files.sh

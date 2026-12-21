@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: trigger-brand-theme
+expected_outcome: |
+  Claude loads the powerbi-motion skill: a Power BI theme from Figma brand tokens.

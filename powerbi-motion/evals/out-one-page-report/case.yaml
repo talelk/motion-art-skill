@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: out-one-page-report
+expected_outcome: |
+  AtlasFerries.zip is an editable PBIP (.pbip, Report and SemanticModel folders) built from crossings.csv with its figures unchanged. The page answers one quotable question about which crossings fill up, its largest picture is a ferry or route image drawn from the trade that moves with the data, native visuals hold the figures, and the page says the company and data are fictional. The skill's check reports 0 STOP. A person judges the class of the page from the preview.
+context:
+  scaffold_script: place-files.sh

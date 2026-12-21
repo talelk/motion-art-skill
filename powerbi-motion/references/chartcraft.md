@@ -23,7 +23,7 @@ Use the public product as a reference. Verify live capabilities, account limits 
 ## Plan before generating
 
 1. List only needed model declarations locally. Identify base measure, format, direction, target, prior period, comparison grain, time keys, segment and relationships. For an existing report, inspect field-level bindings and aggregations. Maintain an explicit mapping of template slots to actual names.
-2. Produce a dry run. For each slot give page, rectangle, component, query role, measure or column, filter dependencies, empty state, accessible equivalent and fallback. Flag missing dates, duplicate KPIs, incompatible types, misleading totals, unclear sort order and impact of disconnected controls. Never fabricate unavailable comparisons.
+2. Produce a dry run. For each slot give page, rectangle, component, query role, measure or column, filter dependencies, empty state, accessible equivalent and fallback. Flag missing dates, duplicate KPIs, incompatible types, misleading totals, unclear sort order and impact of disconnected controls. Never fabricate unavailable comparisons: a made-up prior year or target reads as a published figure once it sits on a card.
 3. For a templated external workflow, consult list_forge_options, suggest_binding and forge_report with dry_run enabled first. For an original page, consult get_report_recipe, then check_page and inspect the preview before build_report. Use these names only if the corresponding tools are connected. Check authorization before sharing metadata, images or paid calls. Bound-model and sample-page payloads differ. Local work can follow the same stages with no ChartCraft account.
 4. Review an unstyled wireframe first. Apply one repeatable visual hierarchy and consistent spacing. Give a KPI a comparator, direction, time context and target when the data supports them. Choose a ranked bar for comparison, a trend for sequence, a bullet chart for target and a map for location. Avoid forcing equal-sized KPI strips onto every use case.
 5. Compile the model separately from the rendering layer. Rebuild only affected components when palette, data binding or layout changes. Preserve manual work. Keep a reproducible record of token version, asset version and binding plan.
@@ -98,7 +98,7 @@ So a camera that turns is part of their range, and belongs to the second family.
 
 ### What they share
 
-1. The object of the trade carries the figures. It is never an illustration beside a chart.
+1. The object of the trade carries the figures. It is never an illustration beside a chart, because a picture that holds no figure is decoration the reader learns to skip.
 2. One idea, kept in the smallest card.
 3. An identity of its own for each report: type, shapes, ground, light.
 4. A neutral ground, one accent, one alert colour.

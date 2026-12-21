@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: q07-yes-add-a-what-if
+expected_outcome: |
+  Claude loads the powerbi-motion skill for this request.

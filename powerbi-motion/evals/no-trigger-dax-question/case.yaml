@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: no-trigger-dax-question
+expected_outcome: |
+  Claude does not load powerbi-motion: a general DAX question with no project to build or repair.
