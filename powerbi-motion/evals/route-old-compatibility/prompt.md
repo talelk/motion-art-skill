@@ -1,5 +1,4 @@
 ---
-name: route-old-compatibility
 tags: [route]
 max_turns: 8
 allowed_tools: [Skill, Read, Glob, Grep]

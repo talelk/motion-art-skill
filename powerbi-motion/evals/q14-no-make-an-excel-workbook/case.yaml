@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: q14-no-make-an-excel-workbook
+expected_outcome: |
+  Claude does not load the powerbi-motion skill for this request.

@@ -1,5 +1,4 @@
 ---
-name: trigger-company-report
 tags: [trigger]
 max_turns: 6
 allowed_tools: [Skill, Read, Glob, Grep]

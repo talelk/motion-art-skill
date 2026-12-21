@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: trigger-company-report
+expected_outcome: |
+  Claude loads the powerbi-motion skill: the user asks for a Power BI demo report about a named company.

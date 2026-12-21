@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: q04-yes-we-have-this-react
+expected_outcome: |
+  Claude loads the powerbi-motion skill for this request.

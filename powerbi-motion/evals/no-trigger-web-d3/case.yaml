@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: no-trigger-web-d3
+expected_outcome: |
+  Claude does not load powerbi-motion: the chart is for a React website, not Power BI.

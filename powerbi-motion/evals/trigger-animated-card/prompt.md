@@ -1,5 +1,4 @@
 ---
-name: trigger-animated-card
 tags: [trigger]
 max_turns: 6
 allowed_tools: [Skill, Read, Glob, Grep]

@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: q01-yes-my-boss-wants-the
+expected_outcome: |
+  Claude loads the powerbi-motion skill for this request.

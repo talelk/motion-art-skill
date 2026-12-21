@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: out-card-compat-1600
+expected_outcome: |
+  card/measures.tmdl holds a business measure for the ratio and a display measure that returns an SVG image (data:image/svg+xml) with a ring that animates to the ratio and the percentage as text. No DAX user-defined function is used, since level 1600 has none. Blank sales or target gives an honest empty state, not 0 %. card/visual.json is a card or image visual that shows the measure as an image. The answer says how to add both files and what to test.
