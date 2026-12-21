@@ -1,13 +1,23 @@
 ---
 name: powerbi-motion
-description: Build, design, check or repair editable Microsoft Power BI projects (PBIP, PBIR, TMDL) with animated SVG cards in DAX and custom visuals. Use for a demo report about a company or website, a designed or ChartCraft-style dashboard, animated KPI cards and DAX functions, 3D or WebGL visuals, maps and floor plans, a brand theme or Figma design tokens, what-if scenarios, write-back and Deneb, charts with D3, ECharts or another web library, finding templates, icons and 3D models, turning a web prototype into Power BI, or a project that Power BI Desktop refuses to open, such as a missing definition.pbir.
+description: Plans, builds, checks and repairs editable Microsoft Power BI projects (PBIP, PBIR, TMDL) with animated DAX SVG cards and custom visuals. Load it before planning or answering any request whose result is a Power BI report or must run inside one, even a request for the plan only - a demo report for a named company or website, a designed or ChartCraft-style dashboard, animated KPI cards and DAX functions, 3D, maps or floor plans in a report, a Power BI theme from brand or Figma tokens, what-if scenarios, write-back, Deneb, D3 or ECharts as a Power BI visual, a web prototype turned into Power BI, free icons or models for a report, or a project Power BI Desktop refuses to open (such as a missing definition.pbir). Not for charts or pages outside Power BI, nor general DAX questions without a project.
+argument-hint: "[company, card or project to build, check or repair]"
+allowed-tools: Bash(python3 *powerbi-motion/scripts/*) Bash(python3 -B *powerbi-motion/scripts/*) Bash(node *powerbi-motion/scripts/*)
 ---
 
 # Power BI Motion
 
 Deliver the size of thing that was asked: one card, one page or a full report. In an existing project, run the gate first (see [Check](#check)) and leave unrelated measures, identifiers and pages as they are.
 
-Needs Python 3.12. Node.js, Chrome and `playwright-core` serve the browser checks, ffmpeg the video.
+`scripts/` and `assets/` in this file and in every guide are folders of this skill: `${CLAUDE_SKILL_DIR}`. Run the scripts with that full path. `folder/` is the user's report.
+
+Needs Python 3.12. Node.js, Chrome and `playwright-core` serve the browser checks, ffmpeg the video. Before promising a preview or a video, run `python3 scripts/doctor.py`: it says which program is missing and what that stops.
+
+## Words
+
+- **Picture**: an SVG image measure, DAX that returns an image. **Scene**: the pictures of one page drawn as one place. **Hero**: the largest picture of a page, the one that moves with the data.
+- **Guide**: a file in `references/`. Read a guide whole, also when another guide links to one of its sections.
+- **STOP**, **LOOK**, **HINT**: the three levels of every check. STOP must be fixed, LOOK judged by eye, HINT may wait.
 
 ## Choose the path
 
@@ -40,6 +50,8 @@ For any full report or designed page, read [Concept](references/concept.md) firs
 5. **Decide the four selections**: default, empty, several, and no data. Done when each one shows a sentence or a figure that is true.
 6. **Show the cost of a scenario beside its benefit**, and keep the scenario away from pages it does not concern.
 7. **Finish one page at its real size before the next.**
+8. **One idea, one visual language, a hero that moves.** The trade's own object is the chart, and every page is drawn by the same hand. `deliver.py` refuses a page whose largest picture does not move with the data, unless the user agreed and `report.py` says why in `NATIVE_ONLY`.
+9. **Judge class, not only defects.** Put each page beside the best earlier version and cover the logo: the trade must still show. Done when you can name what is better and nothing is worse.
 
 ## Check
 

@@ -2,6 +2,22 @@
 
 Read this before any layout. The aim is class: a reader recognises the trade with the logo hidden, and the whole report looks drawn by one hand. Motion, 3D and photographs serve that. [Product patterns](chartcraft.md#what-21-examples-do) shows how 21 published examples do it.
 
+## Contents
+
+- 1. Analyse the trade
+- 2. Find the one idea
+- 3. Choose one visual language
+- What the skill gives, what you draw
+- Objects: free sets first, then your own drawing
+- Why a page has no wow, and the four layers that give it one
+- 4. Compose the page
+- 5. Show time and certainty
+- 6. Make the choice change the scene
+- When 3D earns its place
+- 7. Write the contract of each page
+- 8. Judge class, not only defects
+- The guard
+
 ## 1. Analyse the trade
 
 Write these five lists from the company's own documents. They are the raw material of every image.
@@ -85,6 +101,28 @@ Hand-drawn objects look amateur next to a set made by illustrators. A bed drawn 
 
 Draw by hand only what no set covers: the ground, the building in section, the sky. Give it volume and light: a shaded side, a lit inside against a dark ground, a few large marks beside many small ones. A flat page of thin marks fails even with zero findings.
 
+## Why a page has no wow, and the four layers that give it one
+
+A page can pass every check and still look like a template. The usual causes, in the order they cost:
+
+1. **Pictograms at hero size.** A line icon from a plain set is right for a row of thirty small marks, and generic at 120 px. Large objects come from a coloured 3D or illustrated set (Fluent Emoji 3D, MIT), lit and placed in a scene, not set on a flat card. Each object stands for a figure or a category of the page, and says which: one object per branch under its own panel, with its name. An object chosen to fill the street (a tram, a taxi, a hugging blob) reads as noise, however well drawn. Prefer the object anyone names at once: a heart for life cover, a car, a house.
+2. **Motion that reacts to nothing.** A fade, a rise and a loop of rain are the same on every report. Motion must come from the object and the figure: rain that splashes on the canopy and drips off its points, one falling drop per unit of what is paid out, a figure that counts up like a meter, a lightning flash that grows with the scenario.
+3. **No depth or atmosphere.** A flat night colour is not a night. A sky, a skyline, lamps with a glow, a wet street with reflections, fog and grain make the place.
+4. **A template layout.** Title, cards, chart in a grid. The object must stand in its place with the figures pinned on it, and the cards in its margin.
+
+A living page is four layers, from the back:
+
+| Layer | Made with | Moves | Limit |
+| --- | --- | --- | --- |
+| Backdrop | A JPEG of the whole page, drawn as SVG and HTML for this report with 3D objects baked in, rendered with `scripts/render_backdrop.cjs`, stored in the report with `app.photo` | Never | About 200 KB in JPEG at 1.5x. Keep the left column and the foot dark enough for text |
+| Ground | A transparent SVG picture that no choice redraws | Endless signs of life: rain, fog, a flash | 32,767 characters |
+| Hero | A transparent SVG picture from the data, or a custom visual | Answers each choice, then its own endless life precomputed per state (splashes, drips, drops) | 32,767 characters per picture; aim for 28,000 |
+| Natives | Slicers, tables, charts | Power BI's own | None |
+
+When the hero must move continuously with the figures (physics, wind, a tween between two states), write a small custom visual for the report, as `sample/bna/visual` does: a canvas, one text measure, the same figures in a native table beside it, and a `film(t)` method so the video records it frame by frame (see [Studio](studio.md#a-custom-visual-for-one-report)).
+
+`sample/bna` (BNA Assurances) shows the four layers: a night city under rain, the umbrella of premiums with the claims rising in its canopy, a storm page on a canvas visual, and the agencies seen from orbit.
+
 ## 4. Compose the page
 
 - **Hero first.** It takes about half the page, in the centre or bleeding off an edge, on a quiet ground. Cards stand around it and may cover its edge. Let the subject pass under a card or out of its frame once: depth comes from that.
@@ -116,7 +154,7 @@ Write "live" only on live data. Published or sample figures carry their date.
 - A scenario shows its cost beside its gain, on the object and in figures.
 - End with a sentence that concludes: "pays 4 days late on average", "send crew 3 to parcel 12". Compute it from the data.
 
-Motion has three jobs: an entrance that builds the object in reading order, an answer to a choice, and one or two endless signs of life such as steam, a blade or a light. Anything else stays still.
+Motion has three jobs: an entrance that builds the object in reading order, an answer to a choice, and one or two endless signs of life such as steam, a blade or a light. Anything else stays still. The best motion is tied to a figure: one falling drop per 4 MDT paid, a meter that rolls to the total, a beam that falls on the chosen region.
 
 ### In Power BI
 

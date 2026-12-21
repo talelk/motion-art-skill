@@ -32,7 +32,7 @@
 ["Concepts","From Data to Viz","Choose a chart based on the shape of the data and decision.","https://www.data-to-viz.com/"],
 ["Concepts","Storytelling with Data","Compare when a specific chart or a simpler alternative communicates more clearly.","https://www.storytellingwithdata.com/chart-guide"],
 ["Images","Health Icons","Take medical pictograms: beds, stretchers, staff, vehicles, places. Public domain (CC0), recolour them through currentColor.","https://github.com/resolvetosavelives/healthicons"],
-["Images","Microsoft Fluent Emoji","Take coloured objects and people as flat SVG or 3D PNG: vehicles, buildings, trades. MIT, keep the notice.","https://github.com/microsoft/fluentui-emoji"],
+["Images","Microsoft Fluent Emoji","Take coloured objects and people as flat SVG or 3D PNG: vehicles, buildings, trades. The 3D PNG (256 px) are the large objects of a backdrop: bake them into the scene with render_backdrop.cjs, never as pictures at hero size in a measure. Raw files: raw.githubusercontent.com/microsoft/fluentui-emoji/main/assets/<Name>/3D/<name>_3d.png. MIT, keep the notice.","https://github.com/microsoft/fluentui-emoji"],
 ["Images","Kenney","Take game assets in the public domain (CC0): furniture, vehicles, city blocks, with isometric renders.","https://kenney.nl/assets"],
 ["Images","Iconify","Search 200 icon sets at once by object. Read the licence of the set each icon comes from.","https://icon-sets.iconify.design/"]
 ]

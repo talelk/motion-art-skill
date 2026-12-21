@@ -58,7 +58,33 @@ class Documents(unittest.TestCase):
 
     def test_description_fits(self):
         head = (SKILL / "SKILL.md").read_text().split("---")[1]
-        self.assertLess(len(re.search(r"description: (.*)", head)[1]), 1024)
+        description = re.search(r"description: (.*)", head)[1]
+        self.assertLess(len(description), 1024)
+        self.assertIn("Power BI", description.split(".")[0], "the first sentence names Power BI, so web-only chart work does not load the skill")
+        self.assertIn("Not for", description, "the description says what the skill does not cover")
+
+    def test_long_guides_open_with_contents(self):
+        for guide in (SKILL / "references").glob("*.md"):
+            text = guide.read_text()
+            if text.count("\n") > 100:
+                self.assertIn("## Contents", text[:1500], f"{guide.name} is long: a partial read must still see its sections")
+
+    def test_evals_cover_triggers_and_refusals(self):
+        cases = [p.read_text() for p in (SKILL / "evals").glob("*/prompt.md")]
+        self.assertGreaterEqual(sum("tags: [trigger]" in c for c in cases), 3)
+        self.assertGreaterEqual(sum("negative" in c for c in cases), 3)
+        self.assertGreaterEqual(sum("tags: [route]" in c for c in cases), 3)
+        for grader in (SKILL / "evals").glob("*/graders/*.md"):
+            self.assertRegex(grader.read_text(), r"^---\ntype: (tool_used|llm|regex|file_exists|tool_order|baseline)\n", grader)
+
+    def test_entry_page_runs_no_command_on_load(self):
+        # Claude Code refuses to load a skill whose !`command` cannot run, as when Bash is denied.
+        self.assertNotIn("!`", (SKILL / "SKILL.md").read_text())
+
+    def test_doctor_never_fails(self):
+        done = tool("doctor.py")
+        self.assertEqual(done.returncode, 0, done.stderr)
+        self.assertIn("Python 3.12+", done.stdout)
 
 
 class Style(unittest.TestCase):
