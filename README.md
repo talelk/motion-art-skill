@@ -1,5 +1,7 @@
 # Power BI lab
 
+A skill that lets a coding agent build editable Power BI reports with animated SVG pictures written in DAX, plus the sample reports made with it. Start with the [user guide](powerbi-motion/README.md). Code under the [MIT licence](LICENSE); company names and logos in the samples belong to their owners, and those reports are unofficial concepts.
+
 - `powerbi-motion/` the skill. It works alone: the report generator, the browser preview, the DAX simulator and the shared page parts are in `assets/desk/`, a report to start from in `assets/starter/`. Start a company report with `python3 powerbi-motion/scripts/new_report.py folder ReportName` and read `references/company.md`. **[User guide](powerbi-motion/README.md)**: install, ask for a report, build one by hand, solve a problem. `powerbi-motion.zip` is the original import, kept for reference.
 - `sample/` synthetic three-page report in light and dark editions. `python3 sample/build.py` regenerates both, overwriting edits made there.
 - `visuals/` builds the 3D custom visuals: `npm install`, then `npm run build`. `node harness.cjs [visual ...] [--out folder]` is the bench: it runs every type of every packaged visual in Chrome with a mock host, and writes a capture of each to `build/bench`. It needs a graphics card. The Power BI tool also creates a test certificate in `~/pbiviz-certs`.
