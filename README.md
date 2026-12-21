@@ -28,6 +28,7 @@ A skill that lets a coding agent build editable Power BI reports with animated S
   - `sample/connections2/` `ConnectionsDeskV2`: a printed airport chart, where distance is time.
   - `sample/ops2/` `OpsSampleV2`: a split-flap departure board.
   - `sample/flightdeck2/` `FlightDeckV2`: the cockpit at night, seen from the captain's seat.
+- `sample/hopital/` a trial of the skill on a new trade: a fictional regional hospital, invented figures, in French. It writes `sample/hopital/HopitalRegional`. Its pictograms come from free sets, kept with their licences in `art/`. It is the weakest finish of the samples: compare new reports with `sample/cockpit` and `sample/ram` instead.
 
   `python3 sample/bt2/report.py` writes a report, `python3 demo/desk/build.py build/v2/BanqueTunisieV2.html bt2` its preview. `edition.json` in the folder names the report, its title and its language, so `demo/desk/build.py` needs no change for a new one. `demo/desk/bt2.json` holds the steps of its film.
 - `demo/film/` directs the film: `python3 demo/film/build.py build/flightdeck-film.html film`, then record it with `make_video.cjs`.

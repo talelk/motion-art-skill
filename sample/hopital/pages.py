@@ -1,4 +1,4 @@
-"""Pages of the report. The idea: the hospital in section is the chart. One drawn bed is one bed, one stretcher on the ground floor is one patient waiting for a bed.
+"""Pages of the report. A trial on a new trade, not a model of finish: compare new reports with sample/cockpit and sample/ram. The idea: the hospital in section is the chart. One drawn bed is one bed, one stretcher on the ground floor is one patient waiting for a bed.
 
 Trade, five lists (concept.md, step 1)
   Decisions  management committee, monthly: in which service to open beds, where to add staff, how to cut waiting at the emergency department (ED)

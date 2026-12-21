@@ -64,6 +64,14 @@ Give the report its own typeface pairing, shapes and ground. Two reports made in
 
 The starter's hero is a wireframe marked `data-starter`, and `check_design.py` reports it until you replace it. A part moves from a scene to `kit.py` only when three reports use it unchanged. Read earlier reports for why their idea works, then draw your own.
 
+Earlier reports to compare against, best finish first. They sit in the repository beside the skill, not in the installed copy:
+
+1. `sample/cockpit` (TAQA Morocco as an application): isometric blocks with light and shade, one unit per floor.
+2. `sample/ram` (Royal Air Maroc 2037): one aircraft per zellige piece, the same idea on every page.
+3. The version 2 reports, `sample/*2`: one visual language each.
+
+`sample/hopital` is a trial on a new trade, kept to show free pictograms with their licences. Its finish is the weakest: never take it as a model of look.
+
 ## Objects: free sets first, then your own drawing
 
 Hand-drawn objects look amateur next to a set made by illustrators. A bed drawn in thin strokes reads as a barcode at real size. Before drawing an object of the trade, look for it:
