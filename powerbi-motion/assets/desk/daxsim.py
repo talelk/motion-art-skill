@@ -336,8 +336,8 @@ def _filter(c):
 
 def _concatenatex(c):
     rows = c.scoped()
-    if len(c.args) > 3:
-        rows = sorted(rows, key=lambda p: c.ev(3, p[1]))
+    for i in range(3 + (len(c.args) - 4) // 2 * 2, 2, -2):  # last key first, sorts are stable
+        rows = sorted(rows, key=lambda p, i=i: c.ev(i, p[1]), reverse=len(c.args) > i + 1 and c.args[i + 1][1].upper() == "DESC")
     return c.ev(2).join(c.ev(1, s) for _, s in rows)
 
 

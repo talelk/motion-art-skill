@@ -41,14 +41,17 @@ def picture(b, page, name, at, alt, bleed=16):
     return page.add(name, (x - bleed, y - bleed, w + 2 * bleed, h + 2 * bleed), card)
 
 
-def slicer(b, page, key, at, entity, column, value=None, count=3, rows=1, size=10, radius=None, gap=2):
-    """Native button slicer. Structure copied from a report saved by Power BI."""
+def slicer(b, page, key, at, entity, column, value=None, count=3, rows=1, size=10, radius=None, gap=2, colors=("night-ink", "n-amber", "ink"), family=None):
+    """Native button slicer. Structure copied from a report saved by Power BI.
+
+    colors: roles of the text, of the chosen button and of its text. The default suits a dark tray: give those of your page.
+    family: a font that Windows has, such as "Georgia"."""
     lit, h = b.lit, at[3]
     solid, fixed = lambda c: {"solid": {"color": c}}, lambda name: lit(f"'{TOKENS['Light'][name]}'")
-    on, on_text, plain = fixed("n-amber"), fixed("ink"), fixed("night-ink")  # every slicer sits on a dark tray, so it needs no theme measure
+    plain, on, on_text = map(fixed, colors)  # a slicer accepts no theme measure
     every = lambda state: {"data": [{"dataViewWildcard": {"matchingOption": 1}}], "id": state, "hierarchyMatching": 1}
     default, chosen = "default", "selection:selected"
-    font = "'" + "''Segoe UI Semibold'', wf_segoe-ui_semibold, helvetica, arial, sans-serif'"
+    font = "'" + "''Segoe UI Semibold'', wf_segoe-ui_semibold, helvetica, arial, sans-serif'" if not family else f"'''{family}'''"
     const = value is not None and {"Literal": {"Value": f"'{value}'" if isinstance(value, str) else f"{value}L"}}
     objects = {
         **({} if value is None else {"general": [{"properties": {"filter": {"filter": {"Version": 2, "From": [{"Name": "s", "Entity": entity, "Type": 0}], "Where": [{"Condition": {"In": {

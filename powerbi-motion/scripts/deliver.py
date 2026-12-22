@@ -1,8 +1,8 @@
 """Build, check and package a company report in one command: ZIP, browser preview and video in <folder>/delivery.
 
 Each step stops the delivery when it fails, and files already delivered are replaced only after every step has passed.
-Two steps ask for work that no script can judge: three sketches in <folder>/concepts before the build, and review.md,
-an independent review of the captures beside the gallery of the best reports, before the film. --draft skips both.
+Two steps ask for work that no script can judge: three finished style frames in <folder>/concepts before the build, and review.md,
+an independent review of the captures, before the film. A picture of the starter also stops the delivery. --draft skips all three.
 With --no-film the older video is removed, because it would show another version.
 Needs Node.js, Chrome, playwright-core (PLAYWRIGHT_FROM) and ffmpeg. Use --no-film while the report still changes.
 """
@@ -48,36 +48,44 @@ def native_only(report):
     return found and found[2]
 
 
-def gate(archive, reason=None):
+def gate(archive, reason=None, draft=False):
     findings = check.check(archive)
     check.show([f for f in findings if f.level != "HINT"])
     if any(f.level == "STOP" for f in findings):
         sys.exit("FAIL | package checks")
+    if not draft and (left := [f.place for f in findings if f.words == check_design.STARTER]):
+        sys.exit(f"FAIL | pictures of the starter: {', '.join(left)}. Draw the pages of your idea (see references/concept.md), or run with --draft")
     if still := [f.place for f in findings if f.words == check_design.STATIC]:
         if not reason:
             sys.exit(f"FAIL | static pages: {', '.join(still)}. Read references/concept.md and give each one something alive, or write in report.py why not: NATIVE_ONLY = \"reason\"")
         print(f"     static pages accepted, {reason}: {', '.join(still)}")
 
 
-SKETCHES = (".svg", ".png", ".jpg")
-REVIEW_STEPS = """Give review-sheet.png, and nothing else, to a reviewer who has not seen the code: a fresh subagent, or the user.
-     Its first rows are this report, the rows below are the gallery, best first. Ask, for each page:
-     what does it say, what is weakest, which gallery page or common template does it resemble, and is it below the gallery.
-     Write the answers in review.md beside report.py, ending with one line: Verdict: ship, or Verdict: redraw.
-     See references/gallery.md and references/concept.md, section 8."""
+FRAMES, FRAME_WIDTH = (".png", ".jpg"), 1200
+MADE = {"captures", "delivery", "concepts", "tests", "stills", "out", "__pycache__", "node_modules"}  # folders that do not change the look, or that a tool writes
+LOOKS = {".py", ".json", ".svg", ".png", ".jpg", ".jpeg", ".webp", ".ts", ".js", ".less", ".css", ".html", ".ttf", ".otf"}
+WRITTEN = {"preview.html", "film.html", "tour.json", "review-sheet.png"}
+REVIEW_STEPS = """The sheet is an overview: do not judge class on it. Give a reviewer who has not seen the code (a fresh subagent) the captures
+     of every page at full size, mixed with the first pages of the top three of assets/gallery and those of assets/refused, without saying which are which.
+     Ask to rank them by finish, and for each: what does it say, what is weakest, which common template does it resemble.
+     A reviewer who puts a refused page beside the top three does not see what the user sees: its verdict does not count.
+     Write the answers in review.md beside report.py, ending with one line: Verdict: ship, or Verdict: redraw. The user has the last word.
+     See references/concept.md, section 8."""
 
 
-def sketched(report):
-    """Three ideas drawn before the build, as concept.md asks: one place, one object, one flow."""
-    found = [p for p in (report / "concepts").glob("*") if p.suffix.lower() in SKETCHES]
+def framed(report):
+    """Three finished style frames, as concept.md asks. A small sketch cannot show whether an idea has class."""
+    from PIL import Image
+    found = [p for p in (report / "concepts").glob("*") if p.suffix.lower() in FRAMES and Image.open(p).width >= FRAME_WIDTH]
     if len(found) < 3:
-        sys.exit(f"FAIL | {len(found)} sketches in {report / 'concepts'}, 3 needed. Draw three ideas there before the scene (see references/concept.md, section 2), or run with --draft")
-    print(f"ok | {len(found)} ideas sketched in concepts/")
+        sys.exit(f"FAIL | {len(found)} style frames in {report / 'concepts'}, 3 needed: PNG or JPG, {FRAME_WIDTH} px wide or more. Finish them and let the user choose before the build (see references/concept.md, section 4), or run with --draft")
+    print(f"ok | {len(found)} style frames in concepts/")
 
 
 def sources(report):
     """Files that change the look: a review older than one of them did not see the pages that ship."""
-    return [p for p in (*report.glob("*.py"), report / "tokens.json", *report.glob("art/**/*"), *report.glob("concepts/*")) if p.is_file()]
+    skip = MADE | {p.parent.name for p in report.glob("*/*.pbip")}
+    return [p for p in report.rglob("*") if p.is_file() and p.suffix.lower() in LOOKS and p.name not in WRITTEN and not skip & set(p.relative_to(report).parts[:-1])]
 
 
 def reviewed(report, captures):
@@ -115,7 +123,7 @@ def deliver(report, fonts=None, video=True, states=12, draft=False):
     if not (report / "report.py").is_file():
         sys.exit(f"FAIL | {report} has no report.py. Start one with new_report.py")
     if not draft:
-        sketched(report)
+        framed(report)
     python, fonts = (sys.executable, report / "report.py"), [Path(fonts).resolve()] if fonts else []
     with tempfile.TemporaryDirectory() as tmp:
         out = Path(tmp)
@@ -127,8 +135,10 @@ def deliver(report, fonts=None, video=True, states=12, draft=False):
         if (report / "tests").is_dir():
             run("tests of the report", sys.executable, "-m", "unittest", "discover", "-s", "tests", cwd=report)
         pack(projects[0].parent, out / f"{name}.zip")
-        gate(out / f"{name}.zip", native_only(report))
+        gate(out / f"{name}.zip", native_only(report), draft)
         run("preview", *python, "preview", *fonts, cwd=report)
+        for old in (report / "captures").glob("[0-9]*-*.png"):  # another number of states gives other names, and an old page would reach the review
+            old.unlink()
         run("every state looked at", "node", HERE / "check_preview.cjs", report / "preview.html", report / "captures", "--states", states)
         shutil.copy(report / "preview.html", out / f"{name}.html")
         if not draft:
@@ -148,10 +158,10 @@ if __name__ == "__main__":
     parser.add_argument("--fonts", type=Path, help="folder with the Selawik fonts, for a machine without Segoe UI")
     parser.add_argument("--states", type=int, default=12, help="states to look at on each page")
     parser.add_argument("--no-film", action="store_true")
-    parser.add_argument("--draft", action="store_true", help="skip the sketches and the review against the gallery: for a draft, never for a client")
+    parser.add_argument("--draft", action="store_true", help="skip the style frames, the starter check and the review: for a draft, never for a client")
     a = parser.parse_args()
     files = deliver(a.report, a.fonts, not a.no_film, a.states, a.draft)
     print(*(f"{p.stat().st_size / 1e6:6.1f} MB  {p}" for p in files), sep="\n")
     if a.draft:
-        print("DRAFT | not compared with the gallery: do not send it to a client")
-    print("Still to do by a person: look at the captures, then open the ZIP in Power BI Desktop and refresh.")
+        print("DRAFT | not reviewed: do not send it to a client")
+    print("Still to do by a person: say whether the pages are beautiful, then open the ZIP in Power BI Desktop and refresh.")

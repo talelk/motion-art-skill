@@ -1,4 +1,4 @@
-"""Judge the design of a report built with this skill, on its files: colours, contrast, grid, icons, repeated pictures, layouts that look alike.
+"""Judge the design of a report built with this skill, on its files: colours, contrast, repeated pictures, layouts that look alike.
 
 A page whose main image never moves is a LOOK: a report of this skill shows something alive on every page.
 It finds what a rule can find. Whether a page is beautiful, or answers its question, still needs your eyes on the captures.
@@ -19,7 +19,8 @@ SMALL_TEXT = 4.5  # WCAG contrast for text under 24 px
 HERO = .2  # share of the page that the main image takes
 ALIKE = .7  # share of the page that two layouts cut in the same way
 CELL = 20
-STATIC = "static page: no large image moves. Let the object of the trade carry the figures and answer the choice, see concept.md"
+STATIC = "static page: no large image moves. Let the idea of the page carry the figures and answer the choice, see concept.md"
+STARTER = "still a picture of the starter: draw the page of your idea, see concept.md"
 
 
 def contrast(a, b):
@@ -58,12 +59,12 @@ def moves(text, animated):
 
 
 def lives(info, visuals, dax, custom, animated):
-    """A visual of a fifth of the page or more moves: a scene, a map or a drawing. A picture that fills the page is a background."""
+    """A visual of a fifth of the page or more moves: a scene, a map or a drawing. A picture that fills the page is a background, unless it repeats marks from the data."""
     area = info["width"] * info["height"]
     for v in visuals:
         p, kind = v["position"], v["visual"]["visualType"]
         share = p["width"] * p["height"] / area
-        if share >= HERO and (kind in custom or kind in ("shapeMap", "azureMap", "filledMap", "map") or (kind == "image" and share < .95 and moves(dax.get(measure_of(v), ""), animated))):
+        if share >= HERO and (kind in custom or kind in ("shapeMap", "azureMap", "filledMap", "map") or (kind == "image" and moves(text := dax.get(measure_of(v), ""), animated) and (share < .95 or "CONCATENATEX" in text))):
             return True
     return False
 
@@ -115,7 +116,7 @@ def likeness(a, b):
 
 
 def page_findings(report, dax):
-    """Grid, icons and pictures shown several times."""
+    """Still pages, pictures of the starter, and pictures or layouts shown several times."""
     used, shapes = {}, {}
     custom = {p.name for p in (Path(report) / "CustomVisuals").glob("*")}
     animated = set(re.findall(r"\.([\w-]+)\{[^{}]*animation", dax.get("Desk style", "")))
@@ -124,16 +125,11 @@ def page_findings(report, dax):
         names = [m for v in visuals if (m := measure_of(v)) and v["position"]["width"] * v["position"]["height"] < .6 * info["width"] * info["height"]]
         for m in set(names):
             used.setdefault(m, []).append(title)
-        off = [v["visual"]["visualType"] for v in visuals if any(round(v["position"][k], 2) % 4 for k in ("x", "y"))]
-        if len(off) > len(visuals) / 4:
-            yield Finding("HINT", title, f"{len(off)} of {len(visuals)} visuals are off the 4 px grid")
-        if names and not any("class='i'" in dax.get(m, "") or "class='i " in dax.get(m, "") for m in (*names, *(measure_of(v) for v in visuals))):
-            yield Finding("HINT", title, "no icon from the set: an icon beside each title helps the reader find it again")
         shapes[title] = blocks(info, visuals)
         if names and not lives(info, visuals, dax, custom, animated):
             yield Finding("LOOK", title, STATIC)
     for m in sorted(m for m, text in dax.items() if "data-starter" in text):
-        yield Finding("LOOK", m, "still the wireframe of the starter: draw the scene of your idea, see concept.md")
+        yield Finding("LOOK", m, STARTER)
     for m, where in used.items():
         if 2 < len(where) < len(shapes):  # on every page, it is the frame of the report
             yield Finding("HINT", m, f"same picture on {len(where)} pages, say it once")

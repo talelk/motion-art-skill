@@ -27,6 +27,15 @@ def model(**change):
     return types.SimpleNamespace(**parts | change)
 
 
+class Simulator(unittest.TestCase):
+    def test_concatenatex_sorts_both_ways(self):
+        """An outline drawn down one side and back up the other crosses itself when DESC is ignored."""
+        rows = model(TABLES={"Road": ([("I", "int64"), ("Side", "string")], [(2, "a"), (1, "b"), (3, "a")])})
+        run = daxsim.Engine({}, {}, daxsim.tables(rows)).run
+        join = lambda order: run(f'CONCATENATEX ( ALL ( Road ), "" & Road[I], "-"{order} )')
+        self.assertEqual([join(o) for o in ("", ", Road[I]", ", Road[I], ASC", ", Road[I], DESC", ", Road[Side], DESC, Road[I], ASC")], ["2-1-3", "1-2-3", "1-2-3", "3-2-1", "1-2-3"])
+
+
 class Generator(unittest.TestCase):
     def test_text_in_power_query(self):
         """M has no backslash escape: \\u00e9 would reach the reader as it is."""

@@ -1,50 +1,34 @@
-# Gallery: the level to reach
+# Gallery: a level of finish, not a look
 
-Open the captures in `assets/gallery/` before choosing an idea, and again when you judge your pages. The folders are ranked, best first, by the owner of the skill. Each one is a report of this skill seen in its browser preview. Their code is in the repository beside the skill, `sample/<name>`, and is not in an installed copy. You do not need the code: the captures show the finish to reach.
-
-## Contents
-
-- What the six share
-- The six reports
-- What a weak report looks like
-- How to use the gallery
-
-## What the six share
-
-- **The trade's object is the chart.** A banknote cut into the shares of the income, a sheaf of spaghetti whose strands are the tonnage, an aircraft whose windows are the seats sold, an airport map where the walking time is the radius. Remove the object and the main figure is lost.
-- **One mark, one unit, printed on the page.** "1 spaghetti = 1 % of the tonnage", "one window = a row of six seats", "an article is worth 25 million dinars". The reader can count.
-- **The hero takes half the page or more,** and the figures are pinned on it with pills and wires. The cards stand in its margin. Nothing looks like a grid of equal tiles.
-- **A finished hand.** Volume and light, many small marks beside a few large ones, a textured ground (guilloche, cloth, paper, a sky). No flat card on a white page.
-- **The small cards speak the same language.** The bank's bar chart is hatched like a banknote, the airline's days are fuselage windows, the store's quarters are shelves.
-- **A sentence that concludes,** computed from the data, as the title.
+`assets/gallery/` holds captures of six reports of this skill, ranked best first by its owner. They show how finished a page must be. They do not show what a page must look like: a new report that resembles one of them has failed. For ideas and range, look outside, at the [ChartCraft concepts](https://chartcraft.io/concepts) and at the trade itself.
 
 ## The six reports
 
-| Rank | Folder | Trade | The idea | Look at |
+| Rank | Folder | Trade | The idea | Why it holds |
 | --- | --- | --- | --- | --- |
-| 1 | `1-bt2` | Bank | 100 dinars of income as a banknote cut into the slices that leave it: salaries, taxes, costs. What stays is the note left in the hand | Guilloche, engraved door, the cut edges, the UV lamp switch |
-| 2 | `2-warda2` | Pasta maker | A sheaf of spaghetti fanning out to the six markets, one strand per percent | Photo-real material drawn in SVG, a deep red ground, a giant serif figure |
-| 3 | `3-nouvelair2` | Airline | The aircraft is the month: yellow windows are the seats sold, clouds the late flights | A flat illustrated sky and sea, a huge figure pair, the days as fuselage windows |
-| 4 | `4-connections2` | Hub airport | The terminal map: one circle is the time a connection can wait, the passengers are dots on the way to the gate | A schematic plan with depth, a ruler slicer, a cost profile that names the cheapest wait |
-| 5 | `5-bnet2` | Fibre installer | A fibre cabinet where each spliced strand is ten visits: red strands are the visits to redo | Instrument idiom on a dark ground, right to left in Arabic |
-| 6 | `6-mg2` | Retail | A shop shelf per quarter, filled with the fruit of the season, one article per 25 million | A shopping bag whose height is the sales, the awning and price tags |
+| 1 | `1-bt2` | Bank | 100 dinars of income as a banknote, cut into the parts that leave it | The width of each cut is the figure. The engraving is pure geometry, and the bars and the ring below are engraved too |
+| 2 | `2-warda2` | Pasta maker | A sheaf of spaghetti that fans out to six markets | One material, lit and convincing. The flow is read at once. Deep red, one large serif figure |
+| 3 | `3-nouvelair2` | Airline | The aircraft is the month: yellow windows are the seats sold | One bold flat illustration, a clear pair of figures |
+| 4 | `4-connections2` | Hub airport | The terminal map: a circle is the time a connection can wait | The chart that the trade already reads |
+| 5 | `5-bnet2` | Fibre installer | The section of a cable, the strands of a cabinet, a fountain of light | The form changes on each page, the light stays |
+| 6 | `6-mg2` | Retail | Shelves filled with the fruit of the season, a receipt, a pair of scales | A real paper of the trade carries the accounts |
 
-Each folder holds every page at state 0. Look at all of them: the second page of a good report opens one part of the first, closer, in the same hand.
+They also share habits that are not qualities: Segoe UI, controls in a dark pill with a yellow choice, a large figure on the left and cards at the foot. Do not carry these over.
 
-## What a weak report looks like
+## Refused by the user
 
-These passed every check of the skill of that time, at 0 STOP and 0 LOOK, and a reviewer refused them by eye:
+`assets/refused/` holds pages that passed the checks and that the user turned down. Use them to test a reviewer, see [Concept](concept.md#8-judge-class-not-only-defects).
 
-- **Product photos above generic gauges.** Five packs, each under a half-circle meter. The pack does not hold the figure, and the gauge would suit any trade.
-- **A truck as a box of bars.** A flat vehicle outline around a horizontal bar chart, on a plain ground. The truck carries no quantity that the eye reads as a load.
-- **Cups as a bar chart.** Four cups of different heights in a row, then a table and a column chart. It is a bar chart wearing a costume.
-- **A chain of boxes.** Five equal rounded boxes joined by arrows, a drop of red between them for the loss. No place, no volume, and the last box runs off the page.
+| Folder | What it was | What the user said |
+| --- | --- | --- |
+| `bna-ksar` | An insurer's premiums as a fortified granary, one door per million | Ugly in every part: the idea, the repeated doors, the illustration, the composition. Nothing to do with the style of the company. It replaced a first version with one sack per million, "too basic" |
 
-The fix is never a better gauge. Go back to [Concept](concept.md#2-find-the-one-idea): what does the trade build, carry or fill, and how can its own form hold the figure? A dairy might show a cut-away plant whose tanks are the volumes, a refrigerated aisle whose empty slots are the stock-outs, or a map of chilled trucks whose loads are the deliveries.
+Both versions counted the same kind of thing on an illustrated ground. More volume, light and texture on a refused idea did not save it: change the idea or the language, not the shading.
 
-## How to use the gallery
+Others were refused by eye with no finding from the checks: product photographs above ordinary gauges, a truck outline around a bar chart, cups of different heights in a row, boxes joined by arrows. In each, the object was a costume on an ordinary chart.
 
-1. Before sketching, look at the six first pages. Write in one line what your report will do as well as the one nearest to your trade.
-2. Sketch three ideas, see [Concept](concept.md#2-find-the-one-idea), and keep them in `concepts/` beside `report.py`.
-3. After the preview, build the sheet: `python3 scripts/contact_sheet.py sheet.png captures --gallery`. It adds one row from each gallery report under your own.
-4. Give the sheet to a reviewer who has not seen the code, and write the answer in `review.md`. See [Concept](concept.md#8-judge-class-not-only-defects). `deliver.py` reads that file.
+## How to use it
+
+1. Look at the first pages at full size, to set the level of finish.
+2. Close them, and work from the trade. See [Concept](concept.md).
+3. Come back to judge finish, at full size.

@@ -4,20 +4,20 @@ For a named company, start with [company reports](company.md) and come back here
 
 Use this for a request such as "make it look like ChartCraft". The worked example is the Connections desk edition: [tokens.json](../assets/desk/tokens.json) (every colour, size and corner), [system.py](../assets/desk/system.py) (shared parts), [frame.py](../assets/desk/frame.py) (app bar, title, slicers), [native.py](../assets/desk/native.py) (native tables, charts and page tabs), [desk.py](../assets/desk/desk.py) (decision page), [desk_pages.py](../assets/desk/desk_pages.py) (network, cabin and design system pages).
 
-## What makes the page look designed
+## What to take from the example
 
-1. One hero object in the middle, about half the page wide, that carries data: an aircraft cutaway with one figure per passenger, a live route map, an open cabin. Draw it and the panels around it in one visual language, see [Concept](concept.md#3-choose-one-visual-language). Native visuals hold tables, charts and controls. It stands on a large quiet stage with its controls and legend.
-2. Panels of different sizes and forms around it. Never a strip of equal cards. Use people, dots, seats filled to a level, or a native table with picture cells according to the question.
-3. One dark panel for the decision or the densest view. Everything else stays light.
-4. A dark app bar with native page tabs, then the question and the computed answer in one sentence.
-5. One meaning per color on every page. Here amber means connecting or watch, teal seated or good, red missed or over budget.
-6. A selection dims the other marks and keeps them visible, so the comparison survives the filter.
-7. Controls that belong to a chart sit on its axis. The nine wait buttons are the category axis of the nine columns.
+The Connections desk is one answer to one question. Take its method, not its dark bar, its panels or its colours. The idea and the language come from [Concept](concept.md).
+
+1. The largest object carries the data, and native visuals hold tables, charts and controls.
+2. Panels have the size and the form that their question asks for.
+3. One meaning per colour on every page.
+4. A selection dims the other marks and keeps them visible, so the comparison survives the filter.
+5. A control that belongs to a chart sits on its axis: the nine wait buttons are the category axis of the nine columns.
 
 ## Design system
 
 - Change the look in `tokens.json`. Panels name roles (`teal`, `muted`, `night-line`), never hex values, so the dark theme and a new brand change every panel at once instead of leaving one hex behind. A new colour is a new role in both themes.
-- Seven text styles, six corner radii, spacing in steps of 4, a 16 px grid. One icon set and one typeface.
+- Decide a short scale of text sizes, corners and spacing for the report, and its [typefaces](concept.md#3-choose-the-language-and-push-it). The values of the example are not defaults to keep.
 - Quiet states use their own roles (`teal-soft`, `n-red-dim`). Opacity makes colours muddy on dark panels.
 - Light and dark come from the `Desk style` measure, which reads a disconnected `Theme` table. Native cells, marks and axis labels follow through small colour measures.
 - Build panels with `panel`, `words`, `box`, `chip`, `key`, `icon` and `dots`. Extend `system.py` before drawing a one-off.
@@ -35,7 +35,7 @@ Use this for a request such as "make it look like ChartCraft". The worked exampl
 
 - Draw nothing that Power BI already has: page tabs are a `pageNavigator`, filters `advancedSlicerVisual`, lists `tableEx`, trends `lineChart` and `columnChart`. Table cells can hold SVG measures, data bars and measure colours.
 - Put an SVG plate with the title behind each native visual and switch off its own title, background and border. The plate follows the theme.
-- Bind measures only to cell text, cell fill, marks, lines and axis labels. Data bars are solid: show the number in one column and the bar in the next. Table headers, totals, page tabs and slicers use one dark band that reads well on both themes.
+- Bind measures only to cell text, cell fill, marks, lines and axis labels. Data bars are solid: show the number in one column and the bar in the next. Table headers, page tabs and slicers cannot follow a theme measure: with two themes, choose colours that read on both.
 - Set `NoFilter` from a slicer to the table that compares its values, so the comparison stays.
 - Use only object and property names found in Microsoft's report theme schema, or in a report saved by Power BI.
 
@@ -53,4 +53,4 @@ Judge one full page at its real size before building the next one. Then render e
 
 Not verified in Power BI Desktop: the look of native tables, charts, tabs and slicers, SVG motion inside image visuals and table cells, transparency of custom visuals over the page, and speed. The preview draws native visuals as stand-ins from the same JSON. The longest measure has about 31,000 characters.
 
-Text is Segoe UI, as in the native visuals. Lucide icons are under ISC; keep the file in `assets/desk/licences`.
+Lucide icons are under ISC; keep the file in `assets/desk/licences`.

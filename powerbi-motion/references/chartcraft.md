@@ -96,23 +96,22 @@ So a camera that turns is part of their range, and belongs to the second family.
 | Atelier Nord, architects | A planning that can be clicked, a building that rises with progress, a page for each project | Black and white only. Plans of buildings are the ground of the page |
 | Colis Pro, parcels | Five pages, alerts panel, settings panel, French and English | One slicer translates every label through measures |
 
+### Beyond these 21
+
+Seen on 22 December 2026: the [concepts page](https://chartcraft.io/concepts) shows 50 dashboards in 39 styles, and a third live application, [Stint](https://chartcraft.io/live/stint). "Each page starts from one idea and one style, then pushes it as far as it goes." Each concept page gives its idea in one paragraph, its colours and its three typefaces. Open the images, not only the texts.
+
+- [Spindle](https://chartcraft.io/concepts/spindle) and [Moirage](https://chartcraft.io/concepts/moirage) are plain grids of cards. Their class comes from the ink, the lines and the type, which reach every bar and button.
+- [Crema](https://chartcraft.io/concepts/crema), [Sillon](https://chartcraft.io/concepts/sillon) and [Apsis](https://chartcraft.io/concepts/apsis) join one photographic object to a precise chart: the steam, the track, the plume becomes the curve.
+- Dense, exact figures stand everywhere. The image is never a stage with a few labels pinned on it.
+
 ### What they share
 
-1. The object of the trade carries the figures. It is never an illustration beside a chart, because a picture that holds no figure is decoration the reader learns to skip.
-2. One idea, kept in the smallest card.
+1. What carries the figures belongs to the trade.
+2. One idea and one language, kept in the smallest part.
 3. An identity of its own for each report: type, shapes, ground, light.
-4. A neutral ground, one accent, one alert colour.
-5. Pills, thin wires and dots tie figures to parts.
-6. One mark has one printed unit.
-7. A line for now. Solid before it, dashed, hollow or hatched after it.
-8. A choice replays the scene. The rest goes pale and stays.
-9. Page 1 is the whole, page 2 is one element.
-10. One huge figure, then dense and precise small text.
-11. Each figure has its target, plan, average or day before.
-12. A sentence concludes or proposes an action.
-13. A discreet header: mark, two tabs, context, date.
-
-[Concept](concept.md) turns this into steps.
+4. Few colours, each with one meaning.
+5. A choice changes the page, and the rest stays readable.
+6. Each figure has its target, plan, average or day before.
 
 ### What differs, on purpose
 
