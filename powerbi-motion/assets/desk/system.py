@@ -10,6 +10,8 @@ from pathlib import Path
 
 HERE = Path(__file__).parent
 TOKENS, ICONS = (json.loads((HERE / f).read_text()) for f in ("tokens.json", "icons.json"))
+SEGOE = "'Segoe UI',Selawik,Arial,sans-serif"
+FONTS = {"text": SEGOE}  # kit.dress() reads the report's own: display, text and data
 THEMES = ["Light", "Dark"]  # values of Theme[Theme], in the language of the report. kit.dress() changes them
 RADIUS, PAD, BLEED = TOKENS["radius"], TOKENS["grid"]["pad"], 16
 

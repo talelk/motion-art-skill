@@ -236,9 +236,32 @@ class Design(unittest.TestCase):
     def test_unknown_colour_role(self):
         self.assertIn("'warn' is not in tokens.json", [w for level, w in self.report(card="<g class='i'/>var(--warn)") if level == "LOOK"][0])
 
-    def test_contrast_icons_and_layout(self):
+    def test_a_picture_that_fills_the_page(self):
+        """A full-page image drawn from the data is a hero. A full-page ground with endless motion is not."""
+        visual = {"position": {"width": 1000, "height": 600}, "visual": {"visualType": "image", "objects": {"image": [{"properties": {"sourceField": {"expr": {"Measure": {"Property": "A"}}}}}]}}}
+        lives = lambda dax: check_design.lives({"width": 1000, "height": 600}, [visual], {"A": dax}, set(), {"go"})
+        self.assertTrue(lives("<path class='go'/>CONCATENATEX"))
+        self.assertFalse(lives("<path class='go'/>" * 20))
+
+    def test_the_starter_is_not_a_client_report(self):
+        import deliver
+        found = [check.Finding("LOOK", "Card sales", check_design.STARTER)]
+        with unittest.mock.patch.object(deliver.check, "check", return_value=found), contextlib.redirect_stdout(io.StringIO()):
+            with self.assertRaisesRegex(SystemExit, "starter: Card sales"):
+                deliver.gate("x.zip")
+            deliver.gate("x.zip", draft=True)
+
+    def test_a_review_watches_every_source_that_changes_the_look(self):
+        import deliver
+        with tempfile.TemporaryDirectory() as tmp:
+            for name in ("pages.py", "scene/sky.svg", "visual/src/visual.ts", "map.json", "captures/0.png", "concepts/a.png", "R/R.pbip", "R/x.json", "preview.html", "tour.json"):
+                (Path(tmp) / name).parent.mkdir(parents=True, exist_ok=True)
+                (Path(tmp) / name).write_text("x")
+            self.assertEqual({p.relative_to(tmp).as_posix() for p in deliver.sources(Path(tmp))}, {"pages.py", "scene/sky.svg", "visual/src/visual.ts", "map.json"})
+
+    def test_contrast_and_layout(self):
         words = " ".join(w for _, w in self.report(card="var(--ink)", pages=2))
-        for part in ("contrast of 4.5, small text", "no icon", "same layout at 100 %"):
+        for part in ("contrast of 4.5, small text", "same layout at 100 %"):
             self.assertIn(part, words)
 
     def test_every_icon_is_plain_drawing(self):
@@ -257,6 +280,15 @@ class Design(unittest.TestCase):
 
 
 class Look(unittest.TestCase):
+    def test_a_report_brings_its_own_type_and_controls(self):
+        code = ("import json, pathlib, tempfile, kit, system, generator as g, frame; d = pathlib.Path(tempfile.mkdtemp()); t = json.loads(pathlib.Path('../starter/tokens.json').read_text()); "
+                "t['fonts'] = {'display': 'Georgia, serif'}; (d / 'tokens.json').write_text(json.dumps(t)); kit.dress(d); s = kit.style(); assert '.num{font-family:Georgia, serif}' in s and 'Segoe UI' in s; "
+                "del t['fonts']; (d / 'tokens.json').write_text(json.dumps(t)); kit.dress(d); assert 'Georgia' not in kit.style(); "
+                "p = g.Page('P', {'width': 1440, 'height': 900, 'margin': 40, 'gap': 16}, '', ''); frame.slicer(g, p, 'y', (0, 0, 90, 30), 'T', 'c', colors=('red', 'white', 'sky'), family='Georgia'); "
+                "o = json.dumps(p.visuals[-1]['visual']['objects']); assert all(system.TOKENS['Light'][k] in o for k in ('red', 'white', 'sky')) and 'Georgia' in o, o")
+        done = subprocess.run([sys.executable, "-B", "-c", code], cwd=SKILL / "assets/desk", capture_output=True, text=True)
+        self.assertEqual(done.returncode, 0, done.stderr)
+
     def test_motion_and_locale(self):
         code = ("import system as s; s.add_motion('.a{x:y}', endless='.a'); once = s.MOTION; s.add_motion('.a{x:y}', endless='.a'); assert s.MOTION == once; "
                 "assert once.index('.a{x:y}') < once.index('@media(') and '.fly,.flow,.ping,.a{' in once; s.set_locale('fr-FR'); s.set_locale('ar-TN'); assert '\"ar-TN\"' in s.WRAP['i'] and 'fr-FR' not in s.WRAP['i']")
@@ -358,16 +390,23 @@ class Gallery(unittest.TestCase):
 
 class Delivery(unittest.TestCase):
     def test_new_report_to_files(self):
+        from PIL import Image
         env = os.environ | {"PLAYWRIGHT_FROM": str(ROOT / "visuals"), "PYTHONDONTWRITEBYTECODE": "1"}
         with tempfile.TemporaryDirectory() as tmp:
             folder = Path(tmp) / "report"
             self.assertEqual(tool("new_report.py", folder, "Demo", "--title", "L'essai, concept", "--locale", "fr-FR").returncode, 0)
             run = lambda: subprocess.run([sys.executable, str(SCRIPTS / "deliver.py"), str(folder), "--no-film"], capture_output=True, text=True, env=env)
-            # three ideas sketched before the build, then a review of the pages beside the gallery
-            self.assertIn("0 sketches", run().stderr)
+            # three finished style frames before the build, no picture of the starter, then a review
+            self.assertIn("0 style frames", run().stderr)
             (folder / "concepts").mkdir()
             for i in range(3):
-                (folder / f"concepts/idea{i}.svg").write_text("<svg xmlns='http://www.w3.org/2000/svg'/>")
+                Image.new("RGB", (400, 250), "white").save(folder / f"concepts/idea{i}.png")
+            self.assertIn("0 style frames", run().stderr, "a small sketch does not count")
+            for i in range(3):
+                Image.new("RGB", (1440, 900), "white").save(folder / f"concepts/idea{i}.png")
+            self.assertIn("pictures of the starter", run().stderr)
+            drawn = folder / "pages.py"
+            drawn.write_text(drawn.read_text().replace("data-starter", "data-drawn"))
             unreviewed = run()
             self.assertIn("FAIL | no review.md", unreviewed.stderr)
             self.assertTrue((folder / "review-sheet.png").is_file())

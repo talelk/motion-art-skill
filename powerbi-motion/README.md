@@ -84,7 +84,7 @@ python3 powerbi-motion/scripts/new_report.py my-report MyReport --title "My comp
 python3 my-report/report.py preview
 ```
 
-Open `my-report/preview.html`. The example already works, with one page and sample figures. Its main picture is a plain wireframe marked "Scene to draw": replace `hero()` in `pages.py` with the drawing of your idea. The design check reports it until you do. Rewrite `tests/` and `tour.json` too: they still test and show the sample sales. Its texts are in English whatever the locale, which sets numbers and dates: translate them in `pages.py`.
+Open `my-report/preview.html`. The example already works, with one page and sample figures. It only proves that the engine works: replace its layout, pictures, controls and fonts with those of your chosen style frame. `deliver.py` refuses a client report that still holds a picture of the starter. Rewrite `tests/` and `tour.json` too: they still test and show the sample sales. Its texts are in English whatever the locale, which sets numbers and dates: translate them in `pages.py`.
 
 | File | What you change there |
 | --- | --- |
@@ -173,7 +173,7 @@ python3 powerbi-motion/scripts/check.py Name.zip --hints
 
 | What you see | Cause and answer |
 | --- | --- |
-| `still the wireframe of the starter` | Draw the scene of your idea in `hero()`, in `pages.py` |
+| `still a picture of the starter` | Draw the scene of your idea in `hero()`, in `pages.py` |
 | `the parts give …, the published total is …` | A copied figure is wrong, or a line is missing. Read the document again before touching the total |
 | `no entry in TABLE_SOURCES` | Name the source of the table, or write `sample`, `computed` or `layout` |
 | `two visuals use the key` | Two visuals of one page got the same key in `pages.py`: Power BI would show only one |
@@ -184,6 +184,8 @@ python3 powerbi-motion/scripts/check.py Name.zip --hints
 | The preview checker or the video does not start | Check `PLAYWRIGHT_FROM`, and set `CHROME` to the browser file if Chrome is elsewhere |
 | Power BI reports a missing `definition.pbir` | The ZIP was not fully extracted, or the path is too long. [Diagnosis](references/delivery.md) |
 | Codes such as `\u00e9` instead of accents | The project was built with an old version. Build it again |
+| `FAIL \| pictures of the starter` | The example page is a placeholder. Draw your own pages, or use `--draft` |
+| `FAIL \| … style frames` | Finish three stills of 1200 px or more in `concepts/`, and choose one before building |
 | A picture is empty in Power BI but not in the preview | Send a screenshot of the acceptance page: it shows which measure differs |
 | A custom visual is blocked | The administrator must allow uncertified visuals |
 

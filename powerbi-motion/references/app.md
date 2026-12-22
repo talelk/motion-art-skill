@@ -1,6 +1,6 @@
 # Application pages
 
-A report that reads like a web application: floating side bar, rounded cards with icons, key figures with their trend, a photograph, light and dark, a filter drawer. The frame is native. The hero of each page is a living image, chosen with [Concept](concept.md): the kit alone gives a clean page, and a clean static page is refused at delivery. The kit is [app.py](../assets/desk/app.py), and it needs the files of a [company report](company.md).
+A report that reads like a web application: floating side bar, rounded cards with icons, key figures with their trend, a photograph, light and dark, a filter drawer. The frame is native. Use it when the user asks for the look of an application, and only then: the kit alone gives a clean page that looks like any other. Its colours, corners, icons and proportions are placeholders to replace with the language chosen in [Concept](concept.md). The kit is [app.py](../assets/desk/app.py), and it needs the files of a [company report](company.md).
 
 ## Which card system
 
@@ -17,7 +17,7 @@ Keep one system per report. `app.py` uses the colours, text styles and icons of 
 1. `kit.dress(folder, locale)` first, then import `app`. Add `app.CSS` to `kit.style(...)`, and one photograph per entity to `MODEL.build(..., resources=...)`.
    The side bar takes 200 px from the hero. For a wide drawing, put the mark, the tabs and the theme switch in a top header instead, as native visuals placed by the page itself.
 2. `app.page(...)` writes the background, the side bar, the native tabs, the theme switch and the title. The title is the answer, computed by a measure.
-3. Put the cards on four columns with `app.at(column, span, y, height)`. Use at least three sizes, and one dark card for the densest view.
+3. Put the cards on four columns with `app.at(column, span, y, height)`. Let the content decide their sizes.
 4. `app.figures([...])` draws the row of key figures in one picture, so it costs one query. Each figure has an icon, its unit, its change and its line. The colour of the change follows its meaning: a falling cost is good.
 5. `app.choices(...)` places a button slicer on a tray. The tray is part of the page picture: list it in `trays` of `app.frame`, with a label when a page has two of them.
 
@@ -47,4 +47,4 @@ The bookmark format follows a Microsoft sample. In the browser preview the drawe
 
 ## Judge the design
 
-`python3 scripts/check_design.py project --against other-reports/` finds colours missing from a theme, weak contrast, visuals off the grid, pages without an icon, repeated pictures and layouts that look alike, inside the report or against others. `check.py` runs it too. It cannot judge beauty. Look at the captures of `check_preview.cjs`: it adds one dark state per page and one state per open drawer.
+`python3 scripts/check_design.py project --against other-reports/` finds colours missing from a theme, weak contrast, repeated pictures and layouts that look alike, inside the report or against others. `check.py` runs it too. It cannot judge beauty. Look at the captures of `check_preview.cjs`: it adds one dark state per page and one state per open drawer.

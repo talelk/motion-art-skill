@@ -1,4 +1,6 @@
-"""Pages of the report: one stage with the answer as its title, then the detail on white. Change the hero drawing first: it makes the report the company's own."""
+"""Placeholder page: it proves that the engine works. Replace its layout, pictures, controls and fonts with those of the accepted style frame.
+
+Each picture carries data-starter, and deliver.py refuses a client report that still holds one."""
 import system
 from frame import picture, slicer
 from kit import blank, color, formats, headline, open_table, section, tabs_look
@@ -18,7 +20,7 @@ COLORS = {"Ui surface": color([], "surface"), "Ui ink": color([], "ink"), "Ui mu
 def stage():
     """Ground layer, which no choice redraws. Replace it with the place of your idea: a site, a sky, a sheet of paper."""
     grid = "".join(f"<path d='M{x} 0V{EDGE}'/>" for x in range(0, W + 1, 80)) + "".join(f"<path d='M0 {y}H{W}'/>" for y in range(0, EDGE + 1, 80))
-    return svg(W, 600, f"<rect width='{W}' height='{EDGE}' style='fill:{role('pale')}'/><g style='stroke:{role('line')};stroke-width:1'>{grid}</g>")
+    return svg(W, 600, f"<g data-starter='ground'/><rect width='{W}' height='{EDGE}' style='fill:{role('pale')}'/><g style='stroke:{role('line')};stroke-width:1'>{grid}</g>")
 
 
 def hero():
@@ -31,11 +33,11 @@ def hero():
                  + words(N(f"{x} + 60"), N(f"488 - {h}"), T(dec("[Sales]")), "title", "ink", anchor="middle") + words(N(f"{x} + 60"), 528, T('"" & Years[Year]'), "lead", "muted", anchor="middle"), "Years[Year]")
     title = headline(M, 190, [(f'"Sales reached " & {dec("[Sales]")}', "ink"), ('"million in " & __y', "muted")], f'IF ( ISBLANK ( [Sales before] ), "First year of the series", {signed("100 * [Growth]")} & "% in one year" )')
     sign = words(W - M, 548, "Scene to draw: replace hero() in pages.py", "small", "muted", anchor="end")
-    tray = box(M - 7, 316, 334, 40, "ink", "control")  # every slicer of the kit sits on a dark tray
+    tray = box(M - 7, 316, 334, 40, "ink", "control")  # for the default colours of the slicer, change both
     return svg(W, 600, f"<g data-starter='scene'>{sign}</g>" + tray + words(M, 36, COMPANY, "lead", "ink", True) + words(M, 54, STATUS, "small", "muted") + title + marks, "VAR __y = [Chosen year]")
 
 
-CARDS = {"Card scene": stage(), "Card sales": hero(), "Card titles": svg(W, 290, section(M, 22, 640, "Regions", "Million") + section(M + 720, 22, 640, "Sales by year", "Million"))}
+CARDS = {"Card scene": stage(), "Card sales": hero(), "Card titles": svg(W, 290, "<g data-starter='titles'/>" + section(M, 22, 640, "Regions", "Million") + section(M + 720, 22, 640, "Sales by year", "Million"))}
 
 
 def pages(b, grid, guids):

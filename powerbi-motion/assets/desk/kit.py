@@ -16,6 +16,8 @@ def dress(folder, locale="en-US"):
     tokens = json.loads((Path(folder) / "tokens.json").read_text(encoding="utf-8"))
     system.TOKENS["type"], system.TOKENS["Light"], system.TOKENS["Dark"] = tokens["type"], tokens["colors"], {**tokens["colors"], **tokens.get("dark", {})}
     system.THEMES[:] = ["Clair", "Sombre"] if locale.startswith("fr") else ["Light", "Dark"]
+    system.FONTS.clear()
+    system.FONTS.update({"text": system.SEGOE} | tokens.get("fonts", {}))
     system.RADIUS.clear()
     system.RADIUS.update(tokens["radius"])
     system.set_locale(locale)
@@ -30,11 +32,17 @@ def formats(locale):
             lambda e: f'FORMAT ( {e}, "+0.0;-0.0;0.0", "{locale}" )', lambda e: f'FORMAT ( 100 * {e}, "0", "{locale}" ) & "{percent}"')
 
 
+def typeface():
+    """Rules for the typefaces of the report. `data` is a class for figures and codes, `display` takes the large sizes."""
+    f = {k: v.replace('"', "'") for k, v in system.FONTS.items()}
+    return (f"text{{font-family:{f['text']};fill:var(--ink)}}" + (f".head,.hero,.num{{font-family:{f['display']}}}" if "display" in f else "") + (f".data{{font-family:{f['data']}}}" if "data" in f else ""))
+
+
 def style(extra=""):
     """DAX for the style element. extra is more CSS, placed before the motion. With a "dark" part in tokens.json, it follows the table Theme."""
     roles = lambda m: "svg{" + "".join(f"--{k}:{v};" for k, v in TOKENS[m].items()) + "}"
     both = TOKENS["Dark"] != TOKENS["Light"]
-    sheet = ("" if both else roles("Light")) + "text{font-family:'Segoe UI',Selawik,Arial,sans-serif;fill:var(--ink)}.num,.head,.hero{letter-spacing:-.02em}.num,.hero{font-variant-numeric:tabular-nums}"
+    sheet = ("" if both else roles("Light")) + typeface() + ".num,.head,.hero{letter-spacing:-.02em}.num,.hero{font-variant-numeric:tabular-nums}"
     sheet += "".join(f".{k}{{font-size:{s}px;font-weight:{w}}}" for k, (s, w) in TOKENS["type"].items()) + ".b{font-weight:600}" + extra + system.MOTION
     return f'"<style>" & IF ( {system.is_dark()}, "{roles("Dark")}", "{roles("Light")}" ) & "{sheet}</style>"' if both else f'"<style>{sheet}</style>"'
 
@@ -63,8 +71,8 @@ def open_table(b, p, padding=None):
     o["grid"][0]["properties"].update(gridHorizontal=b.lit("true"), gridHorizontalColor=n.fixed("line"), gridHorizontalWeight=b.lit("1D"), **({} if padding is None else {"rowPadding": b.lit(f"{padding}D")}))
 
 
-def tabs_look(n, p, fill, text, curve=None):
-    """Colour of the chosen tab, on the page navigator just added."""
+def tabs_look(n, p, fill, text, curve=None, rest=None):
+    """Colours of the chosen tab and, with rest, of the others, on the page navigator just added."""
     o = p.visuals[-1]["visual"]["objects"]
     if curve is not None:
         o["shape"][0]["properties"]["rectangleRoundedCurve"] = n.lit(f"{curve}L")
@@ -72,6 +80,8 @@ def tabs_look(n, p, fill, text, curve=None):
         for e in o[part]:
             if e.get("selector", {}).get("id") == "selected":
                 e["properties"][key] = n.fixed(name)
+            elif rest and part == "text":
+                e["properties"][key] = n.fixed(rest)
 
 
 def headline(x, y, lines, note=None, below=34, note_color="muted"):
